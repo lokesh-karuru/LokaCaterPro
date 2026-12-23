@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AeroNexus | Intelligent Aviation</title>
+
+<!-- Interactive India Map -->
+<link rel="stylesheet"
+href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+ font-family:Arial,sans-serif;
+ background:#020b1b;
+ color:#edf7ff;
+ overflow-x:hidden;
+}
+:root{
+ --blue:#00c8ff;
+ --cyan:#00f0ff;
+ --navy:#020b1b;
+ --panel:#081e3c;
+ --green:#00e9a2;
+ --muted:#9ab5d2;
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
+section{scroll-margin-top:85px}
+a{color:inherit;text-decoration:none}
+
+/* INTRO */
+.intro{
+ position:fixed;inset:0;z-index:3000;
+ background:#160007;
+ animation:hideIntro .8s ease 4.3s forwards;
+}
+.curtain{
+ position:absolute;top:0;width:50%;height:100%;
+ background:repeating-linear-gradient(
+  90deg,#42000d 0,#a30c30 25px,#5d0018 48px,#970a29 70px);
+ box-shadow:inset 0 0 100px #160006;
+}
+.curtain.left{left:0;animation:openLeft 2.5s ease-in-out 1.5s forwards}
+.curtain.right{right:0;animation:openRight 2.5s ease-in-out 1.5s forwards}
+.intro-title{
+ position:absolute;top:43%;width:100%;text-align:center;
+ font-size:clamp(30px,6vw,65px);font-weight:1000;
+ letter-spacing:8px;color:white;text-shadow:0 0 30px #ff164e;
+}
+.intro-title small{display:block;font-size:12px;letter-spacing:5px;margin-top:15px;color:#ffb8c8}
+@keyframes openLeft{to{transform:translateX(-100%)}}
+@keyframes openRight{to{transform:translateX(100%)}}
+@keyframes hideIntro{to{visibility:hidden;pointer-events:none}}
+
+/* OPENING AIRCRAFT */
+.flight-scene{
+ position:fixed;inset:0;z-index:2500;overflow:hidden;
+ background:radial-gradient(circle at 80% 20%,#6cbde9,transparent 35%),
+ linear-gradient(145deg,#020b1b,#104c79 55%,#9ccce8);
+ animation:hideFlight 1s ease 9s forwards;
+}
+.sun{
+ position:absolute;top:12%;right:15%;width:150px;height:150px;
+ border-radius:50%;background:#e9faff;box-shadow:0 0 100px 40px #8edcff88;
+}
+.cloud{
+ position:absolute;color:white;font-size:100px;opacity:.2;
+ filter:blur(5px);animation:cloudMove 25s linear infinite;
+}
+.c1{top:25%;left:-200px}
+.c2{top:65%;left:-300px;animation-duration:32s}
+@keyframes cloudMove{to{transform:translateX(150vw)}}
+.opening-plane{
+ position:absolute;width:min(650px,85vw);left:-20%;top:75%;
+ opacity:0;filter:drop-shadow(0 20px 20px #00152b);
+ animation:flyOpening 6.5s cubic-bezier(.35,.05,.55,1) .3s forwards;
+}
+@keyframes flyOpening{
+ 0%{left:-20%;top:75%;opacity:0;transform:rotate(-12deg) scale(.55)}
+ 12%{opacity:1}
+ 40%{left:20%;top:48%;transform:rotate(-9deg) scale(.8)}
+ 70%{left:55%;top:22%;transform:rotate(-7deg) scale(1)}
+ 100%{left:115%;top:-30%;opacity:0;transform:rotate(-5deg) scale(1.15)}
+}
+.opening-brand{
+ position:absolute;bottom:12%;width:100%;text-align:center;
+ font-size:35px;font-weight:1000;letter-spacing:8px;
+ text-shadow:0 0 30px #00bfff;
+}
+.opening-brand small{display:block;font-size:11px;margin-top:12px;letter-spacing:5px}
+@keyframes hideFlight{to{opacity:0;visibility:hidden}}
+#website{opacity:0;animation:showWebsite 1s ease 9.1s forwards}
+@keyframes showWebsite{to{opacity:1}}
+
+/* HEADER */
+header{
+ min-height:72px;display:flex;justify-content:space-between;
+ align-items:center;padding:12px 3.5%;gap:20px;
+ background:#030e21;border-bottom:1px solid #0878b9;
+ position:sticky;top:0;z-index:100;
+ box-shadow:0 5px 25px #0008;
+}
+.logo{font-size:25px;font-weight:1000;white-space:nowrap}
+.logo span{color:var(--blue)}
+.logo-icon{color:var(--blue);font-size:30px;margin-right:8px}
+nav{display:flex;gap:22px;flex-wrap:wrap}
+nav a{color:#d2e4f7;font-size:13px;transition:.3s}
+nav a:hover{color:var(--cyan)}
+.system{color:var(--green);font-size:12px;font-weight:bold;white-space:nowrap}
+
+/* BUTTONS */
+.btn{
+ display:inline-flex;justify-content:center;align-items:center;gap:8px;
+ padding:13px 22px;border-radius:30px;border:1px solid var(--blue);
+ background:linear-gradient(90deg,#00aaff,#00d9ff);
+ color:#00101d;font-weight:bold;transition:.3s;
+}
+.btn:hover{transform:translateY(-3px);box-shadow:0 0 30px #00cfff88}
+.btn.outline{background:transparent;color:white;box-shadow:none}
+.btn.small{padding:9px 15px;font-size:12px}
+.buttons{display:flex;gap:12px;flex-wrap:wrap;margin-top:25px}
+
+/* HERO */
+.hero{
+ min-height:440px;position:relative;overflow:hidden;
+ display:flex;align-items:center;padding:55px 4%;
+ background:radial-gradient(ellipse at 75% 45%,#063c7455,transparent 50%),
+ linear-gradient(110deg,#020b1b,#061c3c);
+}
+.hero-content{position:relative;z-index:5;width:55%}
+.eyebrow{color:var(--cyan);font-size:12px;letter-spacing:4px;font-weight:bold;margin-bottom:20px}
+.hero h1{font-size:clamp(40px,5vw,70px);line-height:1.05;font-style:italic;margin-bottom:12px}
+.brand-text{
+ background:linear-gradient(90deg,#fff,#00bfff,#00edff);
+ -webkit-background-clip:text;color:transparent;
+}
+.hero h2{font-size:clamp(23px,3vw,38px);line-height:1.2;margin-bottom:17px}
+.hero h2 span{color:var(--cyan)}
+.hero p{max-width:550px;color:#c1d7ec;font-size:14px;line-height:1.7}
+.hero-aircraft{
+ position:absolute;width:60%;right:-3%;top:7%;
+ animation:planeFloat 4s ease-in-out infinite;
+ filter:drop-shadow(0 15px 25px #00aaff55);
+}
+@keyframes planeFloat{50%{transform:translateY(-12px)}}
+.terminal{
+ position:absolute;bottom:0;right:0;width:65%;height:110px;
+ background:linear-gradient(180deg,#163e5b,#07172b);
+ border-top:3px solid #00bfff;opacity:.7;
+ clip-path:polygon(5% 30%,25% 5%,75% 5%,95% 30%,100% 100%,0 100%);
+}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;padding:15px 2%}
+.stat{
+ display:flex;align-items:center;gap:16px;padding:17px;
+ border:1px solid #087bb5;border-radius:13px;
+ background:linear-gradient(120deg,#071d3b,#04132b);
+}
+.stat-icon{font-size:30px;color:var(--blue)}
+.stat h3{font-size:25px;margin-top:5px}
+.stat small{color:#d0e5fa;font-size:12px}
+.up{color:var(--green);font-size:11px;margin-top:5px}
+
+/* GENERAL PANELS */
+.panel{
+ background:linear-gradient(145deg,#081e3c,#041329);
+ border:1px solid #087bb5;border-radius:14px;padding:18px;
+ box-shadow:0 0 20px #008cff16;min-width:0;
+}
+.panel h3{font-size:19px;margin-bottom:15px}
+.panel h3 span,.section-title span{color:var(--cyan)}
+.dashboard{
+ display:grid;grid-template-columns:1.35fr 1.05fr .95fr 1.4fr;
+ gap:12px;padding:0 1.7%;
+}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:11px 4px;border-bottom:1px solid #173858;font-size:11px;white-space:nowrap}
+th{color:#a4c2df;font-weight:normal}
+.on-time{color:#00e9a2}.delayed{color:#ffb52e}.cancelled{color:#ff4d67}
+.disruption-panel{border-color:#b72d53;background:linear-gradient(145deg,#291027,#100d24)}
+.disruption-panel h3{color:#ff5269}
+.alert{display:flex;gap:12px;padding:12px;border:1px solid #8a2846;border-radius:9px;margin-bottom:10px;background:#170e25}
+.alert-icon{font-size:24px;color:#ffb52e}
+.alert strong{color:#ff7185;font-size:12px}
+.alert p{font-size:11px;color:#c2b9d1;line-height:1.5;margin-top:5px}
+.agent{display:flex;justify-content:space-between;align-items:center;padding:11px 2px;border-bottom:1px solid #153554;font-size:12px}
+.active{color:#001c21;background:#00e9a2;border-radius:15px;padding:4px 10px;font-size:10px;font-weight:bold}
+.ai-panel{border-color:#00bfff;box-shadow:0 0 22px #00bfff33}
+.ai-label{color:var(--cyan);font-size:12px;font-weight:bold}
+.ai-panel h2{font-size:22px;margin:12px 0}
+.ai-panel p{color:#c1d7ec;font-size:12px;line-height:1.6}
+.ai-output{margin-top:15px;padding:13px;min-height:65px;border:1px solid #00a7cf;border-radius:10px;background:#03132a;font-size:12px;line-height:1.6}
+
+/* SECTION STYLES */
+.section{padding:55px 3%}
+.section-title{font-size:29px;margin-bottom:10px}
+.section-sub{color:var(--muted);font-size:13px;line-height:1.7;margin-bottom:25px}
+.feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.feature{padding:23px;background:linear-gradient(145deg,#0b2545,#06152d);border:1px solid #15547c;border-radius:13px}
+.feature .symbol{font-size:30px;color:var(--cyan)}
+.feature h3{margin:13px 0}
+.feature p{color:#a9c3dc;font-size:13px;line-height:1.7}
+
+/* BOOKING */
+.booking-wrap{
+ background:radial-gradient(circle at 80% 10%,#07517a55,transparent 40%),#06152b;
+ border:1px solid #087bb5;border-radius:18px;padding:25px;
+}
+.booking-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.field label{display:block;font-size:12px;color:#9fc8e7;margin-bottom:8px}
+.field input,.field select{
+ width:100%;padding:13px;background:#020d20;color:white;
+ border:1px solid #245578;border-radius:9px;outline:none;
+}
+.field input:focus,.field select:focus{border-color:var(--cyan)}
+.field select option{background:#071b36}
+.booking-actions{margin-top:20px;display:flex;gap:12px;flex-wrap:wrap}
+.flight-results{display:grid;gap:13px;margin-top:22px}
+.flight-card{
+ display:grid;grid-template-columns:1fr 1fr 1fr auto;
+ gap:12px;align-items:center;padding:17px;
+ background:#0a2341;border:1px solid #1b608b;border-radius:12px;
+}
+.flight-card strong{font-size:15px}
+.flight-card small{display:block;color:#a9c3dc;margin-top:5px;font-size:11px}
+.flight-price{color:var(--cyan);font-size:20px;font-weight:bold}
+.result-note{color:#9ab5d2;font-size:11px;margin-top:12px}
+
+/* EXPLORE AIRCRAFT */
+.explore-hero{
+ min-height:330px;border:1px solid #11618c;border-radius:16px;
+ overflow:hidden;position:relative;
+ background:linear-gradient(90deg,#031329eF,#03132988),
+ url('https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1600&q=85') center/cover;
+ display:flex;align-items:center;padding:35px;
+}
+.explore-hero h3{font-size:clamp(28px,4vw,45px);max-width:550px}
+.explore-hero p{color:#d0e5fa;line-height:1.7;margin:15px 0;max-width:500px;font-size:13px}
+.aircraft-display{
+ margin-top:20px;min-height:260px;display:flex;justify-content:center;
+ align-items:center;perspective:900px;overflow:hidden;
+ background:radial-gradient(ellipse,#104a71,#041329 70%);
+ border:1px solid #145a83;border-radius:14px;
+}
+.aircraft-model{
+ width:min(650px,90%);transition:transform 1s ease;
+ filter:drop-shadow(0 20px 22px #00aaff55);
+}
+.aircraft-model.rotate{transform:rotateY(180deg) rotateX(8deg) scale(.9)}
+.explore-controls{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:15px}
+.cabin-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-top:20px}
+.cabin-card{background:#081e3c;border:1px solid #15547c;border-radius:13px;overflow:hidden}
+.cabin-card img{width:100%;height:145px;object-fit:cover;display:block}
+.cabin-card div{padding:14px}
+.cabin-card h3{font-size:15px;margin-bottom:7px}
+.cabin-card p{font-size:11px;color:#a9c3dc;line-height:1.5}
+
+/* MAP */
+.map-panel{padding:12px;background:#081e3c;border:1px solid #087bb5;border-radius:15px}
+#indiaMap{height:480px;width:100%;border-radius:10px;z-index:1}
+.map-legend{display:flex;gap:15px;flex-wrap:wrap;margin-top:13px;color:#b5d3eb;font-size:12px}
+.map-legend span:before{content:"[x] ";color:#00d9ff;margin-right:7px}
+.airport-info{margin-top:15px;padding:15px;background:#041329;border:1px solid #15547c;border-radius:10px;color:#c8e4f8;font-size:13px;line-height:1.8}
+
+/* BOOKING CONFIRMATION */
+.ticket{
+ display:none;margin-top:20px;padding:22px;
+ border:1px dashed var(--cyan);border-radius:14px;
+ background:linear-gradient(130deg,#082c4d,#041329);
+}
+.ticket h3{color:var(--cyan);margin-bottom:12px}
+.ticket-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:13px;line-height:1.8}
+.ticket small{color:#94b9d7}
+
+/* FOOTER */
+footer{
+ margin-top:30px;border-top:2px solid #087db8;padding:25px 3%;
+ display:flex;justify-content:space-between;flex-wrap:wrap;gap:15px;
+ color:#b5cce2;font-size:12px;
+}
+footer strong{color:var(--cyan)}
+
+/* RESPONSIVE */
+@media(max-width:1100px){
+ .dashboard{grid-template-columns:1fr 1fr}
+ .cabin-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:750px){
+ header{padding:12px 4%}
+ nav{display:none}
+ .logo{font-size:20px}
+ .system{font-size:10px}
+ .hero{min-height:520px;align-items:flex-start;padding:38px 5%}
+ .hero-content{width:100%}
+ .hero-aircraft{width:105%;top:230px;right:-25%;opacity:.7}
+ .stats{grid-template-columns:1fr 1fr;padding:10px 3%;gap:8px}
+ .stat{padding:12px 9px;gap:9px}
+ .stat-icon{font-size:22px}
+ .stat h3{font-size:20px}
+ .dashboard{grid-template-columns:1fr;padding:10px 3%}
+ .feature-grid{grid-template-columns:1fr}
+ .booking-grid{grid-template-columns:1fr 1fr}
+ .flight-card{grid-template-columns:1fr 1fr}
+ .explore-hero{padding:22px}
+ #indiaMap{height:380px}
+ .section{padding:38px 4%}
+}
+@media(max-width:430px){
+ .booking-grid{grid-template-columns:1fr}
+ .cabin-grid{grid-template-columns:1fr 1fr}
+ .cabin-card img{height:110px}
+ .flight-card{grid-template-columns:1fr 1fr}
+ .section-title{font-size:24px}
+ .ticket-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+
+<!-- RED CURTAIN INTRO -->
+<div class="intro">
+ <div class="curtain left"></div>
+ <div class="curtain right"></div>
+ <div class="intro-title">
+  AERONEXUS
+  <small>INTELLIGENT AIRPORT OPERATIONS</small>
+ </div>
+</div>
+
+<!-- OPENING AIRCRAFT ANIMATION -->
+<div class="flight-scene">
+ <div class="sun"></div>
+ <div class="cloud c1">☁</div>
+ <div class="cloud c2">☁</div>
+ <div class="opening-brand">AERONEXUS
+  <small>INTELLIGENCE IN EVERY FLIGHT</small>
+ </div>
+ <svg class="opening-plane" viewBox="0 0 1000 330" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+   <linearGradient id="body" x2="0" y2="1">
+    <stop stop-color="#fff"/><stop offset=".5" stop-color="#dceaf5"/><stop offset="1" stop-color="#8da6bc"/>
+   </linearGradient>
+  </defs>
+  <path d="M170 145 L95 65 L160 75 L220 145Z" fill="#b9ccdc"/>
+  <path d="M430 151 L625 42 L666 40 L535 170Z" fill="#dceaf5"/>
+  <path d="M430 170 L670 275 L706 275 L540 155Z" fill="#a8bfd1"/>
+  <path d="M520 170 Q535 150 570 160 L590 195 Q570 210 540 200Z" fill="#d9e5ee" stroke="#6d879c" stroke-width="3"/>
+  <ellipse cx="551" cy="179" rx="10" ry="20" fill="#163f60"/>
+  <path d="M100 161 Q140 128 220 127 L835 127 Q920 128 963 155 Q982 166 963 177 Q920 204 835 205 L220 205 Q140 202 100 175 Q85 168 100 161Z" fill="url(#body)" stroke="#8da7bc" stroke-width="2"/>
+  <path d="M150 184 Q300 195 480 191 L850 190 Q920 185 953 169 Q920 202 835 205 L220 205 Q170 201 150 184Z" fill="#00aee9"/>
+  <path d="M902 143 Q935 146 956 158 Q943 164 916 162 L895 159Z" fill="#102d48"/>
+  <g fill="#173a58">
+   <circle cx="245" cy="151" r="5"/><circle cx="275" cy="151" r="5"/><circle cx="305" cy="151" r="5"/><circle cx="335" cy="151" r="5"/><circle cx="365" cy="151" r="5"/><circle cx="395" cy="151" r="5"/><circle cx="425" cy="151" r="5"/><circle cx="455" cy="151" r="5"/><circle cx="485" cy="151" r="5"/><circle cx="515" cy="151" r="5"/><circle cx="545" cy="151" r="5"/><circle cx="575" cy="151" r="5"/><circle cx="605" cy="151" r="5"/><circle cx="635" cy="151" r="5"/><circle cx="665" cy="151" r="5"/><circle cx="695" cy="151" r="5"/><circle cx="725" cy="151" r="5"/><circle cx="755" cy="151" r="5"/><circle cx="785" cy="151" r="5"/><circle cx="815" cy="151" r="5"/><circle cx="845" cy="151" r="5"/>
+  </g>
+  <text x="480" y="180" font-size="25" font-weight="bold" fill="#0876ae" letter-spacing="4">AERONEXUS</text>
+  <path d="M160 150 L120 35 Q116 20 130 25 L225 125 L230 155Z" fill="#087db5" stroke="#dceaf5" stroke-width="3"/>
+ </svg>
+</div>
+
+<div id="website">
+
+<header>
+ <div class="logo"><span class="logo-icon">▲</span>AERO<span>NEXUS</span></div>
+ <nav>
+  <a href="#dashboard">⌂ Dashboard</a>
+  <a href="#booking">✈ Booking</a>
+  <a href="#explore">Explore Aircraft</a>
+  <a href="#india-map">India Map</a>
+  <a href="#disruptions">Disruptions</a>
+ </nav>
+ <div class="system">[x]  SYSTEM ONLINE</div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+ <div class="hero-content">
+  <div class="eyebrow">━ THE FUTURE OF SMART AVIATION ━</div>
+  <h1><span class="brand-text">AeroNexus</span></h1>
+  <h2>Intelligent Airport<br><span>Disruption</span> Management</h2>
+  <p>
+   A smart airport operations platform designed to monitor flight
+   disruptions, explore aircraft, discover Indian airports and
+   support faster recovery decisions through AI-powered insights.
+  </p>
+  <div class="buttons">
+   <button class="btn" onclick="goTo('booking')">✈ BOOK YOUR FLIGHT</button>
+   <button class="btn outline" onclick="goTo('explore')">◉ EXPLORE FLIGHT</button>
+  </div>
+ </div>
+
+ <!-- HERO AIRCRAFT -->
+ <svg class="hero-aircraft" viewBox="0 0 1000 330" xmlns="http://www.w3.org/2000/svg">
+  <defs><linearGradient id="heroBody" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".45" stop-color="#cce5f8"/><stop offset="1" stop-color="#6989a5"/></linearGradient></defs>
+  <path d="M170 145 L95 65 L160 75 L220 145Z" fill="#c9d9e7"/>
+  <path d="M430 151 L625 42 L666 40 L535 170Z" fill="#dceaf5"/>
+  <path d="M430 170 L670 275 L706 275 L540 155Z" fill="#a9bdcf"/>
+  <path d="M520 170 Q535 150 570 160 L590 195 Q570 210 540 200Z" fill="#d9e5ee" stroke="#6d879c" stroke-width="3"/>
+  <ellipse cx="551" cy="179" rx="10" ry="20" fill="#007ebc"/>
+  <path d="M100 161 Q140 128 220 127 L835 127 Q920 128 963 155 Q982 166 963 177 Q920 204 835 205 L220 205 Q140 202 100 175 Q85 168 100 161Z" fill="url(#heroBody)" stroke="#8da7bc" stroke-width="2"/>
+  <path d="M150 184 Q300 195 480 191 L850 190 Q920 185 953 169 Q920 202 835 205 L220 205 Q170 201 150 184Z" fill="#008ed4"/>
+  <path d="M902 143 Q935 146 956 158 Q943 164 916 162 L895 159Z" fill="#102d48"/>
+  <g fill="#173a58">
+   <circle cx="245" cy="151" r="5"/><circle cx="275" cy="151" r="5"/><circle cx="305" cy="151" r="5"/><circle cx="335" cy="151" r="5"/><circle cx="365" cy="151" r="5"/><circle cx="395" cy="151" r="5"/><circle cx="425" cy="151" r="5"/><circle cx="455" cy="151" r="5"/><circle cx="485" cy="151" r="5"/><circle cx="515" cy="151" r="5"/><circle cx="545" cy="151" r="5"/><circle cx="575" cy="151" r="5"/><circle cx="605" cy="151" r="5"/><circle cx="635" cy="151" r="5"/><circle cx="665" cy="151" r="5"/><circle cx="695" cy="151" r="5"/><circle cx="725" cy="151" r="5"/><circle cx="755" cy="151" r="5"/><circle cx="785" cy="151" r="5"/><circle cx="815" cy="151" r="5"/><circle cx="845" cy="151" r="5"/>
+  </g>
+  <path d="M160 150 L120 35 Q116 20 130 25 L225 125 L230 155Z" fill="#087db5" stroke="#dceaf5" stroke-width="3"/>
+  <text x="480" y="180" font-size="25" font-weight="bold" fill="#0876ae" letter-spacing="4">AERONEXUS</text>
+ </svg>
+ <div class="terminal"></div>
+</section>
+
+<!-- DASHBOARD STATS -->
+<section class="stats" id="dashboard">
+ <div class="stat"><div class="stat-icon">✈</div><div><small>Total Flights</small><h3>248</h3><div class="up">Demo monitoring data</div></div></div>
+ <div class="stat"><div class="stat-icon">◷</div><div><small>Delayed Flights</small><h3>18</h3><div class="up">Demo status</div></div></div>
+ <div class="stat"><div class="stat-icon" style="color:#00e9a2">✓</div><div><small>On-Time Performance</small><h3>92%</h3><div class="up">Demo performance</div></div></div>
+ <div class="stat"><div class="stat-icon">♟</div><div><small>AI Agents</small><h3>06</h3><div class="up">Concept simulation</div></div></div>
+</section>
+
+<!-- DASHBOARD PANELS -->
+<section class="dashboard">
+ <div class="panel" id="flights">
+  <h3>✈ Flight <span style="color:var(--cyan)">Monitoring</span></h3>
+  <table>
+   <thead><tr><th>Flight</th><th>Destination</th><th>Time</th><th>Status</th></tr></thead>
+   <tbody>
+    <tr><td>AX 101</td><td>Delhi</td><td>10:30</td><td class="on-time">On Time</td></tr>
+    <tr><td>AX 205</td><td>Mumbai</td><td>11:15</td><td class="delayed">Delayed</td></tr>
+    <tr><td>AX 309</td><td>Hyderabad</td><td>12:00</td><td class="on-time">On Time</td></tr>
+    <tr><td>AX 412</td><td>Bengaluru</td><td>12:45</td><td class="cancelled">Cancelled</td></tr>
+    <tr><td>AX 518</td><td>Chennai</td><td>13:20</td><td class="on-time">On Time</td></tr>
+   </tbody>
+  </table>
+ </div>
+
+ <div class="panel disruption-panel" id="disruptions">
+  <h3>⚠ Disruption Center</h3

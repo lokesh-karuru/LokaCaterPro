@@ -1,0 +1,50 @@
+/* HERO WITH FRONT BANQUET & LOKA EMBLEM BACKGROUND */
+    .hero-banner {
+      position: relative;
+      background:
+        linear-gradient(
+          180deg,
+          rgba(43, 4, 10, 0.94) 0%,
+          rgba(59, 7, 16, 0.80) 30%,
+          rgba(35, 3, 8, 0.12) 54%,
+          rgba(25, 2, 6, 0.28) 100%
+        ),
+        url("hero-bg.jpeg") center bottom / cover no-repeat,
+        url("logo.jpeg") center center / cover no-repeat;
+      background-color: #2b040a;
+      color: #fff;
+      min-height: clamp(480px, 54vw, 660px);
+      padding: 36px 22px clamp(230px, 31vw, 370px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      text-align: center;
+      border-bottom: 2px solid var(--gold);
+    }
+    .hero-banner h1 {
+      font-size: clamp(1.9rem, 4vw, 2.9rem);
+      color: var(--gold-light);
+      margin-bottom: 10px;
+      text-shadow: 0 3px 12px rgba(0,0,0,0.85);
+    }
+    .hero-banner p {
+      max-width: 780px;
+      margin: 0 auto 18px;
+      color: #f4e8da;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.9);
+    }
+    .hero-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      position: relative;
+      z-index: 2;
+    }
+    @media (max-width: 720px) {
+      .hero-banner {
+        min-height: 430px;
+        padding: 28px 16px 210px;
+      }
+    }

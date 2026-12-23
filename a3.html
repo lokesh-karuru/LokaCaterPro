@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Terminal International — Live Flight Information</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100vh;
+      overflow: hidden; /* Prevents any extra content/info from showing below */
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #0d131a;
+      color: #f3f6fa;
+    }
+
+    /* Fullscreen Terminal Viewport */
+    .terminal-viewport {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    /* Realistic Airfield Backdrop (Golden Hour Sky + Tarmac + Terminals) */
+    .airfield-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: linear-gradient(
+        180deg,
+        #8fb0c9 0%,
+        #cfd8df 28%,
+        #ecd8c2 48%,
+        #767b80 50%,
+        #5a5f64 68%,
+        #2b3036 86%,
+        #15191e 100%
+      );
+    }
+
+    /* Optional Custom Image Layer (place 'airport-bg.jpg' in same folder) */
+    .airfield-photo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      z-index: 2;
+    }
+
+    /* Built-in SVG Terminal & Aircraft Silhouette Scene (visible if no photo is added) */
+    .airfield-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Subtle Dark Glass Tint & Concourse Floor Reflection */
+    .glass-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      background: linear-gradient(
+        180deg,
+        rgba(10, 15, 22, 0.25) 0%,
+        rgba(10, 15, 22, 0.05) 45%,
+        rgba(15, 20, 28, 0.45) 78%,
+        rgba(10, 14, 19, 0.92) 100%
+      );
+      pointer-events: none;
+    }
+
+    /* Glass Curtain-Wall Vertical Steel Mullions (Matches Screenshot Architecture) */
+    .window-mullions {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      display: grid;
+      grid-template-columns: 1fr 1.35fr 1fr;
+      pointer-events: none;
+    }
+
+    .mullion-bay {
+      border-right: 6px solid rgba(22, 26, 31, 0.92);
+      box-shadow: inset -2px 0 6px rgba(0, 0, 0, 0.45);
+    }
+    .mullion-bay:last-child {
+      border-right: none;
+    }
+
+    /* Minimal Top Terminal Bar */
+    .top-bar {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 36px;
+      background: linear-gradient(180deg, rgba(11, 16, 23, 0.82) 0%, rgba(11, 16, 23, 0) 100%);
+    }
+
+    .airport-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .iata-badge {
+      background: #f5b942;
+      color: #11161d;
+      font-weight: 800;
+      font-size: 0.95rem;
+      letter-spacing: 1px;
+      padding: 6px 10px;
+      border-radius: 4px;
+    }
+
+    .airport-title h1 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+    }
+
+    .airport-title span {
+      font-size: 0.78rem;
+      color: #b8c4d0;
+    }
+
+    .top-controls {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .tab-group {
+      display: flex;
+      background: rgba(15, 21, 29, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 6px;
+      overflow: hidden;
+      backdrop-filter: blur(8px);
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: #c7d1dc;
+      padding: 8px 16px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .tab-btn.active {
+      background: #f5b942;
+      color: #11161d;
+    }
+
+    .live-clock {
+      font-variant-numeric: tabular-nums;
+      font-size: 0.95rem;
+      font-weight: 600;
+      background: rgba(15, 21, 29, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 7px 14px;
+      border-radius: 6px;
+      backdrop-filter: blur(8px);
+    }
+
+    /* Center Terminal Flight Information Display System (FIDS) Board */
+    .concourse-center {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      padding: 0 24px 54px 24px;
+      flex: 1;
+    }
+
+    .fids-stand {
+      width: 100%;
+      max-width: 780px;
+      background: rgba(14, 18, 24, 0.94);
+      border: 2px solid #2c3440;
+      border-radius: 10px;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.7);
+      overflow: hidden;
+      backdrop-filter: blur(10px);
+    }
+
+    .fids-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 18px;
+      background: #1a212b;
+      border-bottom: 1px solid #2f3846;
+    }
+
+    .fids-header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: #f5b942;
+    }
+
+    .fids-search {
+      background: #0f141b;
+      border: 1px solid #303a48;
+      border-radius: 5px;
+      color: #eef2f6;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      width: 190px;
+      outline: none;
+    }
+
+    .fids-search:focus {
+      border-color: #f5b942;
+    }
+
+    .fids-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .fids-table thead th {
+      text-align: left;
+      padding: 10px 18px;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      color: #8f9cad;
+      background: #131820;
+      border-bottom: 1px solid #27303c;
+    }
+
+    .fids-table tbody tr {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      transition: background 0.15s;
+    }
+
+    .fids-table tbody tr:last-child {
+      border-bottom: none;
+    }
+
+    .fids-table tbody tr:hover {
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .fids-table td {
+      padding: 11px 18px;
+      color: #e9eef5;
+    }
+
+    .flight-code {
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: 0.5px;
+    }
+
+    .airline-name {
+      color: #9aa7b8;
+      font-size: 0.78rem;
+      display: block;
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .status-boarding {
+      background: rgba(245, 185, 66, 0.18);
+      color: #f5b942;
+      border: 1px solid rgba(245, 185, 66, 0.4);
+    }
+
+    .status-ontime {
+      background: rgba(46, 204, 113, 0.16);
+      color: #4ade80;
+      border: 1px solid rgba(46, 204, 113, 0.35);
+    }
+
+    .status-landed {
+      background: rgba(56, 189, 248, 0.16);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .status-delayed {
+      background: rgba(248, 113, 113, 0.16);
+      color: #f87171;
+      border: 1px solid rgba(248, 113, 113, 0.35);
+    }
+
+    @media (max-width: 720px) {
+      .top-bar { padding: 14px 16px; }
+      .airport-title span, .airline-name { display: none; }
+      .fids-search { width: 130px; }
+      .fids-table th:nth-child(4),
+      .fids-table td:nth-child(4) { display: none; }
+      .window-mullions { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="terminal-viewport">
+    <!-- Background Layer -->
+    <div class="airfield-backdrop">
+      <!-- Built-in Realistic Airport Silhouette Scene (works offline with zero external files) -->
+      <svg class="airfield-svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+        <!-- Distant Terminal Curved Roofs -->
+        <path d="M0,430 Q180,365 360,425 L360,470 L0,470 Z" fill="#8b96a3" opacity="0.55"/>
+        <path d="M350,420 Q560,360 770,425 L770,470 L350,470 Z" fill="#7c8794" opacity="0.6"/>
+        <path d="M840,425 Q1060,360 1280,420 L1280,470 L840,470 Z" fill="#7c8794" opacity="0.6"/>
+        <path d="M1260,420 Q1440,365 1600,425 L1600,470 L1260,470 Z" fill="#8b96a3" opacity="0.55"/>
+
+        <!-- ATC Control Towers -->
+        <rect x="470" y="325" width="16" height="120" fill="#5e6873"/>
+        <polygon points="454,325 502,325 495,305 461,305" fill="#46505a"/>
+        <rect x="815" y="345" width="12" height="95" fill="#68727d"/>
+        <polygon points="802,345 840,345 835,330 807,330" fill="#4f5963"/>
+        <rect x="1225" y="315" width="18" height="135" fill="#58626d"/>
+        <polygon points="1206,315 1262,315 1254,294 1214,294" fill="#3f4852"/>
+
+        <!-- Parked Widebody Aircraft (Left) -->
+        <g transform="translate(80, 480)">
+          <path d="M0,45 Q120,25 270,38 L310,48 L270,56 Q120,62 0,45 Z" fill="#eef2f6"/>
+          <polygon points="22,42 0,0 26,0 52,38" fill="#1d3f72"/>
+          <polygon points="130,45 190,65 145,65 95,48" fill="#cfd6de"/>
+        </g>
+
+        <!-- Parked Widebody Aircraft (Center-Left) -->
+        <g transform="translate(460, 470)">
+          <path d="M0,36 Q110,20 240,32 L265,38 L240,44 Q110,48 0,36 Z" fill="#e9edf2"/>
+          <polygon points="18,34 0,2 22,2 44,30" fill="#152b4d"/>
+        </g>
+
+        <!-- Parked Widebody Aircraft (Right) -->
+        <g transform="translate(1180, 495)">
+          <path d="M320,42 Q200,22 50,36 L10,45 L50,53 Q200,58 320,42 Z" fill="#f3f6f9"/>
+          <polygon points="298,38 320,0 294,0 268,35" fill="#163567"/>
+          <polygon points="190,42 130,62 175,62 225,45" fill="#c7d0da"/>
+        </g>
+
+        <!-- Tarmac Lead-in Lines -->
+        <line x1="220" y1="560" x2="360" y2="680" stroke="#e5b94c" stroke-width="2" opacity="0.55"/>
+        <line x1="1380" y1="560" x2="1220" y2="680" stroke="#e5b94c" stroke-width="2" opacity="0.55"/>
+      </svg>
+
+      <!-- Optional Photo: If you save a cropped photo as 'airport-bg.jpg', it displays cleanly here -->
+      <img
+        src="airport-bg.jpg"
+        alt=""
+        class="airfield-photo"
+        onerror="this.style.display='none';"
+      />
+    </div>
+
+    <div class="glass-overlay"></div>
+
+    <!-- Terminal Glass Window Vertical Pillars -->
+    <div class="window-mullions">
+      <div class="mullion-bay"></div>
+      <div class="mullion-bay"></div>
+      <div class="mullion-bay"></div>
+    </div>
+
+    <!-- Minimal Top Header -->
+    <header class="top-bar">
+      <div class="airport-brand">
+        <div class="iata-badge">T3 INTL</div>
+        <div class="airport-title">
+          <h1>International Terminal Concourse</h1>
+          <span>Gates A1–A24 &bull; Live Operational Status</span>
+        </div>
+      </div>
+
+      <div class="top-controls">
+        <div class="tab-group">
+          <button class="tab-btn active" data-mode="departures">Departures</button>
+          <button class="tab-btn" data-mode="arrivals">Arrivals</button>
+        </div>
+        <div class="live-clock" id="liveClock">--:--:--</div>
+      </div>
+    </header>
+
+    <!-- Central Flight Board -->
+    <section class="concourse-center">
+      <div class="fids-stand">
+        <div class="fids-header">
+          <div class="fids-header-left">
+            <span id="boardTitle">Departures</span>
+          </div>
+          <input
+            type="text"
+            id="flightSearch"
+            class="fids-search"
+            placeholder="Search city or flight..."
+            aria-label="Search flights"
+          />
+        </div>
+
+        <table class="fids-table">
+          <thead>
+            <tr>
+              <th>Destination / Origin</th>
+              <th>Flight</th>
+              <th>Time</th>
+              <th>Gate</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="flightRows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const flightData = {
+      departures: [
+        { city: "NEW YORK (JFK)", flight: "DL 401", airline: "Delta Air Lines", time: "19:05", gate: "A04", status: "Boarding", cls: "status-boarding" },
+        { city: "FRANKFURT (FRA)", flight: "LH 902", airline: "Lufthansa", time: "19:25", gate: "A11", status: "On Time", cls: "status-ontime" },
+        { city: "SINGAPORE (SIN)", flight: "SQ 305", airline: "Singapore Airlines", time: "19:45", gate: "A16", status: "On Time", cls: "status-ontime" },
+        { city: "PARIS (CDG)", flight: "AF 825", airline: "Air France", time: "20:10", gate: "A09", status: "Boarding", cls: "status-boarding" },
+        { city: "LONDON (LHR)", flight: "BA 118", airline: "British Airways", time: "20:35", gate: "A21", status: "Delayed", cls: "status-delayed" },
+        { city: "TOKYO (HND)", flight: "JL 044", airline: "Japan Airlines", time: "21:00", gate: "A14", status: "On Time", cls: "status-ontime" }
+      ],
+      arrivals: [
+        { city: "DUBAI (DXB)", flight: "EK 512", airline: "Emirates", time: "18:50", gate: "A02", status: "Landed", cls: "status-landed" },
+        { city: "MUNICH (MUC)", flight: "LH 762", airline: "Lufthansa", time: "19:15", gate: "A12", status: "On Time", cls: "status-ontime" },
+        { city: "DOHA (DOH)", flight: "QR 578", airline: "Qatar Airways", time: "19:40", gate: "A18", status: "Landed", cls: "status-landed" },
+        { city: "ZURICH (ZRH)", flight: "LX 146", airline: "SWISS", time: "20:05", gate: "A07", status: "On Time", cls: "status-ontime" },
+        { city: "AMSTERDAM (AMS)", flight: "KL 871", airline: "KLM Royal Dutch", time: "20:30", gate: "A19", status: "Delayed", cls: "status-delayed" },
+        { city: "TORONTO (YYZ)", flight: "AC 042", airline: "Air Canada", time: "21:10", gate: "A22", status: "On Time", cls: "status-ontime" }
+      ]
+    };
+
+    let currentMode = "departures";
+    const rowsContainer = document.getElementById("flightRows");
+    const boardTitle = document.getElementById("boardTitle");
+    const searchInput = document.getElementById("flightSearch");
+    const tabButtons = document.querySelectorAll(".tab-btn");
+
+    function renderFlights() {
+      const query = searchInput.value.trim().toLowerCase();
+      const list = flightData[currentMode].filter(item =>
+        item.city.toLowerCase().includes(query) ||
+        item.flight.toLowerCase().includes(query) ||
+        item.airline.toLowerCase().includes(query)
+      );
+
+      rowsContainer.innerHTML = list.map(item => `
+        <tr>
+          <td>
+            <strong>${item.city}</strong>
+            <span class="airline-name">${item.airline}</span>
+          </td>
+          <td class="flight-code">${item.flight}</td>
+          <td>${item.time}</td>
+          <td>${item.gate}</td>
+          <td><span class="status-pill ${item.cls}">${item.status}</span></td>
+        </tr>
+      `).join("");
+    }
+
+    tabButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        tabButtons.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentMode = btn.dataset.mode;
+        boardTitle.textContent = currentMode === "departures" ? "Departures" : "Arrivals";
+        renderFlights();
+      });
+    });
+
+    searchInput.addEventListener("input", renderFlights);
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById("liveClock").textContent = now.toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false
+      });
+    }
+
+    updateClock();
+    setInterval(updateClock, 1000);
+    renderFlights();
+  </script>
+</body>
+</html>

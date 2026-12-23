@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VELNORA | Premium Shopping</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f8f8f6;
+    color: #222;
+}
+
+header {
+    background: #101b19;
+    color: white;
+    padding: 20px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.logo {
+    font-size: 28px;
+    font-weight: bold;
+    letter-spacing: 4px;
+    color: #d6b878;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin: 0 12px;
+    font-size: 14px;
+}
+
+nav a:hover {
+    color: #d6b878;
+}
+
+.cart-btn {
+    background: #d6b878;
+    color: #101b19;
+    padding: 11px 18px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.hero {
+    min-height: 400px;
+    background: linear-gradient(90deg, #101b19, #334b43);
+    color: white;
+    display: flex;
+    align-items: center;
+    padding: 60px 8%;
+}
+
+.hero-content {
+    max-width: 550px;
+}
+
+.hero h1 {
+    font-size: 55px;
+    margin-bottom: 20px;
+    color: #d6b878;
+}
+
+.hero p {
+    line-height: 1.8;
+    color: #ddd;
+    margin-bottom: 25px;
+}
+
+.shop-btn {
+    background: #d6b878;
+    color: #101b19;
+    border: none;
+    padding: 14px 28px;
+    font-weight: bold;
+    cursor: pointer;
+    border-radius: 4px;
+}
+
+.section {
+    padding: 55px 7%;
+}
+
+.section h2 {
+    text-align: center;
+    font-size: 30px;
+    margin-bottom: 12px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #777;
+    margin-bottom: 30px;
+}
+
+.categories {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 30px;
+}
+
+.categories button {
+    border: 1px solid #ccc;
+    padding: 11px 20px;
+    background: white;
+    border-radius: 25px;
+    cursor: pointer;
+}
+
+.categories button.active,
+.categories button:hover {
+    background: #101b19;
+    color: white;
+}
+
+.search-box {
+    display: block;
+    width: 100%;
+    max-width: 450px;
+    padding: 14px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    margin: 0 auto 30px;
+    font-size: 15px;
+}
+
+.products {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 22px;
+}
+
+.product {
+    background: white;
+    border-radius: 9px;
+    overflow: hidden;
+    box-shadow: 0 3px 15px #0000000c;
+    transition: 0.3s;
+}
+
+.product:hover {
+    transform: translateY(-6px);
+}
+
+.product img {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+    background: #eee;
+}
+
+.product-info {
+    padding: 17px;
+}
+
+.product-info h3 {
+    font-size: 17px;
+    margin-bottom: 8px;
+}
+
+.category-name {
+    color: #888;
+    font-size: 12px;
+    margin-bottom: 10px;
+}
+
+.price {
+    color: #927333;
+    font-weight: bold;
+    font-size: 19px;
+    margin-bottom: 14px;
+}
+
+.add-btn {
+    background: #101b19;
+    color: white;
+    border: none;
+    padding: 12px;
+    width: 100%;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.add-btn:hover {
+    background: #b18b49;
+}
+
+.cart-panel {
+    display: none;
+    position: fixed;
+    right: 0;
+    top: 0;
+    width: 360px;
+    max-width: 100%;
+    height: 100%;
+    background: white;
+    z-index: 10;
+    padding: 25px;
+    overflow-y: auto;
+    box-shadow: -5px 0 20px #0002;
+}
+
+.cart-panel h2 {
+    margin-bottom: 20px;
+}
+
+.close-btn {
+    float: right;
+    border: none;
+    background: none;
+    font-size: 25px;
+    cursor: pointer;
+}
+
+.cart-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #ddd;
+    padding: 15px 0;
+    gap: 10px;
+}
+
+.cart-item button {
+    padding: 4px 8px;
+    cursor: pointer;
+}
+
+.total {
+    margin-top: 25px;
+    font-size: 21px;
+    font-weight: bold;
+}
+
+.checkout {
+    margin-top: 20px;
+    width: 100%;
+    padding: 14px;
+    background: #d6b878;
+    border: none;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+footer {
+    background: #101b19;
+    color: white;
+    text-align: center;
+    padding: 35px 15px;
+    margin-top: 40px;
+}
+
+footer p {
+    color: #bbb;
+    margin-top: 10px;
+}
+
+@media(max-width: 900px) {
+    .products {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media(max-width: 550px) {
+    header {
+        justify-content: center;
+    }
+
+    nav {
+        text-align: center;
+        width: 100%;
+    }
+
+    nav a {
+        margin: 5px;
+    }
+
+    .hero h1 {
+        font-size: 38px;
+    }
+
+    .products {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">VELNORA</div>
+
+    <nav>
+        <a href="#home">Home</a>
+        <a href="#products">Products</a>
+        <a href="#about">About</a>
+    </nav>
+
+    <button class="cart-btn" onclick="openCart()">
+        🛒 Cart (<span id="cart-count">0</span>)
+    </button>
+</header>
+
+<section class="hero" id="home">
+    <div class="hero-content">
+        <h1>Style Meets Elegance.</h1>
+        <p>
+            Discover a world of premium fashion, electronics,
+            accessories and everyday essentials.
+            Experience shopping with VELNORA.
+        </p>
+        <button class="shop-btn"
+            onclick="document.getElementById('products').scrollIntoView()">
+            SHOP NOW →
+        </button>
+    </div>
+</section>
+
+<section class="section" id="products">
+
+    <h2>Explore Our Collection</h2>
+    <p class="subtitle">Discover products made for your lifestyle.</p>
+
+    <input
+        type="text"
+        class="search-box"
+        id="search"
+        placeholder="Search products..."
+        oninput="displayProducts()"
+    >
+
+    <div class="categories">
+        <button class="active" onclick="filterCategory('All',this)">All</button>
+        <button onclick="filterCategory('Fashion',this)">Fashion</button>
+        <button onclick="filterCategory('Electronics',this)">Electronics</button>
+        <button onclick="filterCategory('Shoes',this)">Shoes</button>
+        <button onclick="filterCategory('Accessories',this)">Accessories</button>
+        <button onclick="filterCategory('Home',this)">Home</button>
+    </div>
+
+    <div class="products" id="product-list"></div>
+
+</section>
+
+<!-- Shopping Cart -->
+
+<div class="cart-panel" id="cart-panel">
+    <button class="close-btn" onclick="closeCart()">×</button>
+    <h2>Your Shopping Cart</h2>
+
+    <div id="cart-items"></div>
+
+    <div class="total">
+        Total: ₹<span id="total">0</span>
+    </div>
+
+    <button class="checkout" onclick="checkout()">
+        Proceed to Checkout
+    </button>
+</div>
+
+<section class="section" id="about">
+    <h2>About VELNORA</h2>
+    <p class="subtitle">
+        VELNORA brings fashion, technology and lifestyle
+        together in one premium shopping destination.
+    </p>
+</section>
+
+<footer>
+    <h2>VELNORA</h2>
+    <p>Shop Smart. Live Better.</p>
+    <p>© 2026 VELNORA. All Rights Reserved.</p>
+</footer>
+
+<script>
+
+const products = [
+    {
+        id: 1,
+        name: "Classic T-Shirt",
+        category: "Fashion",
+        price: 599,
+        image: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=500"
+    },
+    {
+        id: 2,
+        name: "Smart Watch",
+        category: "Electronics",
+        price: 2499,
+        image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500"
+    },
+    {
+        id: 3,
+        name: "Running Shoes",
+        category: "Shoes",
+        price: 1799,
+        image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500"
+    },
+    {
+        id: 4,
+        name: "Premium Backpack",
+        category: "Accessories",
+        price: 1299,
+        image: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=500"
+    },
+    {
+        id: 5,
+        name: "Wireless Headphones",
+        category: "Electronics",
+        price: 1999,
+        image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500"
+    },
+    {
+        id: 6,
+        name: "Modern Watch",
+        category: "Accessories",
+        price: 999,
+        image: "https://images.unsplash.com/photo-1524805444758-089113d48a6d?w=500"
+    },
+    {
+        id: 7,
+        name: "Home Lamp",
+        category: "Home",
+        price: 799,
+        image: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=500"
+    },
+    {
+        id: 8,
+        name: "Denim Jacket",
+        category: "Fashion",
+        price: 1899,
+        image: "https://images.unsplash.com/photo-1551028719-00167b16eac5?w=500"
+    }
+];
+
+let selectedCategory = "All";
+let cart = [];
+
+function displayProducts() {
+
+    const search = document.getElementById("search")
+        .value.toLowerCase();
+
+    const filtered = products.filter(product => {
+
+        const categoryMatch =
+            selectedCategory === "All" ||
+            product.category === selectedCategory;
+
+        const searchMatch =
+            product.name.toLowerCase().includes(search);
+
+        return categoryMatch && searchMatch;
+    });
+
+    const list = document.getElementById("product-list");
+
+    if (filtered.length === 0) {
+        list.innerHTML = "<p>No products found.</p>";
+        return;
+    }
+
+    list.innerHTML = filtered.map(product => `
+        <div class="product">
+            <img src="${product.image}"
+                 alt="${product.name}"
+                 onerror="this.src='https://placehold.co/500x300?text=VELNORA'">
+
+            <div class="product-info">
+                <h3>${product.name}</h3>
+                <p class="category-name">${product.category}</p>
+                <p class="price">₹${product.price}</p>
+
+                <button class="add-btn"
+                    onclick="addToCart(${product.id})">
+                    Add to Cart
+                </button>
+            </div>
+        </div>
+    `).join("");
+}
+
+function filterCategory(category, button) {
+
+    selectedCategory = category;
+
+    document.querySelectorAll(".categories button")
+        .forEach(btn => btn.classList.remove("active"));
+
+    button.classList.add("active");
+
+    displayProducts();
+}
+
+function addToCart(id) {
+
+    const item = cart.find(product => product.id === id);
+
+    if (item) {
+        item.quantity++;
+    } else {
+        cart.push({
+            ...products.find(product => product.id === id),
+            quantity: 1
+        });
+    }
+
+    updateCart();
+    alert("Product added to cart!");
+}
+
+function updateCart() {
+
+    const count = cart.reduce(
+        (sum, item) => sum + item.quantity, 0
+    );
+
+    document.getElementById("cart-count").innerText = count;
+
+    const cartItems = document.getElementById("cart-items");
+
+    cartItems.innerHTML = cart.length === 0
+        ? "<p>Your cart is empty.</p>"
+        : cart.map(item => `
+            <div class="cart-item">
+                <div>
+                    <strong>${item.name}</strong>
+                    <p>₹${item.price} × ${item.quantity}</p>
+                    <button onclick="changeQuantity(${item.id},-1)">−</button>
+                    <button onclick="changeQuantity(${item.id},1)">+</button>
+                </div>
+                <strong>₹${item.price * item.quantity}</strong>
+            </div>
+        `).join("");
+
+    const total = cart.reduce(
+        (sum, item) => sum + item.price * item.quantity, 0
+    );
+
+    document.getElementById("total").innerText = total;
+}
+
+function changeQuantity(id, change) {
+
+    const item = cart.find(product => product.id === id);
+
+    if (!item) return;
+
+    item.quantity += change;
+
+    if (item.quantity <= 0) {
+        cart = cart.filter(product => product.id !== id);
+    }
+
+    updateCart();
+}
+
+function openCart() {
+    document.getElementById("cart-panel").style.display = "block";
+}
+
+function closeCart() {
+    document.getElementById("cart-panel").style.display = "none";
+}
+
+function checkout() {
+
+    if (cart.length === 0) {
+        alert("Your cart is empty!");
+        return;
+    }
+
+    alert("This is a demo checkout. No real payment was made.");
+}
+
+displayProducts();
+updateCart();
+
+</script>
+
+</body>
+</html>

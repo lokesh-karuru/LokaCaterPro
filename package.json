@@ -1,0 +1,9 @@
+{
+  "name": "aeronexus-working-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AeroNexus website and operational backend",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

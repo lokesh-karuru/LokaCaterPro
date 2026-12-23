@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXORA 3D - Gaming App</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:Arial,sans-serif;
+    background:#070b1b;
+    color:white;
+    overflow:hidden;
+}
+
+header{
+    height:65px;
+    padding:15px 25px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    background:#101936;
+    border-bottom:1px solid #34476e;
+}
+
+.logo{
+    font-size:25px;
+    font-weight:bold;
+    letter-spacing:3px;
+    color:#55f6ff;
+    text-shadow:0 0 15px #55f6ff;
+}
+
+.logo span{
+    color:#ff4fd8;
+}
+
+#soundBtn{
+    padding:9px 15px;
+    border:1px solid #55f6ff;
+    border-radius:8px;
+    background:#152448;
+    color:white;
+    cursor:pointer;
+}
+
+.hud{
+    display:flex;
+    justify-content:center;
+    gap:15px;
+    padding:12px;
+    flex-wrap:wrap;
+}
+
+.stat{
+    min-width:85px;
+    padding:9px 15px;
+    text-align:center;
+    background:#142044;
+    border:1px solid #526b9c;
+    border-radius:10px;
+}
+
+.stat small{
+    display:block;
+    color:#9eafd9;
+    font-size:10px;
+}
+
+.stat b{
+    font-size:19px;
+    color:#55f6ff;
+}
+
+.game{
+    position:relative;
+    width:min(1100px,96%);
+    height:calc(100dvh - 155px);
+    min-height:300px;
+    margin:auto;
+    border:2px solid #55f6ff;
+    border-radius:18px;
+    overflow:hidden;
+    background:linear-gradient(#101b45,#080b1b);
+    box-shadow:0 0 30px #55f6ff44;
+}
+
+canvas{
+    width:100%;
+    height:100%;
+    display:block;
+    touch-action:none;
+}
+
+.overlay{
+    position:absolute;
+    inset:0;
+    background:#050919e8;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+    padding:20px;
+}
+
+.panel h1{
+    font-size:clamp(35px,7vw,65px);
+    letter-spacing:5px;
+    color:#55f6ff;
+    text-shadow:0 0 25px #55f6ff;
+}
+
+.panel h1 span{
+    color:#ff4fd8;
+}
+
+.panel p{
+    color:#c4cde8;
+    line-height:1.8;
+    margin:15px 0;
+}
+
+button.start{
+    padding:14px 30px;
+    border:0;
+    border-radius:10px;
+    font-size:16px;
+    font-weight:bold;
+    background:linear-gradient(90deg,#55f6ff,#a78bff);
+    cursor:pointer;
+    color:#071020;
+    box-shadow:0 0 20px #55f6ff66;
+}
+
+.controls{
+    text-align:center;
+    color:#aab5dc;
+    font-size:12px;
+    padding:8px;
+}
+
+@media(max-width:600px){
+    .game{
+        width:96%;
+        height:calc(100dvh - 190px);
+    }
+
+    .stat{
+        min-width:65px;
+        padding:7px;
+    }
+
+    .stat b{
+        font-size:15px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">NEXORA <span>3D</span></div>
+    <button id="soundBtn">SOUND: ON</button>
+</header>
+
+<div class="hud">
+
+    <div class="stat">
+        <small>SCORE</small>
+        <b id="score">0000</b>
+    </div>
+
+    <div class="stat">
+        <small>ENERGY</small>
+        <b id="lives">♥ ♥ ♥</b>
+    </div>
+
+    <div class="stat">
+        <small>LEVEL</small>
+        <b id="level">01</b>
+    </div>
+
+    <div class="stat">
+        <small>BEST</small>
+        <b id="best">0000</b>
+    </div>
+
+</div>
+
+<div class="game" id="game">
+
+    <canvas id="canvas"></canvas>
+
+    <div class="overlay" id="overlay">
+
+        <div class="panel">
+
+            <h1>NEXORA <span>3D</span></h1>
+
+            <p>
+                WELCOME TO THE NEON FRONTIER!<br>
+                Defend your world against robot drones.<br>
+                Collect points and reach new levels.
+            </p>
+
+            <button class="start" id="startBtn">
+                START MISSION
+            </button>
+
+            <p>
+                Move: Mouse / Touch / Arrow Keys<br>
+                Fire: Click / Tap / Space
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+<div class="controls">
+    NEXORA 3D | Move your spacecraft and defeat the training drones.
+</div>
+
+<script>
+
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+const scoreText = document.getElementById("score");
+const livesText = document.getElementById("lives");
+const levelText = document.getElementById("level");
+const bestText = document.getElementById("best");
+const overlay = document.getElementById("overlay");
+
+let width,height;
+
+let player = {
+    x:0,
+    y:0,
+    targetX:0
+};
+
+let bullets = [];
+let enemies = [];
+let stars = [];
+
+let score = 0;
+let lives = 3;
+let level = 1;
+let best = Number(localStorage.getItem("nexoraBest") || 0);
+
+let running = false;
+let keys = {};
+let lastTime = 0;
+let spawnTime = 0;
+let fireTime = 0;
+let sound = true;
+
+bestText.textContent = best;
+
+function resize(){
+
+    const rect = canvas.getBoundingClientRect();
+
+    const dpr = Math.min(window.devicePixelRatio || 1,2);
+
+    width = rect.width;
+    height = rect.height;
+
+    canvas.width = width*dpr;
+    canvas.height = height*dpr;
+
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+
+    player.y = height-55;
+
+    if(!player.x){
+        player.x = width/2;
+        player.targetX = width/2;
+    }
+
+    player.x = Math.max(20,Math.min(width-20,player.x));
+
+    stars = Array.from({length:90},()=>({
+        x:Math.random()*width,
+        y:Math.random()*height,
+        speed:0.3+Math.random()*1.5
+    }));
+}
+
+window.addEventListener("resize",resize);
+resize();
+
+function beep(freq=500){
+
+    if(!sound) return;
+
+    try{
+
+        const Audio = window.AudioContext || window.webkitAudioContext;
+        const audio = new Audio();
+
+        const oscillator = audio.createOscillator();
+        const gain = audio.createGain();
+
+        oscillator.connect(gain);
+        gain.connect(audio.destination);
+
+        oscillator.frequency.value = freq;
+
+        gain.gain.value = 0.04;
+
+        oscillator.start();
+
+        oscillator.stop(audio.currentTime+0.07);
+
+    }catch(e){}
+
+}
+
+function updateHUD(){
+
+    scoreText.textContent = String(score).padStart(4,"0");
+
+    livesText.textContent = lives > 0 ? "♥ ".repeat(lives) : "—";
+
+    levelText.textContent = String(level).padStart(2,"0");
+
+    bestText.textContent = String(best).padStart(4,"0");
+
+}
+
+function startGame(){
+
+    score = 0;
+    lives = 3;
+    level = 1;
+
+    bullets = [];
+    enemies = [];
+
+    spawnTime = 0;
+    fireTime = 0;
+
+    player.x = width/2;
+    player.targetX = width/2;
+
+    running = true;
+
+    overlay.style.display = "none";
+
+    updateHUD();
+
+    lastTime = performance.now();
+
+    requestAnimationFrame(gameLoop);
+
+    beep(700);
+
+}
+
+document.getElementById("startBtn").addEventListener("click",startGame);
+
+document.getElementById("soundBtn").addEventListener("click",function(){
+
+    sound = !sound;
+
+    this.textContent = sound ? "SOUND: ON" : "SOUND: OFF";
+
+});
+
+canvas.addEventListener("pointermove",function(e){
+
+    const rect = canvas.getBoundingClientRect();
+
+    player.targetX = e.clientX-rect.left;
+
+});
+
+canvas.addEventListener("pointerdown",function(e){
+
+    const rect = canvas.getBoundingClientRect();
+
+    player.targetX = e.clientX-rect.left;
+
+    shoot();
+
+});
+
+window.addEventListener("keydown",function(e){
+
+    keys[e.code] = true;
+
+    if(e.code === "Space"){
+
+        e.preventDefault();
+
+        shoot();
+
+    }
+
+});
+
+window.addEventListener("keyup",function(e){
+
+    keys[e.code] = false;
+
+});
+
+function shoot(){
+
+    if(!running || fireTime > 0) return;
+
+    bullets.push({
+
+        x:player.x,
+        y:player.y-20,
+        speed:9,
+        radius:5
+
+    });
+
+    fireTime = 140;
+
+    beep(800);
+
+}
+
+function createEnemy(){
+
+    const radius = 14+Math.random()*9;
+
+    enemies.push({
+
+        x:30+Math.random()*(width-60),
+        y:-30,
+        radius:radius,
+        speed:1+level*0.2+Math.random(),
+        direction:(Math.random()-0.5)*0.8,
+        phase:Math.random()*6.28
+
+    });
+
+}
+
+function drawBackground(dt){
+
+    ctx.fillStyle = "#0b1230";
+
+    ctx.fillRect(0,0,width,height);
+
+    stars.forEach(star=>{
+
+        star.y += star.speed*dt*0.025;
+
+        if(star.y>height){
+
+            star.y=0;
+            star.x=Math.random()*width;
+
+        }
+
+        ctx.fillStyle = "#b9e8ff";
+
+        ctx.fillRect(star.x,star.y,2,2);
+
+    });
+
+    let horizon = height*0.58;
+
+    ctx.strokeStyle = "#5269b52b";
+
+    for(let i=-10;i<=10;i++){
+
+        ctx.beginPath();
+
+        ctx.moveTo(width/2+i*7,horizon);
+
+        ctx.lineTo(width/2+i*width*0.12,height);
+
+        ctx.stroke();
+
+    }
+
+    for(let i=0;i<10;i++){
+
+        let y=horizon+Math.pow(i/9,2)*(height-horizon);
+
+        ctx.beginPath();
+
+        ctx.moveTo(0,y);
+        ctx.lineTo(width,y);
+
+        ctx.stroke();
+
+    }
+
+}
+
+function drawPlayer(){
+
+    ctx.save();
+
+    ctx.translate(player.x,player.y);
+
+    ctx.shadowBlur=22;
+    ctx.shadowColor="#55f6ff";
+
+    ctx.fillStyle="#55f6ff";
+
+    ctx.beginPath();
+
+    ctx.moveTo(0,-25);
+    ctx.lineTo(20,12);
+    ctx.lineTo(0,5);
+    ctx.lineTo(-20,12);
+
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.shadowBlur=0;
+
+    ctx.fillStyle="white";
+
+    ctx.beginPath();
+
+    ctx.ellipse(0,-5,5,10,0,0,Math.PI*2);
+
+    ctx.fill();
+
+    ctx.fillStyle="#ff4fd8";
+
+    ctx.fillRect(-3,12,6,12);
+
+    ctx.restore();
+
+}
+
+function drawEnemy(enemy){
+
+    ctx.save();
+
+    ctx.translate(enemy.x,enemy.y);
+
+    ctx.rotate(Math.sin(enemy.phase)*0.15);
+
+    ctx.shadowBlur=20;
+    ctx.shadowColor="#ff4fd8";
+
+    const gradient=ctx.createRadialGradient(-5,-6,2,0,0,enemy.radius);
+
+    gradient.addColorStop(0,"#ffffff");
+    gradient.addColorStop(0.3,"#ff73e5");
+    gradient.addColorStop(1,"#64136f");
+
+    ctx.fillStyle=gradient;
+
+    ctx.beginPath();
+
+    ctx.arc(0,0,enemy.radius,0,Math.PI*2);
+
+    ctx.fill();
+
+    ctx.shadowBlur=0;
+
+    ctx.strokeStyle="#ffffff";
+    ctx.lineWidth=2;
+
+    ctx.beginPath();
+
+    ctx.arc(0,0,enemy.radius*0.65,0,Math.PI*2);
+
+    ctx.stroke();
+
+    ctx.fillStyle="#101020";
+
+    ctx.fillRect(-enemy.radius*0.5,-3,enemy.radius,6);
+
+    ctx.restore();
+
+}
+
+function drawBullets(){
+
+    bullets.forEach(bullet=>{
+
+        ctx.save();
+
+        ctx.shadowBlur=18;
+        ctx.shadowColor="#55f6ff";
+
+        ctx.fillStyle="#ffffff";
+
+        ctx.beginPath();
+
+        ctx.ellipse(
+            bullet.x,
+            bullet.y,
+            4,
+            10,
+            0,
+            0,
+            Math.PI*2
+        );
+
+        ctx.fill();
+
+        ctx.restore();
+
+    });
+
+}
+
+function update(dt){
+
+    if(keys.ArrowLeft || keys.KeyA){
+
+        player.targetX-=dt*0.4;
+
+    }
+
+    if(keys.ArrowRight || keys.KeyD){
+
+        player.targetX+=dt*0.4;
+
+    }
+
+    player.targetX=Math.max(20,Math.min(width-20,player.targetX));
+
+    player.x+=(player.targetX-player.x)*Math.min(1,dt*0.018);
+
+    player.y=height-55;
+
+    fireTime=Math.max(0,fireTime-dt);
+
+    if(keys.Space && fireTime<=0){
+
+        shoot();
+
+    }
+
+    spawnTime+=dt;
+
+    if(spawnTime>Math.max(330,1000-level*70)){
+
+        spawnTime=0;
+
+        createEnemy();
+
+    }
+
+    bullets.forEach(b=>{
+
+        b.y-=b.speed*dt*0.12;
+
+    });
+
+    bullets=bullets.filter(b=>b.y>-20);
+
+    enemies.forEach(enemy=>{
+
+        enemy.y+=enemy.speed*dt*0.055;
+
+        enemy.x+=enemy.direction*dt*0.05;
+
+        enemy.phase+=dt*0.004;
+
+        if(enemy.x<enemy.radius || enemy.x>width-enemy.radius){
+
+            enemy.direction*=-1;
+
+        }
+
+    });
+
+    enemies.forEach(enemy=>{
+
+        if(enemy.y>height-70){
+
+            enemy.passed=true;
+
+            lives--;
+
+            beep(160);
+
+        }
+
+    });
+
+    enemies=enemies.filter(enemy=>!enemy.passed);
+
+    for(let i=enemies.length-1;i>=0;i--){
+
+        const enemy=enemies[i];
+
+        for(let j=bullets.length-1;j>=0;j--){
+
+            const bullet=bullets[j];
+
+            const distance=Math.hypot(
+                enemy.x-bullet.x,
+                enemy.y-bullet.y
+            );
+
+            if(distance<enemy.radius+bullet.radius){
+
+                enemies.splice(i,1);
+
+                bullets.splice(j,1);
+
+                score+=10;
+
+                beep(950);
+
+                break;
+
+            }
+
+        }
+
+    }
+
+    level=1+Math.floor(score/100);
+
+    if(score>best){
+
+        best=score;
+
+        localStorage.setItem("nexoraBest",best);
+
+    }
+
+    updateHUD();
+
+    if(lives<=0){
+
+        endGame();
+
+    }
+
+}
+
+function render(dt){
+
+    drawBackground(dt);
+
+    drawBullets();
+
+    enemies.forEach(drawEnemy);
+
+    drawPlayer();
+
+    ctx.fillStyle="#ffffff99";
+
+    ctx.font="11px Arial";
+
+    ctx.fillText("NEXORA TRAINING ZONE",15,20);
+
+}
+
+function gameLoop(time){
+
+    if(!running) return;
+
+    const dt=Math.min(32,time-lastTime);
+
+    lastTime=time;
+
+    update(dt);
+
+    render(dt);
+
+    if(running){
+
+        requestAnimationFrame(gameLoop);
+
+    }
+
+}
+
+function endGame(){
+
+    running=false;
+
+    overlay.style.display="flex";
+
+    overlay.querySelector("h1").innerHTML=
+        'MISSION <span>OVER</span>';
+
+    overlay.querySelector("p").innerHTML=
+        "Your Score: "+score+
+        "<br>Best Score: "+best+
+        "<br>Try again and beat your record!";
+
+    document.getElementById("startBtn").textContent="PLAY AGAIN";
+
+    beep(180);
+
+}
+
+// Initial background scene
+
+function idle(){
+
+    if(!running){
+
+        drawBackground(16);
+
+        drawPlayer();
+
+    }
+
+    requestAnimationFrame(idle);
+
+}
+
+idle();
+
+</script>
+
+</body>
+</html>

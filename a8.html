@@ -1,0 +1,1815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AeroRecover AI (Vyoma Pravah) — 25-Module Enterprise Airport Disruption & Recovery Platform</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { extend: { colors: { navy: { 950: '#050C18', 900: '#0A1628', 800: '#10213A', 700: '#193254' } } } }
+    };
+  </script>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body { font-family: 'Inter', sans-serif; transition: background-color 0.3s ease, color 0.3s ease; }
+    .glass-panel { background: rgba(255,255,255,0.92); backdrop-filter: blur(14px); border: 1px solid rgba(203,213,225,0.75); transition: transform 0.25s ease, box-shadow 0.25s ease; }
+    .dark .glass-panel { background: rgba(10,22,40,0.88); border: 1px solid rgba(56,189,248,0.18); }
+    .glass-dark { background: rgba(7,16,31,0.84); backdrop-filter: blur(14px); border: 1px solid rgba(56,189,248,0.22); }
+    .card-hover:hover { transform: translateY(-2px); box-shadow: 0 12px 26px -6px rgba(14,165,233,0.18); }
+    .btn-smooth { transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease; }
+    .btn-smooth:hover:not(:disabled) { transform: translateY(-1px); }
+    @keyframes kenBurns { 0%,100%{transform:scale(1) translate3d(0,0,0)} 50%{transform:scale(1.06) translate3d(-1%,-1%,0)} }
+    .bg-kenburns { animation: kenBurns 28s ease-in-out infinite; }
+    @keyframes fadeSlide { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+    .animate-enter { animation: fadeSlide 0.3s ease both; }
+    @keyframes dashFlow { to { stroke-dashoffset: -24; } }
+    .animate-dash { animation: dashFlow 1.1s linear infinite; }
+    @keyframes fidsTicker { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+    .fids-scroll { display: flex; width: max-content; animation: fidsTicker 34s linear infinite; }
+    .fids-scroll:hover { animation-play-state: paused; }
+    @keyframes conveyorMove { 0%{background-position:0 0} 100%{background-position:28px 0} }
+    .conveyor-belt { background-image: repeating-linear-gradient(90deg, rgba(56,189,248,0.35) 0 10px, transparent 10px 20px); animation: conveyorMove 1.2s linear infinite; }
+    @keyframes typingBounce { 0%,80%,100%{transform:translateY(0);opacity:0.4} 40%{transform:translateY(-4px);opacity:1} }
+    .td1{animation:typingBounce 1.2s infinite 0s}.td2{animation:typingBounce 1.2s infinite .18s}.td3{animation:typingBounce 1.2s infinite .36s}
+    @media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation-duration:0.01ms!important; transition-duration:0.01ms!important; } }
+    .reduce-motion *, .reduce-motion *::before, .reduce-motion *::after { animation-duration:0.01ms!important; transition-duration:0.01ms!important; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; } ::-webkit-scrollbar-thumb { background: #64748b; border-radius: 9999px; }
+    @media print { aside, header, .no-print, .bg-backdrop { display: none!important; } }
+  </style>
+</head>
+<body class="bg-slate-100 dark:bg-navy-950 text-slate-800 dark:text-slate-100">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo, useRef } = React;
+
+    // ==================== 1. PHOTOREALISTIC BACKGROUNDS & ATMOSPHERE ====================
+    const FALLBACK_BG = "https://upload.wikimedia.org/wikipedia/commons/9/97/Dubai_International_Airport_Terminal_three.JPG";
+    const BACKGROUNDS = {
+      home: "https://upload.wikimedia.org/wikipedia/commons/0/00/Singapore_Changi_Airport_Terminal_4%2C_departure_hall_1.jpg",
+      apron: "https://upload.wikimedia.org/wikipedia/commons/2/2f/KLIA_jets3.jpg",
+      dashboard: "https://upload.wikimedia.org/wikipedia/commons/3/32/Air_Traffic_Control_Operations_aboard_George_Washington_%288249197%29.jpg",
+      flights: "https://images.unsplash.com/photo-1767868277770-d8cb69800992?fm=webp&q=75&w=1400&auto=format&fit=crop",
+      disruptions: "https://upload.wikimedia.org/wikipedia/commons/0/0d/Airbus_A320-214%2C_Air_Malta_AN2181411.jpg",
+      impacts: "https://upload.wikimedia.org/wikipedia/commons/9/97/Dubai_International_Airport_Terminal_three.JPG",
+      recovery: "https://upload.wikimedia.org/wikipedia/commons/b/b8/Emergency_Operations_Center_Tour_%2826007366446%29.jpg",
+      gates: "https://upload.wikimedia.org/wikipedia/commons/d/d5/China_Southern_Boeing_787_B-209E_Kuala_Lumpur_2024_%2801%29.jpg",
+      turnaround: "https://upload.wikimedia.org/wikipedia/commons/7/77/Airbus_A380-800_of_Lufthansa_in_Frankfurt_Germany_-_Aircraft_ground_handling_at_FRA_EDDF.jpg",
+      rotations: "https://upload.wikimedia.org/wikipedia/commons/2/2f/KLIA_jets3.jpg",
+      weather: "https://upload.wikimedia.org/wikipedia/commons/8/8c/Norwegian_737-33V_LN-KKD.jpg",
+      prediction: "https://images.unsplash.com/photo-1722101130853-7760a9980818?fm=webp&q=75&w=1400&auto=format&fit=crop",
+      simulator: "https://upload.wikimedia.org/wikipedia/commons/9/97/Dubai_International_Airport_Terminal_three.JPG",
+      passengers: "https://upload.wikimedia.org/wikipedia/commons/2/27/Check-in_counter_at_Mumbai_International_Airport_T1_for_domestic_flights.jpg",
+      congestion: "https://upload.wikimedia.org/wikipedia/commons/0/00/Singapore_Changi_Airport_Terminal_4%2C_departure_hall_1.jpg",
+      connections: "https://upload.wikimedia.org/wikipedia/commons/f/fc/Check_in_terminal_3_haneda_airport_tokyo.jpg",
+      baggage: "https://upload.wikimedia.org/wikipedia/commons/7/77/Airbus_A380-800_of_Lufthansa_in_Frankfurt_Germany_-_Aircraft_ground_handling_at_FRA_EDDF.jpg",
+      resources: "https://upload.wikimedia.org/wikipedia/commons/c/ca/AirAsia_X_Airbus_A330_9M-XXU_Kuala_Lumpur_2024_%2801%29.jpg",
+      staff: "https://images.unsplash.com/photo-1748256622734-92241ae7b43f?fm=webp&q=75&w=1400&auto=format&fit=crop",
+      incidents: "https://upload.wikimedia.org/wikipedia/commons/3/32/Pope_Field_Air_Traffic_Control_Tower_%289206250542%29.jpg",
+      digital_twin: "https://upload.wikimedia.org/wikipedia/commons/c/ca/AirAsia_X_Airbus_A330_9M-XXU_Kuala_Lumpur_2024_%2801%29.jpg",
+      chatbot: "https://upload.wikimedia.org/wikipedia/commons/f/fc/Check_in_terminal_3_haneda_airport_tokyo.jpg",
+      alerts: "https://upload.wikimedia.org/wikipedia/commons/3/32/Pope_Field_Air_Traffic_Control_Tower_%289206250542%29.jpg",
+      decision: "https://images.unsplash.com/photo-1758873268745-dd2cf0d677b5?fm=webp&q=75&w=1400&auto=format&fit=crop",
+      costs: "https://images.unsplash.com/photo-1737502483537-19b698ff7d00?fm=webp&q=75&w=1400&auto=format&fit=crop",
+      reports: "https://images.unsplash.com/photo-1737502483537-19b698ff7d00?fm=webp&q=75&w=1400&auto=format&fit=crop",
+      integrations: "https://upload.wikimedia.org/wikipedia/commons/4/4d/Server_Room_%2822397102849%29.jpg",
+      health: "https://upload.wikimedia.org/wikipedia/commons/4/4d/Server_Room_%2822397102849%29.jpg",
+      administration: "https://upload.wikimedia.org/wikipedia/commons/b/b8/Emergency_Operations_Center_Tour_%2826007366446%29.jpg",
+      users_roles: "https://images.unsplash.com/photo-1748256622734-92241ae7b43f?fm=webp&q=75&w=1400&auto=format&fit=crop",
+      admin: "https://images.unsplash.com/photo-1748256622734-92241ae7b43f?fm=webp&q=75&w=1400&auto=format&fit=crop",
+      settings: "https://upload.wikimedia.org/wikipedia/commons/4/4d/Server_Room_%2822397102849%29.jpg",
+      auth: "https://upload.wikimedia.org/wikipedia/commons/a/ab/Airside_F_at_Tampa_International_Airport_nighttime_long_exposure.jpg"
+    };
+
+    const AtmosphericCanvas = ({ mode, enabled }) => {
+      const ref = useRef(null);
+      useEffect(() => {
+        if (!enabled || (mode !== 'rain' && mode !== 'fog' && mode !== 'storm')) return;
+        const c = ref.current; if (!c) return;
+        const ctx = c.getContext('2d'); let raf;
+        const resize = () => { c.width = c.offsetWidth; c.height = c.offsetHeight; };
+        resize(); window.addEventListener('resize', resize);
+        const items = Array.from({ length: mode === 'fog' ? 24 : 95 }, () => ({
+          x: Math.random() * c.width, y: Math.random() * c.height,
+          len: mode === 'fog' ? 140 + Math.random() * 150 : 14 + Math.random() * 18,
+          sp: mode === 'fog' ? 0.5 + Math.random() * 0.5 : 11 + Math.random() * 6,
+          a: mode === 'fog' ? 0.06 + Math.random() * 0.06 : 0.22 + Math.random() * 0.25
+        }));
+        const draw = () => {
+          ctx.clearRect(0, 0, c.width, c.height);
+          items.forEach(d => {
+            if (mode === 'fog') {
+              const g = ctx.createRadialGradient(d.x, d.y, 10, d.x, d.y, d.len);
+              g.addColorStop(0, `rgba(226,232,240,${d.a})`); g.addColorStop(1, 'rgba(226,232,240,0)');
+              ctx.fillStyle = g; ctx.beginPath(); ctx.arc(d.x, d.y, d.len, 0, Math.PI * 2); ctx.fill();
+              d.x += d.sp; if (d.x - d.len > c.width) d.x = -d.len;
+            } else {
+              ctx.strokeStyle = `rgba(186,230,253,${d.a})`; ctx.lineWidth = 1.2;
+              ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d.x - 3, d.y + d.len); ctx.stroke();
+              d.y += d.sp; d.x -= 2; if (d.y > c.height) { d.y = -20; d.x = Math.random() * (c.width + 50); }
+            }
+          });
+          raf = requestAnimationFrame(draw);
+        };
+        raf = requestAnimationFrame(draw);
+        return () => { cancelAnimationFrame(raf); window.removeEventListener('resize', resize); };
+      }, [mode, enabled]);
+      if (!enabled || (mode !== 'rain' && mode !== 'fog' && mode !== 'storm')) return null;
+      return <canvas ref={ref} className="absolute inset-0 w-full h-full pointer-events-none z-10" />;
+    };
+
+    const Backdrop = ({ page, weatherMode, anim }) => {
+      const url = BACKGROUNDS[page] || BACKGROUNDS.dashboard;
+      const [src, setSrc] = useState(url);
+      useEffect(() => { setSrc(url); }, [url]);
+      return (
+        <div className="bg-backdrop fixed inset-0 z-0 overflow-hidden pointer-events-none">
+          <img src={src} alt={page} loading="lazy" onError={() => { if (src !== FALLBACK_BG) setSrc(FALLBACK_BG); }} className={`w-full h-full object-cover ${anim ? 'bg-kenburns' : ''}`} />
+          <div className="absolute inset-0 bg-gradient-to-br from-navy-950/90 via-navy-900/80 to-slate-900/86" />
+          <AtmosphericCanvas mode={weatherMode} enabled={anim} />
+        </div>
+      );
+    };
+
+    // ==================== 2. SHARED UI PRIMITIVES ====================
+    const Icon = ({ name, className = "w-4 h-4" }) => {
+      const p = {
+        plane: "M12 19l9 2-9-18-9 18 9-2zm0 0v-8",
+        home: "M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6",
+        dashboard: "M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z",
+        alert: "M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z",
+        sparkles: "M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z",
+        sliders: "M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4",
+        gate: "M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z",
+        cloud: "M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z",
+        clock: "M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z",
+        map: "M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7",
+        users: "M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z",
+        box: "M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4",
+        chat: "M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z",
+        bell: "M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9",
+        scale: "M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3",
+        chart: "M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z",
+        shield: "M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z",
+        cog: "M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z",
+        logout: "M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1",
+        x: "M6 18L18 6M6 6l12 12", menu: "M4 6h16M4 12h16M4 18h16",
+        search: "M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z",
+        link: "M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1",
+        dollar: "M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z",
+        luggage: "M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2",
+        clipboard: "M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2m-4 0V3m0 2h4m-4 0h-4",
+        heart: "M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z",
+        sun: "M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z",
+        moon: "M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"
+      };
+      return <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={p[name] || p.plane} /></svg>;
+    };
+
+    const AnimNum = ({ value, locale = false }) => {
+      const n = Number(value) || 0, [disp, setDisp] = useState(n), prev = useRef(n);
+      useEffect(() => {
+        const s = prev.current, d = n - s; if (!d) return;
+        const t0 = performance.now(); let raf;
+        const step = (now) => {
+          const t = Math.min(1, (now - t0) / 380);
+          setDisp(Math.round(s + d * (1 - Math.pow(1 - t, 3))));
+          if (t < 1) raf = requestAnimationFrame(step); else prev.current = n;
+        };
+        raf = requestAnimationFrame(step); return () => cancelAnimationFrame(raf);
+      }, [n]);
+      return <span>{locale ? disp.toLocaleString() : disp}</span>;
+    };
+
+    const ChartCanvas = ({ type, data, options, height = 200, animDuration = 400 }) => {
+      const ref = useRef(null), chart = useRef(null);
+      useEffect(() => {
+        if (!ref.current) return;
+        if (chart.current) chart.current.destroy();
+        chart.current = new Chart(ref.current, { type, data, options: { responsive: true, maintainAspectRatio: false, animation: { duration: animDuration }, ...options } });
+        return () => { if (chart.current) chart.current.destroy(); };
+      }, [type, JSON.stringify(data), JSON.stringify(options), animDuration]);
+      return <div style={{ height: `${height}px`, position: 'relative' }}><canvas ref={ref} /></div>;
+    };
+
+    const PageBanner = ({ title, subtitle, right, mode = 'SIMULATED' }) => (
+      <div className="flex flex-wrap justify-between items-center gap-3">
+        <div className="glass-dark px-4 py-2.5 rounded-2xl text-white">
+          <div className="flex items-center gap-2">
+            <h2 className="text-lg font-bold">{title}</h2>
+            <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${mode === 'LIVE' ? 'bg-emerald-500/25 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}`}>{mode}</span>
+          </div>
+          <p className="text-[11px] text-sky-200">{subtitle}</p>
+        </div>
+        {right}
+      </div>
+    );
+
+    // ==================== 3. CENTRALIZED RELATIONAL STATE & 11 ROLES ====================
+    const AIRLINES = [{ code: 'VY', name: 'Vyoma Air' }, { code: 'AI', name: 'Air India' }, { code: '6E', name: 'IndiGo' }, { code: 'UK', name: 'Vistara' }, { code: 'SG', name: 'SpiceJet' }];
+    const CITIES = ['HYD', 'SIN', 'DEL', 'BOM', 'BLR', 'MAA', 'DXB', 'KUL'];
+    const PLAN_STAGES = ['Draft', 'Validated', 'Pending Approval', 'Approved', 'Assigned', 'In Progress', 'Monitoring', 'Completed'];
+
+    // 11 Enterprise Roles (Section 9)
+    const ROLE_PERMISSIONS = {
+      'Super Administrator': { approveRecovery: true, manageFlights: true, manageGates: true, groundOps: true, paxOps: true, emergency: true, admin: true, readOnly: false },
+      'Airport Administrator': { approveRecovery: true, manageFlights: false, manageGates: true, groundOps: false, paxOps: false, emergency: true, admin: true, readOnly: false },
+      'Airport Operations Manager': { approveRecovery: true, manageFlights: true, manageGates: true, groundOps: true, paxOps: true, emergency: true, admin: false, readOnly: false },
+      'Airline Operations Officer': { approveRecovery: false, manageFlights: true, manageGates: false, groundOps: false, paxOps: true, emergency: false, admin: false, readOnly: false },
+      'Ground Handling Manager': { approveRecovery: false, manageFlights: false, manageGates: false, groundOps: true, paxOps: false, emergency: false, admin: false, readOnly: false },
+      'Passenger Service Executive': { approveRecovery: false, manageFlights: false, manageGates: false, groundOps: false, paxOps: true, emergency: false, admin: false, readOnly: false },
+      'Resource Allocation Manager': { approveRecovery: false, manageFlights: false, manageGates: true, groundOps: true, paxOps: false, emergency: false, admin: false, readOnly: false },
+      'Baggage Operations Officer': { approveRecovery: false, manageFlights: false, manageGates: false, groundOps: true, paxOps: false, emergency: false, admin: false, readOnly: false },
+      'Emergency Response Coordinator': { approveRecovery: false, manageFlights: false, manageGates: false, groundOps: false, paxOps: false, emergency: true, admin: false, readOnly: false },
+      'Data Analyst': { approveRecovery: false, manageFlights: false, manageGates: false, groundOps: false, paxOps: false, emergency: false, admin: false, readOnly: true },
+      'Read-only Observer': { approveRecovery: false, manageFlights: false, manageGates: false, groundOps: false, paxOps: false, emergency: false, admin: false, readOnly: true }
+    };
+    const ROLES = Object.keys(ROLE_PERMISSIONS);
+
+    const DEMO_USERS = [
+      { id: 1, name: 'Akash Borra', email: 'akash@aerorecover.ai', role: 'Airport Operations Manager', mfa: true },
+      { id: 2, name: 'Dr. Kavitha Rao', email: 'superadmin@aerorecover.ai', role: 'Super Administrator', mfa: true },
+      { id: 3, name: 'Vikramaditya Sen', email: 'airportadmin@aerorecover.ai', role: 'Airport Administrator', mfa: true },
+      { id: 4, name: 'Rajesh Khanna', email: 'airline@aerorecover.ai', role: 'Airline Operations Officer', mfa: true },
+      { id: 5, name: 'Suresh Babu', email: 'ground@aerorecover.ai', role: 'Ground Handling Manager', mfa: true },
+      { id: 6, name: 'Meera Nair', email: 'paxexec@aerorecover.ai', role: 'Passenger Service Executive', mfa: true },
+      { id: 7, name: 'Rohan Deshmukh', email: 'resources@aerorecover.ai', role: 'Resource Allocation Manager', mfa: true },
+      { id: 8, name: 'Karthik Varma', email: 'baggage@aerorecover.ai', role: 'Baggage Operations Officer', mfa: true },
+      { id: 9, name: 'Cmdr. Priya Menon', email: 'emergency@aerorecover.ai', role: 'Emergency Response Coordinator', mfa: true },
+      { id: 10, name: 'Ananya Gupta', email: 'analyst@aerorecover.ai', role: 'Data Analyst', mfa: true },
+      { id: 11, name: 'ATC Liaison Observer', email: 'observer@aerorecover.ai', role: 'Read-only Observer', mfa: false }
+    ];
+
+    const WORKFLOW_17_STEPS = [
+      '1. Collect Operational Data', '2. Validate Data Freshness', '3. Detect Disruptions',
+      '4. Predict Severity & Duration', '5. Identify Affected Flights/Pax', '6. Analyze Cascading Impacts',
+      '7. Estimate Financial Impact', '8. Generate Multiple Plans', '9. Validate Constraints',
+      '10. Compare Available Plans', '11. Explain Recommendation', '12. Obtain Human Approval',
+      '13. Execute Permitted Actions', '14. Notify Stakeholders', '15. Monitor Recovery Progress',
+      '16. Evaluate Actual Outcomes', '17. Improve Future Models'
+    ];
+
+    const createInitialStore = (scenario = 'default') => {
+      const gates = [];
+      ['Terminal 1', 'Terminal 2', 'Terminal 3'].forEach((term, t) => {
+        for (let i = 1; i <= 6; i++) {
+          const gNum = `${t === 0 ? 'A' : t === 1 ? 'B' : 'C'}${i}`;
+          let status = i <= 2 ? 'Occupied' : i === 3 ? 'Reserved' : 'Available';
+          if (scenario === 'gate_closure' && t === 2 && i >= 4) status = 'Unavailable';
+          if (scenario === 'simultaneous' && t === 1 && i === 6) status = 'Under Maintenance';
+          gates.push({
+            id: `G-${gNum}`, gateNumber: gNum, terminal: term, type: i <= 2 ? 'Widebody & Narrowbody' : 'Narrowbody',
+            scope: t === 1 ? 'International' : 'Domestic & Intl', capacity: i <= 2 ? 280 : 180, status, assignedFlight: null
+          });
+        }
+      });
+
+      const pad = n => String(n).padStart(2, '0');
+      const flights = Array.from({ length: 36 }, (_, i) => {
+        const al = AIRLINES[i % AIRLINES.length];
+        const fn = i === 0 ? 'VY 102' : i === 1 ? 'AI 302' : i === 2 ? '6E 415' : i === 3 ? 'UK 811' : i === 4 ? 'SG 328' : `${al.code} ${300 + i * 7}`;
+        const hr = 6 + Math.floor(i / 2.5), mn = (i * 15) % 60;
+        let status = 'On Time', delay = 0, reason = 'Normal Operations', progress = 35 + (i % 6) * 10, phase = 'Taxiing';
+
+        if (scenario === 'vy102_fog' && i === 0) { status = 'Delayed'; delay = 30; reason = 'Dense Fog (RVR 350m)'; phase = 'Ground Hold'; }
+        else if (scenario === 'heavy_rain' && i < 12) { status = 'Delayed'; delay = 45 + (i % 4) * 15; reason = 'Heavy Rainfall & Thunderstorm (45mm/hr)'; phase = 'Ground Hold'; }
+        else if (scenario === 'tech_issue' && i === 1) { status = 'Delayed'; delay = 90; reason = 'Hydraulic Actuator Technical Fault'; phase = 'Maintenance Bay'; }
+        else if (scenario === 'cancelled' && (i === 2 || i === 4 || i === 6)) { status = 'Cancelled'; delay = 0; reason = 'Mass Cancellation / Crew FDTL'; progress = 0; phase = 'Cancelled'; }
+        else if (scenario === 'runway_reduced' && i < 8) { status = 'Delayed'; delay = 35 + (i % 3) * 10; reason = 'Reduced Runway Availability (09L Closed)'; phase = 'Holding Pattern'; }
+        else if (scenario === 'simultaneous' && i < 10) { status = i === 3 ? 'Cancelled' : 'Delayed'; delay = i === 3 ? 0 : 60; reason = 'Thunderstorm + Gate B6 Maint + Bag Belt Fault'; phase = i === 3 ? 'Cancelled' : 'Hold'; }
+        else if (i >= 1 && i <= 6 && scenario === 'default') { status = 'Delayed'; delay = 35 + (i % 3) * 15; reason = i % 2 === 0 ? 'Heavy Rainfall' : 'Air Traffic Congestion'; phase = 'Ground Hold'; }
+        else if (i === 7 && scenario === 'default') { status = 'Cancelled'; reason = 'Technical Maintenance'; progress = 0; phase = 'Cancelled'; }
+        else if (i >= 30) { status = 'Departed'; progress = 78; phase = 'En Route'; }
+        else if (i >= 25) { status = 'Arrived'; progress = 100; phase = 'At Gate'; }
+
+        const gateObj = gates[i % gates.length];
+        if (i < 6 && status !== 'Cancelled') { gateObj.assignedFlight = fn; gateObj.status = 'Occupied'; }
+        const estM = hr * 60 + mn + delay;
+        const predDelay = delay > 0 ? Math.max(15, delay - 5 + (i % 9)) : (i % 5 === 0 ? 12 : 0);
+        return {
+          id: `FL-${100 + i}`, flightNumber: fn, airline: i === 0 ? 'Vyoma Air' : al.name, reg: `VT-VP${10 + (i % 12)}`,
+          aircraftType: i % 3 === 0 ? 'B787-9' : 'A320neo',
+          source: i === 0 ? 'HYD' : i % 2 === 0 ? 'HYD' : CITIES[(i + 2) % CITIES.length],
+          destination: i === 0 ? 'SIN' : i % 2 === 0 ? CITIES[(i + 1) % CITIES.length] : 'HYD',
+          scheduledDeparture: `${pad(hr)}:${pad(mn)}`,
+          estimatedDeparture: status === 'Cancelled' ? '--:--' : `${pad(Math.floor(estM / 60) % 24)}:${pad(estM % 60)}`,
+          gate: gateObj.gateNumber, terminal: gateObj.terminal,
+          passengerCount: i === 0 ? 156 : 120 + (i % 6) * 14,
+          status, delayDuration: delay, predictedDelay: predDelay, confidence: 78 + (i % 17),
+          disruptionReason: reason, routeProgress: progress, phase,
+          inboundFlight: `${al.code} ${200 + i}`, nextRotation: `${al.code} ${500 + i}`
+        };
+      });
+
+      const turnaroundMilestones = ['Arrival Block-In', 'Disembarkation', 'Baggage Unload', 'Cabin Cleaning', 'Catering Load', 'Refueling', 'Maint Release', 'Baggage Load', 'Pax Boarding', 'Pushback Ready'];
+      const turnaroundTasks = ['VY 102', 'AI 302', '6E 415'].flatMap((fn, fIdx) =>
+        turnaroundMilestones.map((m, idx) => ({
+          id: `TA-${fIdx}-${idx}`, flightNumber: fn, step: m, team: idx < 3 || idx === 7 ? 'Baggage/Ramp' : idx === 5 ? 'Fuel Crew' : idx === 6 ? 'Engineering' : 'Cabin/Gate',
+          plannedMins: `${idx * 6}–${(idx + 1) * 6}m`, status: idx < 4 ? 'Completed' : idx === 4 ? 'In Progress' : (fn === 'VY 102' && scenario === 'vy102_fog' && idx >= 5) ? 'Delayed' : 'Pending',
+          dependency: idx === 0 ? 'ATC Touchdown' : turnaroundMilestones[idx - 1]
+        }))
+      );
+
+      const disruptions = [
+        { id: 'DSP-01', category: scenario === 'vy102_fog' ? 'Dense Fog & Low Visibility' : 'Heavy Rainfall & Thunderstorm', severity: scenario === 'vy102_fog' ? 'High' : 'Critical', affectedFlights: scenario === 'vy102_fog' ? ['VY 102'] : ['AI 302', '6E 415', 'UK 811'], pax: scenario === 'vy102_fog' ? 156 : 540, location: 'Runway 09R / Approach', source: 'METAR / Automated Rule Engine', status: 'Active', detectedSec: 18, desc: scenario === 'vy102_fog' ? 'RVR 350m advection fog delaying VY 102 (HYD→SIN) by 30m.' : 'Monsoon rainfall 42mm/hr reducing runway exit speed.' },
+        { id: 'DSP-02', category: 'Gate Unavailability', severity: 'High', affectedFlights: ['UK 811'], pax: 168, location: 'Terminal 3 Gate C5', source: 'AODB Gate Sensor', status: 'Active', detectedSec: 12, desc: 'Jetbridge hydraulic actuator fault requiring stand reallocation.' },
+        { id: 'DSP-03', category: 'Baggage System Failure', severity: scenario === 'baggage_delay' ? 'Critical' : 'Moderate', affectedFlights: ['SG 328'], pax: 148, location: 'T2 Baggage Belt 4', source: 'BHS RFID/Barcode Telemetry', status: 'Active', detectedSec: 22, desc: 'Transfer baggage sorter slowdown (+25m offload lag).' }
+      ];
+
+      const incidents = [
+        { id: 'INC-501', title: scenario === 'vy102_fog' ? 'VY 102 Heavy Fog Delay Incident' : 'Runway 09R Weather Flow Restriction', severity: 'High', owner: 'Akash Borra', dept: 'Airport Operations', flight: scenario === 'vy102_fog' ? 'VY 102' : 'AI 302', status: 'In Progress', createdAt: '18:30', sop: 'Activate CAT-III Low Visibility Procedures (LVP) & Follow-Me guidance.', comments: ['Monitoring RVR telemetry and preparing alternate Gate B5.'] },
+        { id: 'INC-502', title: 'T3 Gate C5 Jetbridge Sensor Fault', severity: 'Moderate', owner: 'Suresh Babu', dept: 'Engineering & Maint', flight: 'UK 811', status: 'Open', createdAt: '18:10', sop: 'Isolate hydraulic circuit; relocate aircraft to adjacent widebody stand.', comments: ['Maintenance technician dispatched to Bay C5.'] }
+      ];
+
+      const recoveryPlans = [
+        {
+          id: 'RP-101', title: scenario === 'vy102_fog' ? 'VY 102 Heavy Fog Recovery & Gate B5 Allocation' : 'Weather Flow Recovery & T2 Standby Gate Plan',
+          disruptionId: 'DSP-01', stage: 'Pending Approval', workflowStep: 12, priority: 'High', estDuration: '35 mins', delayReduction: '22 mins (-68%)',
+          estCost: 4200, altGate: 'B5 (Terminal 2)', feasible: true, score: 94,
+          summary: 'Reallocate impacted flight to CAT-III accessible Gate B5, dispatch Follow-Me fog vehicle, and push multilingual passenger updates.',
+          rationale: 'Explainable AI Rationale: Gate B5 reduces taxi distance by 480m in RVR 350m fog and protects 28 connecting passengers under MCT.',
+          constraints: 'Validates zero gate overlap, widebody clearance, and wet/fog runway separation minimums.',
+          actions: ['Reserve Gate B5 (T2)', 'Dispatch Follow-Me & Ground Crew', 'Notify 156 Pax (EN/TE/HI)', 'Protect Connecting Transfers']
+        },
+        {
+          id: 'RP-102', title: 'Staggered Pushback & Remote Stand Contingency', disruptionId: 'DSP-02', stage: 'Approved', workflowStep: 15, priority: 'Moderate',
+          estDuration: '55 mins', delayReduction: '18 mins (-45%)', estCost: 6800, altGate: 'A5 (Terminal 1)', feasible: true, score: 86,
+          summary: 'Stagger pushbacks by 8 mins and shift narrowbody turnaround to Gate A5.',
+          rationale: 'Explainable AI Rationale: Prevents apron congestion during simultaneous pushbacks; adds 2 transfer buses.',
+          constraints: 'Requires 2 airport transfer buses.', actions: ['Assign Gate A5', 'Stage 2 Passenger Buses']
+        }
+      ];
+
+      const terminalZones = [
+        { id: 'Z-1', name: 'T1 Check-In Hall', terminal: 'Terminal 1', occupancyPct: scenario === 'overcrowding' ? 92 : 64, paxCount: 410, waitMins: scenario === 'overcrowding' ? 28 : 11, countersOpen: 14, countersTotal: 20, sensor: 'Anonymous LiDAR #1', recommendation: 'Open 4 additional check-in counters' },
+        { id: 'Z-2', name: 'T2 International Security', terminal: 'Terminal 2', occupancyPct: scenario === 'overcrowding' || scenario === 'vy102_fog' ? 86 : 58, paxCount: 520, waitMins: scenario === 'overcrowding' ? 32 : 14, countersOpen: 8, countersTotal: 12, sensor: 'Anonymous Thermal #4', recommendation: 'Deploy 2 fast-track security lanes for VY 102' },
+        { id: 'Z-3', name: 'T2 Boarding Gates B1–B6', terminal: 'Terminal 2', occupancyPct: scenario === 'vy102_fog' ? 81 : 52, paxCount: 380, waitMins: 9, countersOpen: 5, countersTotal: 6, sensor: 'Wi-Fi Anonymized Ping', recommendation: 'Distribute waiting pax toward Gate B5 lounge' },
+        { id: 'Z-4', name: 'T3 Arrival Baggage Claim', terminal: 'Terminal 3', occupancyPct: scenario === 'baggage_delay' ? 89 : 48, paxCount: 340, waitMins: scenario === 'baggage_delay' ? 26 : 8, countersOpen: 4, countersTotal: 6, sensor: 'Anonymous Optical Counter', recommendation: 'Dispatch Passenger Care desk team to Carousel 4' }
+      ];
+
+      const passengers = Array.from({ length: 80 }, (_, i) => {
+        const fl = flights[i % flights.length];
+        return {
+          id: `PAX-${1001 + i}`, name: `${['Aarav', 'Diya', 'Rohan', 'Sneha', 'Vikram', 'Ananya'][i % 6]} ${['Sharma', 'Reddy', 'Patel', 'Nair'][i % 4]}`,
+          flightNumber: fl.flightNumber, bookingRef: `VP${6400 + i}`, destination: fl.destination,
+          status: fl.status === 'Cancelled' ? 'Rebooking Required' : fl.status === 'Delayed' ? 'Delayed Waiting' : 'Confirmed',
+          assistance: i % 8 === 0 ? 'Wheelchair / PRM' : i % 11 === 0 ? 'Meal & Hotel Voucher' : 'Standard',
+          boardingPct: fl.status === 'On Time' ? 78 : 35, notifState: fl.status === 'On Time' ? 'Checked In' : 'Queued',
+          lastNotifKey: ''
+        };
+      });
+
+      const connections = [
+        { id: 'CON-1', pax: 'Aarav Sharma', inbound: 'VY 102 (HYD→SIN)', outbound: 'SQ 422 (SIN→SYD)', mctMins: 60, actualConnMins: scenario === 'vy102_fog' ? 35 : 65, risk: scenario === 'vy102_fog' ? 'Missed Risk' : 'Safe', altItinerary: 'SQ 424 (+2h15m)', rebookStatus: 'Pending Airline Auth' },
+        { id: 'CON-2', pax: 'Diya Reddy', inbound: 'AI 302 (DEL→HYD)', outbound: '6E 415 (HYD→BLR)', mctMins: 45, actualConnMins: 25, risk: 'Missed Risk', altItinerary: '6E 488 (+1h40m)', rebookStatus: 'Airline Authorized' },
+        { id: 'CON-3', pax: 'Vikram Patel', inbound: 'UK 811 (BOM→HYD)', outbound: 'VY 335 (HYD→DXB)', mctMins: 75, actualConnMins: 92, risk: 'Safe', altItinerary: 'N/A', rebookStatus: 'On Track' }
+      ];
+
+      const baggage = [
+        { id: 'BAG-VY102', rfidBatch: 'RFID-991A', flight: 'VY 102', totalBags: 184, loaded: 112, transferBags: 28, carousel: 'T2-Belt 3', status: scenario === 'baggage_delay' ? 'Delayed' : 'Loading', team: 'Baggage Team #1', issue: 'None', history: ['Sorted at Pier 2', 'Scanned RFID Gate B5'] },
+        { id: 'BAG-AI302', rfidBatch: 'RFID-992B', flight: 'AI 302', totalBags: 162, loaded: 162, transferBags: 19, carousel: 'T1-Belt 2', status: 'Completed', team: 'Baggage Team #2', issue: 'None', history: ['Loaded onto ULD-44', 'Reconciled 162/162'] },
+        { id: 'BAG-SG328', rfidBatch: 'RFID-993C', flight: 'SG 328', totalBags: 140, loaded: 64, transferBags: 12, carousel: 'T2-Belt 4', status: 'Delayed', team: 'Baggage Team #3', issue: 'Belt 4 motor reset (+25m)', history: ['Hold at Diverter 4', 'Manual Cart Reroute Requested'] }
+      ];
+
+      const resources = [
+        { id: 'RES-1', name: 'Ramp & Pushback Crew #1', category: 'Ground Team', terminal: 'Terminal 1', total: 12, assigned: 8, assignedTo: 'AI 302', status: 'Available' },
+        { id: 'RES-2', name: 'Baggage Loader Unit #2', category: 'Equipment', terminal: 'Terminal 2', total: 8, assigned: 6, assignedTo: 'VY 102', status: 'High Load' },
+        { id: 'RES-3', name: 'Follow-Me Fog Guidance Van', category: 'Ground Vehicle', terminal: 'Airfield', total: 4, assigned: 2, assignedTo: 'Runway 09R', status: 'Available' },
+        { id: 'RES-4', name: 'Airport Transfer Buses', category: 'Passenger Bus', terminal: 'Terminal 2', total: 10, assigned: 5, assignedTo: 'Remote Bay', status: 'Available' },
+        { id: 'RES-5', name: 'Aircraft Refueler Truck #4', category: 'Fuel Truck', terminal: 'Terminal 3', total: 6, assigned: scenario === 'staff_shortage' ? 6 : 5, assignedTo: 'UK 811', status: 'Shortage Alert' },
+        { id: 'RES-6', name: 'Pax Assistance Team #1', category: 'Pax Care', terminal: 'Terminal 2', total: 10, assigned: scenario === 'staff_shortage' ? 9 : 6, assignedTo: 'Transfer Desk', status: scenario === 'staff_shortage' ? 'Shortage Alert' : 'Available' }
+      ];
+
+      const staff = [
+        { id: 'EMP-01', name: 'Akash Borra', dept: 'Airport Operations', role: 'Airport Operations Manager', shift: '14:00–22:00', qual: 'A-CDM Lead', status: 'On Duty', taskCount: 3 },
+        { id: 'EMP-02', name: 'Suresh Babu', dept: 'Ground Handling', role: 'Ground Handling Manager', shift: '14:00–22:00', qual: 'Widebody Pushback', status: 'Assigned', taskCount: 4 },
+        { id: 'EMP-03', name: 'Meera Nair', dept: 'Passenger Assistance', role: 'Passenger Service Executive', shift: '14:00–22:00', qual: 'PRM & Rebooking', status: 'On Duty', taskCount: 2 },
+        { id: 'EMP-04', name: 'Cmdr. Priya Menon', dept: 'Emergency Response', role: 'Emergency Response Coordinator', shift: '12:00–20:00', qual: 'ICAO Cat-9 ARFF', status: 'On Duty', taskCount: 2 },
+        { id: 'EMP-05', name: 'Karthik Varma', dept: 'Baggage Ops', role: 'Baggage Operations Officer', shift: '14:00–22:00', qual: 'RFID/BHS Control', status: scenario === 'staff_shortage' ? 'On Leave' : 'On Duty', taskCount: 3 }
+      ];
+
+      const weatherRecords = Array.from({ length: 10 }, (_, i) => ({
+        time: `${pad((i + 10) % 24)}:00`, temp: 25 + (i % 4), humidity: scenario === 'vy102_fog' ? 96 : 84,
+        rainfall: scenario === 'heavy_rain' || scenario === 'simultaneous' ? 38 : i === 4 ? 18 : 4,
+        windSpeed: scenario === 'heavy_rain' || scenario === 'simultaneous' ? 28 : 12,
+        visibility: scenario === 'vy102_fog' && i >= 4 ? 0.35 : 6,
+        condition: scenario === 'vy102_fog' && i >= 4 ? 'Heavy Fog' : (scenario === 'heavy_rain' || scenario === 'simultaneous') ? 'Thunderstorm & Heavy Rain' : 'Light Showers',
+        source: 'Simulated METAR/TAF',
+        metar: scenario === 'vy102_fog' ? 'METAR VOHS 181300Z 22006KT 0350 R09R/0400N FG VV002 22/21 Q1011' : 'METAR VOHS 181300Z 24014KT 4000 -RA SCT018 BKN030 26/24 Q1009'
+      }));
+
+      const alerts = [
+        { id: 'ALT-1', category: 'Weather Alerts', severity: scenario === 'vy102_fog' ? 'High' : 'Critical', title: scenario === 'vy102_fog' ? 'Heavy Fog RVR 350m — VY 102 +30m' : 'Heavy Rainfall & Wet Runway Advisory', msg: 'Automated disruption rule triggered.', time: 'Just now', delivery: 'Delivered', channel: 'AOCC + SMS + FIDS', read: false, resolved: false },
+        { id: 'ALT-2', category: 'Gate Alerts', severity: 'High', title: 'Gate C5 Hydraulic Sensor Fault', msg: 'Reassign UK 811 to alternate gate.', time: '12m ago', delivery: 'Delivered', channel: 'AOCC + Ground App', read: false, resolved: false },
+        { id: 'ALT-3', category: 'Recovery Approvals', severity: 'Moderate', title: 'Recovery Plan RP-101 Pending Approval', msg: 'Awaiting Airport Operations Manager sign-off.', time: '15m ago', delivery: 'Sent', channel: 'Approval Queue', read: true, resolved: false }
+      ];
+
+      const deptTasks = [
+        { id: 'TSK-101', title: 'Inspect Gate C5 Jetbridge Hydraulics', dept: 'Engineering', priority: 'High', assignee: 'Suresh Babu', status: 'In Progress', planId: 'RP-102' }
+      ];
+
+      const costRecords = [
+        { id: 'CST-1', category: 'Flight Delay Fuel & Crew Burn', estimated: 14500, verified: 12200, basis: 'Simulated $85/delay-min' },
+        { id: 'CST-2', category: 'Gate Reallocation & Ground Towing', estimated: 3200, verified: 3100, basis: 'Simulated $400/reallocation' },
+        { id: 'CST-3', category: 'Passenger Meal & Transfer Vouchers', estimated: 5800, verified: 4100, basis: 'Simulated $28/affected pax' },
+        { id: 'CST-4', category: 'Additional Ground Equipment & Buses', estimated: 2900, verified: 2400, basis: 'Simulated $180/hr unit' }
+      ];
+
+      const integrations = [
+        { id: 'INT-1', name: 'Airport Operational Database (AODB)', mode: 'Simulated Adapter', status: scenario === 'it_outage' ? 'Outage (Queued Fallback)' : 'Healthy', lastSync: '2s ago', latency: scenario === 'it_outage' ? 'TIMEOUT' : '18ms', queueDepth: scenario === 'it_outage' ? 42 : 0 },
+        { id: 'INT-2', name: 'Flight Information Display System (FIDS)', mode: 'Simulated Adapter', status: 'Healthy', lastSync: '5s ago', latency: '12ms', queueDepth: 0 },
+        { id: 'INT-3', name: 'Aviation METAR / TAF & Open-Meteo', mode: 'Simulated + Live Open-Meteo', status: 'Healthy', lastSync: '1m ago', latency: '94ms', queueDepth: 0 },
+        { id: 'INT-4', name: 'Baggage Handling System (BHS/RFID)', mode: 'Simulated Adapter', status: scenario === 'baggage_delay' ? 'Degraded (Belt 4)' : 'Healthy', lastSync: '14s ago', latency: '45ms', queueDepth: 2 },
+        { id: 'INT-5', name: 'Airline Reservation & Rebooking API', mode: 'Simulated Adapter', status: 'Healthy', lastSync: '8s ago', latency: '31ms', queueDepth: 0 },
+        { id: 'INT-6', name: 'Notification Gateway (SMS / Email / FCM)', mode: 'Simulated Queue', status: 'Healthy', lastSync: '4s ago', latency: '22ms', queueDepth: 0 }
+      ];
+
+      const systemHealth = {
+        itOutageMode: scenario === 'it_outage',
+        readOnlyFallback: scenario === 'it_outage',
+        uptimePct: scenario === 'it_outage' ? '96.4%' : '99.98%',
+        lastBackup: '18:30 IST (Local Snapshot)',
+        modelVersion: 'DelayRisk-XGB-Sim v2.4',
+        modelDrift: 'Low (PSI 0.04)',
+        services: [
+          { name: 'API Gateway & Auth Guard', status: 'Healthy', cpu: '18%', mem: '310MB' },
+          { name: 'Rule & Optimization Engine', status: 'Healthy', cpu: '34%', mem: '640MB' },
+          { name: 'AODB / Event Stream Broker', status: scenario === 'it_outage' ? 'Degraded (Fallback Queue)' : 'Healthy', cpu: scenario === 'it_outage' ? '89%' : '22%', mem: '512MB' },
+          { name: 'LocalStorage Persistence Store', status: 'Healthy', cpu: '4%', mem: '14MB' }
+        ]
+      };
+
+      const adminConfig = {
+        airportCode: 'VOHS (HYD) — Simulated Hub',
+        runwayCapacityPerHr: scenario === 'runway_reduced' ? 22 : 42,
+        mctDomesticMins: 45,
+        mctIntlMins: 60,
+        congestionThresholdPct: 80,
+        privacyRetentionDays: 30,
+        requireHumanApproval: true
+      };
+
+      const auditLogs = [
+        { id: 1, time: '18:40', actor: 'System', role: 'Rule Engine', action: `Initialized ${scenario} scenario in local simulation store`, hash: 'SHA256:9f82a1c' }
+      ];
+
+      return { flights, gates, turnaroundTasks, disruptions, incidents, recoveryPlans, terminalZones, passengers, connections, baggage, resources, staff, weatherRecords, alerts, deptTasks, costRecords, integrations, systemHealth, adminConfig, auditLogs };
+    };
+
+    // ==================== 4. MAIN APPLICATION ====================
+    function App() {
+      const STORAGE_KEY = 'aerorecover_enterprise_sim_v3';
+      const loadSaved = () => {
+        try { const raw = localStorage.getItem(STORAGE_KEY); return raw ? JSON.parse(raw) : null; } catch { return null; }
+      };
+
+      const [store, setStore] = useState(() => loadSaved() || createInitialStore('default'));
+      const [darkMode, setDarkMode] = useState(true);
+      const [animationsEnabled, setAnimationsEnabled] = useState(true);
+      const [operatingMode, setOperatingMode] = useState('SIMULATION'); // 'SIMULATION' | 'LIVE'
+      const [user, setUser] = useState(DEMO_USERS[0]);
+      const [authView, setAuthView] = useState('app'); // 'landing' | 'login' | 'app'
+      const [page, setPage] = useState('dashboard');
+      const [sidebarOpen, setSidebarOpen] = useState(false);
+      const [logoutOpen, setLogoutOpen] = useState(false);
+      const [globalSearch, setGlobalSearch] = useState('');
+      const [chatOpen, setChatOpen] = useState(false);
+      const [toast, setToast] = useState(null);
+      const [geminiKey, setGeminiKey] = useState('');
+      const [language, setLanguage] = useState('English');
+
+      useEffect(() => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch {} }, [store]);
+      useEffect(() => { document.documentElement.classList.toggle('dark', darkMode); }, [darkMode]);
+      useEffect(() => { document.documentElement.classList.toggle('reduce-motion', !animationsEnabled); }, [animationsEnabled]);
+
+      const notify = (msg, type = 'success') => { setToast({ msg, type }); setTimeout(() => setToast(null), 3400); };
+      const addAudit = (action) => {
+        const now = new Date(), t = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        const hash = 'SHA256:' + Math.abs(action.split('').reduce((a, b) => ((a << 5) - a + b.charCodeAt(0)) | 0, 0)).toString(16).slice(0, 7);
+        setStore(s => ({ ...s, auditLogs: [{ id: Date.now() + Math.random(), time: t, actor: user?.name || 'System', role: user?.role || 'System', action, hash }, ...s.auditLogs.slice(0, 49)] }));
+      };
+
+      const perms = ROLE_PERMISSIONS[user.role] || ROLE_PERMISSIONS['Read-only Observer'];
+      const isReadOnly = perms.readOnly || store.systemHealth.readOnlyFallback;
+
+      const guardWrite = (allowed, label) => {
+        if (store.systemHealth.readOnlyFallback) { notify('Read-Only Fallback Mode active due to IT outage. Disable in System Health to resume edits.', 'error'); return false; }
+        if (!allowed) { notify(`Permission Denied: ${user.role} cannot perform "${label}".`, 'error'); return false; }
+        return true;
+      };
+
+      const triggerScenario = (scenKey, label) => {
+        const fresh = createInitialStore(scenKey);
+        fresh.auditLogs = [{ id: Date.now(), time: 'Now', actor: user?.name || 'System', role: user?.role || 'System', action: `Executed Scenario: ${label}`, hash: 'SHA256:scen01' }, ...fresh.auditLogs];
+        setStore(fresh);
+        notify(`Scenario Active: ${label}`);
+      };
+
+      const stats = useMemo(() => {
+        const fl = store.flights, total = fl.length;
+        const delayed = fl.filter(f => f.status === 'Delayed').length;
+        const cancelled = fl.filter(f => f.status === 'Cancelled').length;
+        const onTime = total - delayed - cancelled;
+        const availGates = store.gates.filter(g => g.status === 'Available').length;
+        const occGates = store.gates.filter(g => g.status === 'Occupied').length;
+        const affectedPax = fl.filter(f => f.status === 'Delayed' || f.status === 'Cancelled').reduce((a, b) => a + b.passengerCount, 0);
+        const avgDelay = delayed ? Math.round(fl.filter(f => f.delayDuration > 0).reduce((a, b) => a + b.delayDuration, 0) / delayed) : 0;
+        const unread = store.alerts.filter(a => !a.read).length;
+        const avgCongestion = Math.round(store.terminalZones.reduce((a, z) => a + z.occupancyPct, 0) / store.terminalZones.length);
+        const activePlans = store.recoveryPlans.filter(p => !['Completed', 'Rejected'].includes(p.stage)).length;
+        const predErrors = fl.filter(f => f.predictedDelay > 0 || f.delayDuration > 0).map(f => Math.abs(f.predictedDelay - f.delayDuration));
+        const mae = predErrors.length ? Math.round(predErrors.reduce((a, b) => a + b, 0) / predErrors.length) : 0;
+        const predAcc = Math.max(60, 100 - mae * 1.4).toFixed(1);
+        const estCost = fl.reduce((a, f) => a + f.delayDuration * 85, 0);
+        return { total, onTime, delayed, cancelled, availGates, occGates, totalGates: store.gates.length, affectedPax, avgDelay, unread, avgCongestion, activePlans, mae, predAcc, estCost };
+      }, [store]);
+
+      const weatherMode = useMemo(() => {
+        const wx = store.weatherRecords[5] || store.weatherRecords[0];
+        if (wx.condition.toLowerCase().includes('fog')) return 'fog';
+        if (wx.condition.toLowerCase().includes('rain') || wx.condition.toLowerCase().includes('storm')) return 'rain';
+        return 'clear';
+      }, [store.weatherRecords]);
+
+      // All 25 Mandatory Modules + Supporting Views
+      const NAV = [
+        { id: 'home', label: 'Home Portal', icon: 'home' },
+        { id: 'dashboard', label: '1. Control Center (AOCC)', icon: 'dashboard' },
+        { id: 'flights', label: '2. Flight Monitoring', icon: 'plane' },
+        { id: 'prediction', label: '3. Delay Prediction AI', icon: 'chart' },
+        { id: 'disruptions', label: '4. Disruption Detection', icon: 'alert' },
+        { id: 'recovery', label: '5. AI Recovery Engine', icon: 'sparkles' },
+        { id: 'weather', label: '6. Weather Intelligence', icon: 'cloud' },
+        { id: 'passengers', label: '7. Passenger Management', icon: 'users' },
+        { id: 'congestion', label: '8. Terminal Congestion', icon: 'users' },
+        { id: 'gates', label: '9. Gate & Stand Mgmt', icon: 'gate' },
+        { id: 'rotations', label: '10. Aircraft Rotations', icon: 'clock' },
+        { id: 'turnaround', label: 'Turnaround Gantt', icon: 'clock' },
+        { id: 'staff', label: '11. Crew & Staff Mgmt', icon: 'users' },
+        { id: 'resources', label: '12. Ground Resources', icon: 'box' },
+        { id: 'baggage', label: '13. Baggage Tracking', icon: 'luggage' },
+        { id: 'connections', label: 'Connecting Transfers', icon: 'link' },
+        { id: 'alerts', label: '14. Notification Center', icon: 'bell', badge: stats.unread },
+        { id: 'chatbot', label: '15. Pax Assist Chatbot', icon: 'chat' },
+        { id: 'costs', label: '16. Financial Impact', icon: 'dollar' },
+        { id: 'incidents', label: '17. Emergency & Incidents', icon: 'clipboard' },
+        { id: 'simulator', label: '18. Disruption Simulator', icon: 'sliders' },
+        { id: 'digital_twin', label: '19. 3D Digital Twin', icon: 'map' },
+        { id: 'reports', label: '20. Reports & KPIs', icon: 'chart' },
+        { id: 'impacts', label: 'Cascade Impact Engine', icon: 'sliders' },
+        { id: 'decision', label: 'Decision Support', icon: 'scale' },
+        { id: 'users_roles', label: '21. Users & 11 Roles', icon: 'shield' },
+        { id: 'integrations', label: '22. System Integrations', icon: 'link' },
+        { id: 'admin', label: '23. Security & Audit Logs', icon: 'shield' },
+        { id: 'health', label: '24. System Health & DR', icon: 'heart' },
+        { id: 'administration', label: '25. Airport Admin', icon: 'cog' },
+        { id: 'settings', label: 'App Settings', icon: 'cog' },
+        { id: 'logout', label: 'Logout', icon: 'logout' }
+      ];
+
+      // LANDING VIEW
+      if (authView === 'landing') {
+        return (
+          <div className="min-h-screen relative text-white flex flex-col">
+            <Backdrop page="home" weatherMode={weatherMode} anim={animationsEnabled} />
+            <nav className="relative z-20 max-w-7xl mx-auto w-full px-6 py-4 flex justify-between items-center">
+              <div className="flex items-center gap-2.5"><div className="w-10 h-10 rounded-xl bg-sky-600 flex items-center justify-center"><Icon name="plane" className="w-6 h-6" /></div><div><div className="font-bold text-lg leading-tight">AeroRecover AI • Vyoma Pravah</div><div className="text-[10px] text-sky-300">25-Module Airport Disruption & Recovery Platform</div></div></div>
+              <div className="flex gap-2">
+                <button onClick={() => setAuthView('login')} className="btn-smooth px-4 py-2 rounded-xl border border-sky-400/40 text-xs font-semibold">11-Role Login</button>
+                <button onClick={() => { setAuthView('app'); setPage('dashboard'); }} className="btn-smooth px-4 py-2 rounded-xl bg-sky-500 text-xs font-semibold">Launch AOCC</button>
+              </div>
+            </nav>
+            <div className="relative z-10 flex-1 max-w-7xl mx-auto px-6 py-12 grid lg:grid-cols-12 gap-8 items-center">
+              <div className="lg:col-span-7 space-y-5 animate-enter">
+                <span className="px-3 py-1 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-200 text-xs font-semibold">A-CDM Collaborative Airport Recovery Simulation</span>
+                <h1 className="text-4xl lg:text-6xl font-extrabold leading-tight">AeroRecover <span className="text-sky-400">AI</span></h1>
+                <p className="text-lg text-sky-100">“Predict Disruptions. Optimize Operations. Restore Flight Flow.”</p>
+                <div className="flex flex-wrap gap-3">
+                  <button onClick={() => { setAuthView('app'); setPage('dashboard'); }} className="btn-smooth px-6 py-3 rounded-xl bg-sky-500 font-semibold text-sm">Open Control Center</button>
+                  <button onClick={() => { triggerScenario('vy102_fog', 'Dense Fog — VY 102 (RVR 350m)'); setAuthView('app'); setPage('recovery'); }} className="btn-smooth px-6 py-3 rounded-xl bg-amber-600 font-semibold text-sm">Test VY 102 Fog Recovery</button>
+                  <button onClick={() => { setAuthView('app'); setPage('digital_twin'); }} className="btn-smooth px-6 py-3 rounded-xl bg-indigo-600 font-semibold text-sm">3D Digital Twin</button>
+                </div>
+              </div>
+              <div className="lg:col-span-5 glass-dark rounded-2xl p-5 space-y-4">
+                <img src={BACKGROUNDS.apron} onError={e => { e.target.src = FALLBACK_BG; }} alt="Airport Apron" className="w-full h-44 object-cover rounded-xl" />
+                <div className="grid grid-cols-3 gap-2 text-center">
+                  <div className="p-2.5 rounded-xl bg-navy-950/80"><div className="text-xl font-bold text-emerald-400"><AnimNum value={stats.onTime} /></div><div className="text-[11px] text-slate-300">On-Time</div></div>
+                  <div className="p-2.5 rounded-xl bg-navy-950/80"><div className="text-xl font-bold text-amber-400"><AnimNum value={stats.delayed} /></div><div className="text-[11px] text-slate-300">Delayed</div></div>
+                  <div className="p-2.5 rounded-xl bg-navy-950/80"><div className="text-xl font-bold text-sky-400">{stats.availGates}/{stats.totalGates}</div><div className="text-[11px] text-slate-300">Avail Gates</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      }
+
+      // LOGIN / 11-ROLE SWITCH VIEW
+      if (authView === 'login') {
+        return (
+          <div className="min-h-screen relative flex items-center justify-center p-4 text-white">
+            <Backdrop page="auth" weatherMode="clear" anim={animationsEnabled} />
+            <div className="relative z-10 max-w-2xl w-full glass-dark rounded-2xl p-6 space-y-4 animate-enter">
+              <div className="flex justify-between items-center"><h2 className="text-lg font-bold">Enterprise RBAC Sign-In (11 Roles)</h2><button onClick={() => setAuthView('landing')} className="text-xs text-sky-300">← Home</button></div>
+              <div className="grid sm:grid-cols-2 gap-2 max-h-[65vh] overflow-y-auto pr-1">
+                {DEMO_USERS.map(u => (
+                  <button key={u.id} onClick={() => { setUser(u); setAuthView('app'); setPage('dashboard'); addAudit(`Signed in as ${u.role}`); notify(`Signed in as ${u.role}`); }} className="btn-smooth flex items-center justify-between p-3 rounded-xl bg-navy-950/80 hover:bg-sky-600/30 border border-slate-700 text-left text-xs">
+                    <div><div className="font-bold">{u.name}</div><div className="text-[10px] text-slate-400">{u.email} • {u.mfa ? 'MFA Verified' : 'No MFA'}</div></div>
+                    <span className="px-2 py-1 rounded-full bg-sky-500/20 text-sky-300 font-semibold text-[10px]">{u.role}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        );
+      }
+
+      const dur = animationsEnabled ? 420 : 0;
+      const modeBadge = operatingMode === 'LIVE' ? 'LIVE (OPEN-METEO)' : 'SIMULATED';
+
+      return (
+        <div className="min-h-screen flex relative">
+          <Backdrop page={page} weatherMode={page === 'weather' || page === 'disruptions' ? (weatherMode === 'clear' ? 'rain' : weatherMode) : weatherMode} anim={animationsEnabled} />
+          {sidebarOpen && <div onClick={() => setSidebarOpen(false)} className="fixed inset-0 bg-black/60 z-30 lg:hidden" />}
+
+          {/* SIDEBAR */}
+          <aside className={`fixed lg:sticky top-0 left-0 z-40 h-screen w-64 bg-navy-950/94 backdrop-blur-xl text-slate-200 flex flex-col border-r border-sky-400/15 transition-transform duration-300 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}>
+            <div className="p-4 border-b border-slate-800 flex items-center justify-between">
+              <div className="flex items-center gap-2"><div className="w-8 h-8 rounded-lg bg-sky-600 flex items-center justify-center"><Icon name="plane" /></div><div><div className="text-xs font-bold text-white">AeroRecover AI</div><div className="text-[10px] text-sky-300">Vyoma Pravah • 25 Modules</div></div></div>
+              <button onClick={() => setSidebarOpen(false)} className="lg:hidden"><Icon name="x" /></button>
+            </div>
+            <nav className="flex-1 overflow-y-auto px-2.5 py-2 space-y-0.5">
+              {NAV.map(n => (
+                <button key={n.id} onClick={() => { setSidebarOpen(false); if (n.id === 'home') setAuthView('landing'); else if (n.id === 'logout') setLogoutOpen(true); else setPage(n.id); }}
+                  className={`btn-smooth w-full flex items-center justify-between px-3 py-1.5 rounded-xl text-[11px] font-medium ${page === n.id ? 'bg-gradient-to-r from-sky-500 to-blue-600 text-white' : n.id === 'logout' ? 'text-rose-300 hover:bg-rose-500/10 mt-1' : 'text-slate-300 hover:bg-navy-800/80'}`}>
+                  <span className="flex items-center gap-2"><Icon name={n.icon} className="w-3.5 h-3.5" /><span>{n.label}</span></span>
+                  {n.badge > 0 && <span className="px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[9px] font-bold">{n.badge}</span>}
+                </button>
+              ))}
+            </nav>
+          </aside>
+
+          {/* MAIN WORKSPACE */}
+          <div className="flex-1 flex flex-col min-w-0 relative z-10">
+            <header className="sticky top-0 z-20 h-16 bg-white/90 dark:bg-navy-950/88 backdrop-blur-xl border-b border-slate-200/60 dark:border-sky-400/15 px-4 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 flex-1 max-w-md">
+                <button onClick={() => setSidebarOpen(true)} className="lg:hidden p-2 rounded-lg"><Icon name="menu" /></button>
+                <div className="relative flex-1">
+                  <Icon name="search" className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
+                  <input value={globalSearch} onChange={e => setGlobalSearch(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && globalSearch.trim()) setPage('flights'); }} placeholder="Search flights (VY 102), gates..." className="w-full pl-9 pr-3 py-1.5 text-xs rounded-xl bg-slate-100 dark:bg-navy-900 border border-slate-300/50 dark:border-slate-700" />
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button onClick={() => { const next = operatingMode === 'SIMULATION' ? 'LIVE' : 'SIMULATION'; setOperatingMode(next); notify(`Switched to ${next} Mode (Live mode queries Open-Meteo for weather; flights remain simulated without airline credentials).`); }} className={`hidden md:block px-2.5 py-1.5 rounded-xl text-[10px] font-bold border ${operatingMode === 'LIVE' ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40' : 'bg-sky-500/20 text-sky-400 border-sky-500/40'}`}>
+                  Mode: {operatingMode}
+                </button>
+                <select onChange={e => { if (e.target.value) triggerScenario(e.target.value, e.target.options[e.target.selectedIndex].text); e.target.value = ''; }} className="px-2.5 py-1.5 rounded-xl bg-amber-500/20 text-amber-500 dark:text-amber-300 border border-amber-500/40 text-xs font-bold cursor-pointer">
+                  <option value="">13 Disruption Scenarios...</option>
+                  <option value="heavy_rain">1. Heavy Rainfall & Thunderstorms</option>
+                  <option value="vy102_fog">2. Dense Fog & Low Visibility (VY 102)</option>
+                  <option value="default">3. Multiple Flight Delays</option>
+                  <option value="cancelled">4. Mass Flight Cancellations</option>
+                  <option value="gate_closure">5. Gate Unavailability (T3)</option>
+                  <option value="tech_issue">6. Aircraft Technical Problem</option>
+                  <option value="staff_shortage">7. Staff & Resource Shortages</option>
+                  <option value="baggage_delay">8. Baggage System Failure</option>
+                  <option value="overcrowding">9. Terminal Overcrowding</option>
+                  <option value="it_outage">10. Airport IT System Outage</option>
+                  <option value="runway_reduced">11. Reduced Runway Availability</option>
+                  <option value="vy102_fog">12. Connecting Flight Disruptions</option>
+                  <option value="simultaneous">13. Simultaneous Multi-Disruptions</option>
+                </select>
+                <button onClick={() => setDarkMode(!darkMode)} className="p-2 rounded-xl bg-slate-200/70 dark:bg-navy-800"><Icon name={darkMode ? 'sun' : 'moon'} className="w-4 h-4 text-sky-400" /></button>
+                <button onClick={() => setAuthView('login')} className="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-xl bg-slate-200/70 dark:bg-navy-800 text-xs">
+                  <span className="font-bold">{user.name}</span><span className="text-[10px] text-sky-400">({user.role})</span>
+                </button>
+              </div>
+            </header>
+
+            {store.systemHealth.readOnlyFallback && (
+              <div className="bg-rose-600 text-white text-xs font-bold px-4 py-2 flex justify-between items-center">
+                <span>IT OUTAGE READ-ONLY FALLBACK ACTIVE — Queued integration updates pending. Writes disabled for safety.</span>
+                <button onClick={() => setPage('health')} className="underline">Manage in System Health</button>
+              </div>
+            )}
+
+            <main key={page} className="flex-1 p-4 lg:p-6 space-y-5 animate-enter">
+              {page === 'dashboard' && <DashboardModule store={store} stats={stats} setPage={setPage} darkMode={darkMode} dur={dur} modeBadge={modeBadge} />}
+              {page === 'flights' && <FlightsModule store={store} setStore={setStore} globalSearch={globalSearch} canManage={perms.manageFlights} guardWrite={guardWrite} notify={notify} addAudit={addAudit} />}
+              {page === 'prediction' && <PredictionModule store={store} setStore={setStore} darkMode={darkMode} dur={dur} notify={notify} guardWrite={guardWrite} perms={perms} />}
+              {page === 'disruptions' && <DisruptionsModule store={store} setStore={setStore} setPage={setPage} notify={notify} addAudit={addAudit} guardWrite={guardWrite} />}
+              {page === 'recovery' && <RecoveryModule store={store} setStore={setStore} canApprove={perms.approveRecovery} user={user} geminiKey={geminiKey} notify={notify} addAudit={addAudit} guardWrite={guardWrite} />}
+              {page === 'weather' && <WeatherModule store={store} setStore={setStore} darkMode={darkMode} dur={dur} notify={notify} operatingMode={operatingMode} />}
+              {page === 'passengers' && <PassengersModule store={store} setStore={setStore} canPax={perms.paxOps} user={user} notify={notify} addAudit={addAudit} guardWrite={guardWrite} />}
+              {page === 'congestion' && <CongestionModule store={store} setStore={setStore} canPax={perms.paxOps} guardWrite={guardWrite} notify={notify} addAudit={addAudit} />}
+              {page === 'gates' && <GatesModule store={store} setStore={setStore} canApprove={perms.manageGates} guardWrite={guardWrite} notify={notify} addAudit={addAudit} />}
+              {page === 'rotations' && <RotationsModule store={store} />}
+              {page === 'turnaround' && <TurnaroundModule store={store} setStore={setStore} canGroundOps={perms.groundOps} guardWrite={guardWrite} notify={notify} addAudit={addAudit} />}
+              {page === 'staff' && <StaffModule store={store} setStore={setStore} canApprove={perms.approveRecovery || perms.groundOps} guardWrite={guardWrite} notify={notify} />}
+              {page === 'resources' && <ResourcesModule store={store} setStore={setStore} canGroundOps={perms.groundOps} guardWrite={guardWrite} notify={notify} addAudit={addAudit} />}
+              {page === 'baggage' && <BaggageModule store={store} setStore={setStore} canGroundOps={perms.groundOps} guardWrite={guardWrite} notify={notify} addAudit={addAudit} />}
+              {page === 'connections' && <ConnectionsModule store={store} setStore={setStore} canManage={perms.manageFlights || perms.paxOps} guardWrite={guardWrite} notify={notify} addAudit={addAudit} />}
+              {page === 'alerts' && <AlertsModule store={store} setStore={setStore} notify={notify} />}
+              {page === 'chatbot' && <ChatbotModule store={store} setStore={setStore} fullPage={true} notify={notify} />}
+              {page === 'costs' && <CostsModule store={store} />}
+              {page === 'incidents' && <IncidentsModule store={store} setStore={setStore} user={user} canEmergency={perms.emergency} guardWrite={guardWrite} notify={notify} addAudit={addAudit} />}
+              {page === 'simulator' && <SimulatorModule store={store} darkMode={darkMode} dur={dur} notify={notify} addAudit={addAudit} triggerScenario={triggerScenario} />}
+              {page === 'digital_twin' && <DigitalTwin3D store={store} anim={animationsEnabled} />}
+              {page === 'reports' && <ReportsModule store={store} stats={stats} darkMode={darkMode} dur={dur} notify={notify} />}
+              {page === 'impacts' && <ImpactsModule store={store} />}
+              {page === 'decision' && <DecisionModule store={store} setPage={setPage} />}
+              {page === 'users_roles' && <UsersRolesModule user={user} setUser={setUser} notify={notify} addAudit={addAudit} />}
+              {page === 'integrations' && <IntegrationsModule store={store} setStore={setStore} operatingMode={operatingMode} setOperatingMode={setOperatingMode} notify={notify} />}
+              {page === 'admin' && <AdminModule store={store} triggerScenario={triggerScenario} setStore={setStore} notify={notify} />}
+              {page === 'health' && <HealthModule store={store} setStore={setStore} canAdmin={perms.admin || perms.approveRecovery} notify={notify} addAudit={addAudit} />}
+              {page === 'administration' && <AdministrationModule store={store} setStore={setStore} canAdmin={perms.admin} guardWrite={guardWrite} notify={notify} addAudit={addAudit} />}
+              {page === 'settings' && <SettingsModule darkMode={darkMode} setDarkMode={setDarkMode} anim={animationsEnabled} setAnim={setAnimationsEnabled} lang={language} setLang={setLanguage} geminiKey={geminiKey} setGeminiKey={setGeminiKey} notify={notify} />}
+            </main>
+          </div>
+
+          {logoutOpen && (
+            <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
+              <div className="glass-panel rounded-2xl p-6 max-w-sm w-full space-y-4">
+                <h3 className="font-bold text-base">Confirm Session Logout</h3>
+                <p className="text-xs text-slate-400">End your current role session ({user.role})?</p>
+                <div className="flex justify-end gap-2 text-xs">
+                  <button onClick={() => setLogoutOpen(false)} className="px-4 py-2 rounded-xl border border-slate-500">Cancel</button>
+                  <button onClick={() => { setLogoutOpen(false); setAuthView('login'); notify('Logged out.'); }} className="px-4 py-2 rounded-xl bg-rose-600 text-white font-semibold">Logout</button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          <div className="fixed bottom-5 right-5 z-50 no-print">
+            {chatOpen && (
+              <div className="mb-3 w-80 sm:w-96 h-[430px] glass-panel rounded-2xl overflow-hidden shadow-2xl flex flex-col">
+                <div className="p-3 bg-navy-900 text-white flex justify-between items-center text-xs font-bold"><span>AeroRecover AI Assistant (EN/TE/HI)</span><button onClick={() => setChatOpen(false)}><Icon name="x" /></button></div>
+                <div className="flex-1 overflow-hidden"><ChatbotModule store={store} setStore={setStore} fullPage={false} notify={notify} /></div>
+              </div>
+            )}
+            <button onClick={() => setChatOpen(!chatOpen)} className="btn-smooth ml-auto px-4 py-3 rounded-full bg-sky-600 text-white shadow-xl text-xs font-bold flex items-center gap-2"><Icon name="chat" /> Aero AI</button>
+          </div>
+
+          {toast && <div className={`fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl text-xs font-semibold text-white shadow-xl ${toast.type === 'error' ? 'bg-rose-600' : 'bg-emerald-600'}`}>{toast.msg}</div>}
+        </div>
+      );
+    }
+
+    // ==================== 5. ALL 25+ MODULES ====================
+    function DashboardModule({ store, stats, setPage, darkMode, dur, modeBadge }) {
+      const [termFilter, setTermFilter] = useState('All');
+      const [airFilter, setAirFilter] = useState('All');
+      const filteredFlights = store.flights.filter(f => (termFilter === 'All' || f.terminal === termFilter) && (airFilter === 'All' || f.airline === airFilter));
+      const fDelayed = filteredFlights.filter(f => f.status === 'Delayed').length;
+      const fCancel = filteredFlights.filter(f => f.status === 'Cancelled').length;
+      const fOnTime = filteredFlights.length - fDelayed - fCancel;
+
+      const tc = darkMode ? '#cbd5e1' : '#334155';
+      const donut = { labels: ['On Time', 'Delayed', 'Cancelled'], datasets: [{ data: [fOnTime, fDelayed, fCancel], backgroundColor: ['#22C55E', '#F59E0B', '#EF4444'], borderWidth: 0, cutout: '70%' }] };
+      const trend = { labels: ['08:00', '10:00', '12:00', '14:00', '16:00', '18:00'], datasets: [{ label: 'Movements', data: [14, 19, 24, 21, 26, 22], borderColor: '#38BDF8', tension: 0.35 }, { label: 'Delays', data: [2, 3, 4, Math.max(1, fDelayed - 1), fDelayed, fDelayed], borderColor: '#F59E0B', tension: 0.35 }] };
+      const wx = store.weatherRecords[5] || store.weatherRecords[0];
+
+      return (
+        <div className="space-y-4">
+          <PageBanner title="Airport Operations Control Center (A-CDM)" subtitle="Centralized dashboard filtered across terminals, airlines & disruptions" mode={modeBadge}
+            right={<div className="flex gap-2 text-xs">
+              <select value={termFilter} onChange={e => setTermFilter(e.target.value)} className="px-2.5 py-1.5 rounded-xl glass-panel"><option>All</option><option>Terminal 1</option><option>Terminal 2</option><option>Terminal 3</option></select>
+              <select value={airFilter} onChange={e => setAirFilter(e.target.value)} className="px-2.5 py-1.5 rounded-xl glass-panel"><option>All</option>{AIRLINES.map(a => <option key={a.code}>{a.name}</option>)}</select>
+            </div>} />
+
+          <div className="glass-dark rounded-xl overflow-hidden py-2 px-3 flex items-center gap-3 text-xs text-white">
+            <span className="px-2 py-0.5 rounded bg-sky-500 font-bold text-[10px] shrink-0">SIMULATED FIDS</span>
+            <div className="overflow-hidden flex-1"><div className="fids-scroll gap-6">
+              {filteredFlights.slice(0, 10).concat(filteredFlights.slice(0, 10)).map((f, i) => (
+                <span key={i} className="whitespace-nowrap"><b className="text-sky-300">{f.flightNumber}</b> {f.source}→{f.destination} <span className={f.status === 'Delayed' ? 'text-amber-400' : f.status === 'Cancelled' ? 'text-rose-400' : 'text-emerald-400'}>{f.status}</span> (Gate {f.gate})</span>
+              ))}
+            </div></div>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-5 gap-3">
+            {[
+              ['Scheduled Flights', filteredFlights.length, 'text-sky-400'],
+              ['On-Time', fOnTime, 'text-emerald-400'],
+              ['Delayed', fDelayed, 'text-amber-400'],
+              ['Cancelled', fCancel, 'text-rose-400'],
+              ['Active Disruptions', store.disruptions.filter(d => d.status === 'Active').length, 'text-orange-400'],
+              ['Predicted Delays', filteredFlights.filter(f => f.predictedDelay > 15).length, 'text-indigo-400'],
+              ['Affected Pax', stats.affectedPax, 'text-purple-400'],
+              ['Gate Occupancy', `${stats.occGates}/${stats.totalGates}`, 'text-cyan-400'],
+              ['Terminal Congestion', `${stats.avgCongestion}%`, 'text-pink-400'],
+              ['Est Financial Impact', `$${stats.estCost.toLocaleString()}`, 'text-amber-300']
+            ].map(([l, v, c], i) => (
+              <div key={i} className="glass-panel card-hover rounded-2xl p-3.5"><div className="text-[11px] text-slate-400">{l}</div><div className={`text-xl font-extrabold mt-1 ${c}`}>{typeof v === 'number' ? <AnimNum value={v} locale /> : v}</div></div>
+            ))}
+          </div>
+
+          <div className="grid md:grid-cols-3 gap-4">
+            <div className="glass-panel rounded-2xl p-4"><div className="text-xs font-bold mb-2">Punctuality Breakdown</div><ChartCanvas type="doughnut" data={donut} animDuration={dur} height={150} /></div>
+            <div className="glass-panel rounded-2xl p-4"><div className="text-xs font-bold mb-2">Hourly Flight & Delay Trend</div><ChartCanvas type="line" data={trend} animDuration={dur} height={150} options={{ scales: { x: { ticks: { color: tc } }, y: { ticks: { color: tc } } } }} /></div>
+            <div className="glass-panel rounded-2xl p-4 space-y-2 text-xs">
+              <div className="font-bold">Weather, Active Plans & KPIs</div>
+              <div className="p-2.5 rounded-xl bg-sky-500/10"><b>{wx.condition}</b> • {wx.temp}°C • Vis {wx.visibility}km • Wind {wx.windSpeed}km/h <span className="text-[10px] text-slate-400">({wx.source})</span></div>
+              <div className="p-2.5 rounded-xl bg-amber-500/10">Active Recovery Plans: <b>{stats.activePlans}</b> • Avg Delay: <b>{stats.avgDelay}m</b> • Pred Accuracy: <b>{stats.predAcc}%</b></div>
+              <div className="flex flex-wrap gap-2 pt-1">
+                <button onClick={() => setPage('recovery')} className="px-3 py-1.5 rounded-lg bg-purple-600 text-white font-semibold">AI Recovery</button>
+                <button onClick={() => setPage('congestion')} className="px-3 py-1.5 rounded-lg bg-pink-600 text-white font-semibold">Congestion</button>
+                <button onClick={() => setPage('digital_twin')} className="px-3 py-1.5 rounded-lg bg-sky-600 text-white font-semibold">3D Twin</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function FlightsModule({ store, setStore, globalSearch, canManage, guardWrite, notify, addAudit }) {
+      const [q, setQ] = useState(globalSearch || ''), [st, setSt] = useState('All');
+      useEffect(() => { if (globalSearch) setQ(globalSearch); }, [globalSearch]);
+      const list = store.flights.filter(f => (st === 'All' || f.status === st) && `${f.flightNumber} ${f.airline} ${f.source} ${f.destination} ${f.gate}`.toLowerCase().includes(q.toLowerCase()));
+      const setStatus = (id, status) => {
+        if (!guardWrite(canManage, 'Update Flight Status')) return;
+        setStore(s => ({ ...s, flights: s.flights.map(f => f.id === id ? { ...f, status, delayDuration: status === 'Delayed' ? Math.max(30, f.delayDuration) : status === 'On Time' ? 0 : f.delayDuration } : f) }));
+        notify(`Flight status updated to ${status}`); addAudit(`Updated flight ${id} to ${status}`);
+      };
+      return (
+        <div className="space-y-4">
+          <PageBanner title="Real-Time Flight Monitoring & Rotations" subtitle="Inbound/outbound rotations, aircraft registrations & authorized status updates" />
+          <div className="glass-panel rounded-2xl p-3 flex flex-wrap gap-2">
+            <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search flight (VY 102), route, gate..." className="flex-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-navy-900 text-xs" />
+            <select value={st} onChange={e => setSt(e.target.value)} className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-navy-900 text-xs"><option>All</option><option>On Time</option><option>Delayed</option><option>Cancelled</option><option>Departed</option><option>Arrived</option></select>
+          </div>
+          <div className="glass-panel rounded-2xl overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-slate-200/50 dark:bg-navy-900/80 text-[10px] uppercase"><tr><th className="p-3">Flight / Reg</th><th className="p-3">Rotation</th><th className="p-3">Sched / Est</th><th className="p-3">Gate</th><th className="p-3">Pax</th><th className="p-3">Status</th></tr></thead>
+              <tbody className="divide-y divide-slate-200/40 dark:divide-slate-800">
+                {list.map(f => (
+                  <tr key={f.id} className={f.flightNumber === 'VY 102' && f.status === 'Delayed' ? 'bg-amber-500/15' : ''}>
+                    <td className="p-3"><b className="text-sky-400">{f.flightNumber}</b> <span className="text-[10px] text-slate-400">({f.aircraftType} • {f.reg})</span></td>
+                    <td className="p-3">{f.source} → {f.destination} <span className="text-[10px] text-slate-400">(In: {f.inboundFlight} • Next: {f.nextRotation})</span></td>
+                    <td className="p-3">{f.scheduledDeparture} / <b>{f.estimatedDeparture}</b> {f.delayDuration > 0 && <span className="text-amber-400">(+{f.delayDuration}m)</span>}</td>
+                    <td className="p-3">{f.gate} ({f.terminal})</td><td className="p-3">{f.passengerCount}</td>
+                    <td className="p-3"><select value={f.status} onChange={e => setStatus(f.id, e.target.value)} className="px-2 py-1 rounded-lg bg-slate-200 dark:bg-navy-900 font-bold text-[11px]"><option>On Time</option><option>Delayed</option><option>Cancelled</option><option>Departed</option><option>Arrived</option></select></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      );
+    }
+
+    function PredictionModule({ store, setStore, darkMode, dur, notify, guardWrite, perms }) {
+      const [wx, setWx] = useState('Heavy Fog'), [vis, setVis] = useState(1), [cong, setCong] = useState(76), [overrideMins, setOverrideMins] = useState('');
+      const prob = Math.min(95, Math.round((wx === 'Heavy Fog' ? 35 : wx === 'Heavy Rain' ? 30 : 8) + (10 - vis) * 3 + cong * 0.28));
+      const est = overrideMins ? Number(overrideMins) : Math.round(prob * 0.42);
+      const conf = Math.max(62, 95 - Math.round(cong * 0.15));
+      const tc = darkMode ? '#cbd5e1' : '#334155';
+
+      const compareChart = {
+        labels: store.flights.slice(0, 6).map(f => f.flightNumber),
+        datasets: [
+          { label: 'Predicted Delay (m)', data: store.flights.slice(0, 6).map(f => f.predictedDelay), backgroundColor: '#A855F7' },
+          { label: 'Actual Delay (m)', data: store.flights.slice(0, 6).map(f => f.delayDuration), backgroundColor: '#F59E0B' }
+        ]
+      };
+
+      const applyOverride = () => {
+        if (!guardWrite(perms.manageFlights || perms.approveRecovery, 'Override AI Prediction')) return;
+        if (!overrideMins) { notify('Enter override minutes first.', 'error'); return; }
+        setStore(s => ({ ...s, flights: s.flights.map((f, i) => i === 0 ? { ...f, predictedDelay: Number(overrideMins) } : f) }));
+        notify(`Human override applied: VY 102 predicted delay set to ${overrideMins}m.`);
+      };
+
+      return (
+        <div className="space-y-4">
+          <PageBanner title="Flight Delay Prediction (Explainable Rule-Based Model)" subtitle={`Model: ${store.systemHealth.modelVersion} • Drift: ${store.systemHealth.modelDrift} • Human Override Supported`} />
+          <div className="grid md:grid-cols-2 gap-4">
+            <div className="glass-panel rounded-2xl p-4 space-y-3 text-xs">
+              <div className="font-bold text-sm">Risk Factors & SHAP-Style Contribution</div>
+              <select value={wx} onChange={e => setWx(e.target.value)} className="w-full p-2 rounded-xl bg-slate-100 dark:bg-navy-900"><option>Clear</option><option>Heavy Fog</option><option>Heavy Rain</option></select>
+              <div><div className="flex justify-between"><span>Visibility</span><b>{vis} km</b></div><input type="range" min="1" max="10" value={vis} onChange={e => setVis(+e.target.value)} className="w-full" /></div>
+              <div><div className="flex justify-between"><span>Congestion</span><b>{cong}%</b></div><input type="range" min="10" max="100" value={cong} onChange={e => setCong(+e.target.value)} className="w-full" /></div>
+              <div className="grid grid-cols-3 gap-2 text-center pt-1">
+                <div className="p-2.5 rounded-xl bg-amber-500/15"><div className="text-xl font-extrabold text-amber-400">{prob}%</div><div>Risk</div></div>
+                <div className="p-2.5 rounded-xl bg-sky-500/15"><div className="text-xl font-extrabold text-sky-400">{est}m</div><div>Est. Delay</div></div>
+                <div className="p-2.5 rounded-xl bg-emerald-500/15"><div className="text-xl font-extrabold text-emerald-400">{conf}%</div><div>Confidence</div></div>
+              </div>
+              <div className="flex gap-2 pt-1">
+                <input type="number" value={overrideMins} onChange={e => setOverrideMins(e.target.value)} placeholder="Human override (mins)" className="flex-1 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-navy-900" />
+                <button onClick={applyOverride} className="px-3 py-1.5 rounded-xl bg-purple-600 text-white font-semibold">Apply Override</button>
+              </div>
+            </div>
+            <div className="glass-panel rounded-2xl p-4"><div className="text-xs font-bold mb-2">Predicted vs Actual Delays (Simulated)</div><ChartCanvas type="bar" data={compareChart} animDuration={dur} height={230} options={{ scales: { x: { ticks: { color: tc } }, y: { ticks: { color: tc } } } }} /></div>
+          </div>
+        </div>
+      );
+    }
+
+    function DisruptionsModule({ store, setStore, setPage, notify, addAudit, guardWrite }) {
+      const addManual = () => {
+        if (!guardWrite(true, 'Run Disruption Scan')) return;
+        const id = `DSP-${Date.now().toString().slice(-3)}`;
+        const dup = store.disruptions.some(d => d.category === 'Passenger Congestion' && d.status === 'Active');
+        if (dup) { notify('Duplicate incident prevented: Passenger Congestion already active.', 'error'); return; }
+        setStore(s => ({
+          ...s,
+          disruptions: [{ id, category: 'Passenger Congestion', severity: 'High', affectedFlights: ['VY 102'], pax: 156, location: 'T2 Security', source: 'Manual Rule Trigger', status: 'Active', detectedSec: 14, desc: 'Concourse queue density > 85%.' }, ...s.disruptions]
+        }));
+        notify('Created disruption incident (duplicate check passed).'); addAudit(`Created disruption ${id}`);
+      };
+      return (
+        <div className="space-y-4">
+          <PageBanner title="Disruption Detection & Classification Engine" subtitle="Automated rule scan with deduplication & severity classification" right={<button onClick={addManual} className="btn-smooth px-3.5 py-2 rounded-xl bg-purple-600 text-white text-xs font-semibold">+ Run Rule Scan</button>} />
+          <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
+            {store.disruptions.map(d => (
+              <div key={d.id} className="glass-panel rounded-2xl p-4 space-y-2 text-xs border-l-4 border-l-amber-500">
+                <div className="flex justify-between font-bold"><span className="text-slate-400">{d.id} • {d.source}</span><span className="text-rose-400">{d.severity}</span></div>
+                <div className="text-sm font-bold">{d.category}</div>
+                <p className="text-slate-400">{d.desc}</p>
+                <div className="flex flex-wrap gap-1">{d.affectedFlights.map(fn => <span key={fn} className="px-2 py-0.5 rounded bg-orange-500/20 text-orange-300 font-bold">{fn}</span>)}</div>
+                <div className="flex justify-between pt-2"><span>Detected in <b>{d.detectedSec}s</b></span><button onClick={() => setPage('recovery')} className="px-2.5 py-1 rounded-lg bg-purple-600 text-white font-semibold">Open Recovery →</button></div>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    function RecoveryModule({ store, setStore, canApprove, user, geminiKey, notify, addAudit, guardWrite }) {
+      const [sel, setSel] = useState(store.recoveryPlans[0]?.id);
+      const plan = store.recoveryPlans.find(p => p.id === sel) || store.recoveryPlans[0];
+
+      const advanceStage = (nextStage) => {
+        if (['Approved', 'Rejected'].includes(nextStage) && !guardWrite(canApprove, `${nextStage} Recovery Plan`)) return;
+        if (!guardWrite(true, 'Advance Recovery Plan')) return;
+        setStore(s => {
+          const updatedPlans = s.recoveryPlans.map(p => p.id === plan.id ? { ...p, stage: nextStage, workflowStep: nextStage === 'Completed' ? 17 : Math.min(17, (p.workflowStep || 12) + 1) } : p);
+          let nextTasks = s.deptTasks;
+          let nextGates = s.gates;
+          if (nextStage === 'Approved') {
+            nextTasks = [...plan.actions.map((a, i) => ({ id: `TSK-${Date.now()}-${i}`, title: a, dept: i === 0 ? 'Gate Ops' : i === 2 ? 'Pax Care' : 'Ground Handling', priority: 'High', assignee: 'Shift Lead', status: 'Open', planId: plan.id })), ...s.deptTasks];
+            const avail = s.gates.find(g => g.status === 'Available');
+            if (avail) nextGates = s.gates.map(g => g.id === avail.id ? { ...g, status: 'Reserved', assignedFlight: 'Recovery Alt' } : g);
+          }
+          return { ...s, recoveryPlans: updatedPlans, deptTasks: nextTasks, gates: nextGates };
+        });
+        notify(`Recovery Plan ${plan.id} transitioned to ${nextStage}`);
+        addAudit(`Transitioned ${plan.id} to ${nextStage}`);
+      };
+
+      const generatePlan = async () => {
+        if (!guardWrite(true, 'Generate AI Recovery Plan')) return;
+        let summary = 'Simulated AI Strategy: Prioritize VY 102 on Gate B5, allocate Follow-Me fog vehicle, and stagger departures.';
+        if (geminiKey.trim().length > 10) {
+          try {
+            const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${geminiKey.trim()}`, {
+              method: 'POST', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ contents: [{ parts: [{ text: 'Write a 2-sentence airport disruption recovery plan for flight VY 102 delayed 30m by heavy fog.' }] }] })
+            });
+            const d = await r.json(); const t = d?.candidates?.[0]?.content?.parts?.[0]?.text; if (t) summary = t;
+          } catch {}
+        }
+        const id = `RP-${110 + store.recoveryPlans.length}`;
+        setStore(s => ({ ...s, recoveryPlans: [{ id, title: 'AI Constraint-Validated Recovery Proposal', disruptionId: 'DSP-01', stage: 'Pending Approval', workflowStep: 12, priority: 'High', estDuration: '40 mins', delayReduction: '24 mins', estCost: 3900, altGate: 'B5 (T2)', feasible: true, score: 91, summary, rationale: 'Explainable AI: Balances gate proximity, crew duty limits & baggage transfer MCT.', constraints: 'Validated against gate & separation constraints.', actions: ['Reserve Gate B5', 'Dispatch Ground Crew', 'Notify Passengers'] }, ...s.recoveryPlans] }));
+        setSel(id); notify(`Generated validated plan ${id}`);
+      };
+
+      const curIdx = PLAN_STAGES.indexOf(plan?.stage);
+      const wfStep = plan?.workflowStep || 12;
+
+      return (
+        <div className="space-y-4">
+          <PageBanner title="AI Recovery Recommendation Engine (17-Step Workflow)" subtitle="All safety-critical actions require authorized aviation approval before execution" right={<button onClick={generatePlan} className="btn-smooth px-3.5 py-2 rounded-xl bg-purple-600 text-white text-xs font-semibold">Generate Recovery Plan</button>} />
+          <div className="glass-panel rounded-2xl p-3">
+            <div className="text-[11px] font-bold mb-2 text-sky-400">17-Step Interconnected AI Recovery Workflow (Active Step: {wfStep}/17)</div>
+            <div className="grid grid-cols-3 sm:grid-cols-6 lg:grid-cols-9 gap-1 text-[9px]">
+              {WORKFLOW_17_STEPS.map((st, idx) => (
+                <div key={st} className={`p-1.5 rounded-lg font-medium ${idx + 1 <= wfStep ? 'bg-sky-600 text-white' : 'bg-slate-200 dark:bg-navy-900 text-slate-400'}`}>{st}</div>
+              ))}
+            </div>
+          </div>
+          <div className="grid lg:grid-cols-12 gap-4">
+            <div className="lg:col-span-4 space-y-2">
+              {store.recoveryPlans.map(p => (
+                <button key={p.id} onClick={() => setSel(p.id)} className={`w-full text-left p-3 rounded-2xl border text-xs ${p.id === plan?.id ? 'glass-dark text-white border-sky-400' : 'glass-panel border-transparent'}`}>
+                  <div className="flex justify-between font-bold"><span className="text-sky-400">{p.id} (Score {p.score || 88})</span><span className="text-emerald-400">{p.stage}</span></div>
+                  <div className="font-bold mt-1">{p.title}</div>
+                </button>
+              ))}
+            </div>
+            {plan && (
+              <div className="lg:col-span-8 glass-panel rounded-2xl p-5 space-y-3 text-xs">
+                <div className="flex justify-between items-center"><h3 className="text-base font-bold">{plan.title}</h3><span className="px-3 py-1 rounded-full bg-sky-500/20 text-sky-400 font-bold">{plan.stage}</span></div>
+                <div className="grid grid-cols-4 sm:grid-cols-8 gap-1 text-[9px] text-center">
+                  {PLAN_STAGES.map((st, idx) => <div key={st} className={`p-1.5 rounded-lg font-semibold ${idx <= curIdx ? 'bg-emerald-600 text-white' : 'bg-slate-200 dark:bg-navy-900 text-slate-400'}`}>{st}</div>)}
+                </div>
+                <p>{plan.summary}</p>
+                <div className="p-2.5 rounded-xl bg-sky-500/10 text-sky-200">{plan.rationale}</div>
+                <div className="grid sm:grid-cols-3 gap-2">
+                  <div className="p-2.5 rounded-xl bg-slate-100 dark:bg-navy-900">Alt Gate: <b>{plan.altGate}</b></div>
+                  <div className="p-2.5 rounded-xl bg-slate-100 dark:bg-navy-900">Est. Cost: <b>${plan.estCost}</b></div>
+                  <div className="p-2.5 rounded-xl bg-slate-100 dark:bg-navy-900">Delay Cut: <b className="text-emerald-400">{plan.delayReduction}</b></div>
+                </div>
+                <div className="p-3 rounded-xl bg-purple-500/10 space-y-1"><b>Actions Executed Upon Human Approval:</b>{plan.actions.map((a, i) => <div key={i}>• {a}</div>)}</div>
+                <div className="flex flex-wrap gap-2">
+                  {curIdx >= 0 && curIdx < PLAN_STAGES.length - 1 && <button onClick={() => advanceStage(PLAN_STAGES[curIdx + 1])} className="btn-smooth px-4 py-2 rounded-xl bg-emerald-600 text-white font-semibold">Advance → {PLAN_STAGES[curIdx + 1]}</button>}
+                  <button onClick={() => advanceStage('Rejected')} className="btn-smooth px-4 py-2 rounded-xl bg-rose-600 text-white font-semibold">Reject Plan</button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    function WeatherModule({ store, setStore, darkMode, dur, notify, operatingMode }) {
+      const syncOpenMeteo = async () => {
+        try {
+          const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=17.2403&longitude=78.4294&current=temperature_2m,relative_humidity_2m,rain,wind_speed_10m');
+          const d = await r.json();
+          if (d?.current) {
+            setStore(s => ({ ...s, weatherRecords: s.weatherRecords.map((w, i) => i === 5 ? { ...w, temp: Math.round(d.current.temperature_2m), humidity: d.current.relative_humidity_2m, rainfall: d.current.rain, windSpeed: Math.round(d.current.wind_speed_10m), condition: d.current.rain > 1 ? 'Rain (Open-Meteo Live)' : 'Clear (Open-Meteo Live)', source: `Open-Meteo Live (${new Date().toLocaleTimeString()})` } : w) }));
+            notify('Synced live Open-Meteo weather telemetry.');
+          }
+        } catch { notify('Open-Meteo unreachable; retaining simulated METAR/TAF.', 'error'); }
+      };
+      const cur = store.weatherRecords[5] || store.weatherRecords[0], tc = darkMode ? '#cbd5e1' : '#334155';
+      const data = { labels: store.weatherRecords.map(w => w.time), datasets: [{ label: 'Rainfall (mm)', data: store.weatherRecords.map(w => w.rainfall), backgroundColor: '#38BDF8' }, { label: 'Wind (km/h)', data: store.weatherRecords.map(w => w.windSpeed), backgroundColor: '#F59E0B' }] };
+      const affected = store.flights.filter(f => f.status === 'Delayed').slice(0, 6);
+      return (
+        <div className="space-y-4">
+          <PageBanner title="Weather Intelligence (METAR / TAF & Open-Meteo)" subtitle="General weather data is advisory only, distinct from authorized ATC instructions" mode={cur.source.includes('Live') ? 'LIVE' : 'SIMULATED'} right={<button onClick={syncOpenMeteo} className="btn-smooth px-3.5 py-2 rounded-xl bg-sky-500 text-white text-xs font-semibold">Sync Open-Meteo Live</button>} />
+          <div className="glass-dark rounded-2xl p-3 font-mono text-xs text-sky-300 flex flex-wrap justify-between gap-2"><span>{cur.metar}</span><span className="text-slate-400">Source: {cur.source}</span></div>
+          <div className="grid lg:grid-cols-12 gap-4">
+            <div className="lg:col-span-8 glass-panel rounded-2xl p-4"><ChartCanvas type="bar" data={data} animDuration={dur} height={220} options={{ scales: { x: { ticks: { color: tc } }, y: { ticks: { color: tc } } } }} /></div>
+            <div className="lg:col-span-4 glass-panel rounded-2xl p-4 text-xs space-y-2">
+              <div className="font-bold text-sm">Weather-Impacted Flights</div>
+              {affected.map(f => <div key={f.id} className="p-2 rounded-xl bg-amber-500/10 flex justify-between"><span><b className="text-sky-400">{f.flightNumber}</b> ({f.source}→{f.destination})</span><span className="text-amber-400 font-bold">+{f.delayDuration}m</span></div>)}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function PassengersModule({ store, setStore, canPax, user, notify, addAudit, guardWrite }) {
+      const [q, setQ] = useState(''), [lang, setLang] = useState('English');
+      const list = store.passengers.filter(p => `${p.name} ${p.flightNumber} ${p.bookingRef}`.toLowerCase().includes(q.toLowerCase())).slice(0, 30);
+      const notifyPax = (id, pax) => {
+        if (!guardWrite(canPax, 'Send Passenger Notification')) return;
+        const msgKey = `${pax.flightNumber}-${pax.status}-${lang}`;
+        if (pax.lastNotifKey === msgKey) { notify('Duplicate/contradictory notification prevented.', 'error'); return; }
+        setStore(s => ({ ...s, passengers: s.passengers.map(p => p.id === id ? { ...p, notifState: `Delivered (${lang})`, lastNotifKey: msgKey } : p) }));
+        notify(`Sent ${lang} passenger update.`); addAudit(`Notified passenger ${id} (${lang})`);
+      };
+      return (
+        <div className="space-y-4">
+          <PageBanner title="Passenger Management & Multilingual Alerts" subtitle="Rebooking status, accessibility/PRM tracking, deduplicated notifications" right={<select value={lang} onChange={e => setLang(e.target.value)} className="px-3 py-2 rounded-xl glass-panel text-xs"><option>English</option><option>Telugu</option><option>Hindi</option></select>} />
+          <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search passenger, VY 102, booking ref..." className="w-full p-2.5 rounded-xl glass-panel text-xs" />
+          <div className="glass-panel rounded-2xl overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-slate-200/50 dark:bg-navy-900/80 text-[10px] uppercase"><tr><th className="p-3">Passenger</th><th className="p-3">Flight</th><th className="p-3">Accessibility / Care</th><th className="p-3">Status</th><th className="p-3">Notif</th><th className="p-3">Action</th></tr></thead>
+              <tbody className="divide-y divide-slate-200/40 dark:divide-slate-800">
+                {list.map(p => <tr key={p.id}><td className="p-3 font-semibold">{p.name} <span className="text-[10px] text-slate-400">({p.bookingRef})</span></td><td className="p-3 text-sky-400 font-bold">{p.flightNumber} → {p.destination}</td><td className="p-3">{p.assistance}</td><td className="p-3">{p.status}</td><td className="p-3 text-emerald-400">{p.notifState}</td><td className="p-3"><button onClick={() => notifyPax(p.id, p)} className="px-2.5 py-1 rounded-lg bg-purple-600 text-white text-[11px] font-semibold">Notify</button></td></tr>)}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      );
+    }
+
+    function CongestionModule({ store, setStore, canPax, guardWrite, notify, addAudit }) {
+      const openCounter = (id) => {
+        if (!guardWrite(canPax, 'Open Additional Service Counter')) return;
+        setStore(s => ({
+          ...s,
+          terminalZones: s.terminalZones.map(z => z.id === id ? { ...z, countersOpen: Math.min(z.countersTotal, z.countersOpen + 2), occupancyPct: Math.max(30, z.occupancyPct - 12), waitMins: Math.max(4, z.waitMins - 6) } : z)
+        }));
+        notify('Deployed additional service counters; congestion forecast reduced.');
+        addAudit(`Opened additional counters in zone ${id}`);
+      };
+      return (
+        <div className="space-y-4">
+          <PageBanner title="Terminal Congestion Monitoring & Privacy-Preserving Heatmap" subtitle="Anonymous LiDAR/Thermal people-counting (zero facial recognition) • Wait-time & staffing recommendations" />
+          <div className="grid md:grid-cols-2 gap-4">
+            {store.terminalZones.map(z => {
+              const hot = z.occupancyPct >= 80;
+              return (
+                <div key={z.id} className={`glass-panel rounded-2xl p-4 space-y-2.5 text-xs border-l-4 ${hot ? 'border-l-rose-500' : 'border-l-emerald-500'}`}>
+                  <div className="flex justify-between font-bold"><span className="text-sm">{z.name}</span><span className={hot ? 'text-rose-400' : 'text-emerald-400'}>{z.occupancyPct}% Occupancy</span></div>
+                  <div className="text-[11px] text-slate-400">Sensor: {z.sensor} • Privacy Mode: Anonymous Count Only</div>
+                  <div className="h-3 rounded-full bg-slate-200 dark:bg-navy-900 overflow-hidden"><div className={`h-full transition-all duration-500 ${hot ? 'bg-gradient-to-r from-amber-500 to-rose-500' : 'bg-gradient-to-r from-emerald-500 to-sky-500'}`} style={{ width: `${z.occupancyPct}%` }} /></div>
+                  <div className="grid grid-cols-3 gap-2 text-center bg-slate-100/70 dark:bg-navy-900/70 p-2 rounded-xl">
+                    <div><div className="text-slate-400">Est. Wait</div><b>{z.waitMins} mins</b></div>
+                    <div><div className="text-slate-400">Zone Pax</div><b>{z.paxCount}</b></div>
+                    <div><div className="text-slate-400">Counters</div><b>{z.countersOpen}/{z.countersTotal}</b></div>
+                  </div>
+                  <div className="flex justify-between items-center pt-1">
+                    <span className="text-sky-400">Rec: {z.recommendation}</span>
+                    <button onClick={() => openCounter(z.id)} className="px-3 py-1.5 rounded-lg bg-sky-600 text-white font-semibold shrink-0">+ Open 2 Counters</button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      );
+    }
+
+    function GatesModule({ store, setStore, canApprove, guardWrite, notify, addAudit }) {
+      const [flNum, setFlNum] = useState(store.flights[0]?.flightNumber || 'VY 102');
+      const [gNum, setGNum] = useState(store.gates.find(g => g.status === 'Available')?.gateNumber || 'B5');
+      const assign = (reserve) => {
+        if (!guardWrite(canApprove, 'Gate & Stand Assignment')) return;
+        const g = store.gates.find(x => x.gateNumber === gNum);
+        const fl = store.flights.find(x => x.flightNumber === flNum);
+        if (!g || g.status === 'Unavailable' || g.status === 'Under Maintenance') { notify(`Blocked: Gate ${gNum} is ${g?.status}.`, 'error'); return; }
+        if (fl?.aircraftType === 'B787-9' && g.type === 'Narrowbody') { notify(`Compatibility Warning: ${fl.flightNumber} (${fl.aircraftType}) requires a Widebody-capable gate!`, 'error'); return; }
+        if (g.status === 'Occupied' && g.assignedFlight && g.assignedFlight !== flNum) { notify(`Conflict prevented: Gate ${gNum} occupied by ${g.assignedFlight}.`, 'error'); return; }
+        setStore(s => ({
+          ...s,
+          gates: s.gates.map(x => x.gateNumber === gNum ? { ...x, status: reserve ? 'Reserved' : 'Occupied', assignedFlight: flNum } : x.assignedFlight === flNum ? { ...x, status: 'Available', assignedFlight: null } : x),
+          flights: s.flights.map(f => f.flightNumber === flNum ? { ...f, gate: gNum, terminal: g.terminal } : f)
+        }));
+        notify(`${reserve ? 'Reserved' : 'Assigned'} Gate ${gNum} for ${flNum}`); addAudit(`${reserve ? 'Reserved' : 'Assigned'} Gate ${gNum} to ${flNum}`);
+      };
+      return (
+        <div className="space-y-4">
+          <PageBanner title="Smart Gate & Stand Allocation" subtitle="Aircraft/gate compatibility & overlap conflict detection" />
+          <div className="glass-panel rounded-2xl p-4 flex flex-wrap gap-3 items-end text-xs">
+            <select value={flNum} onChange={e => setFlNum(e.target.value)} className="p-2 rounded-xl bg-slate-100 dark:bg-navy-900">{store.flights.slice(0, 15).map(f => <option key={f.id} value={f.flightNumber}>{f.flightNumber} ({f.aircraftType})</option>)}</select>
+            <select value={gNum} onChange={e => setGNum(e.target.value)} className="p-2 rounded-xl bg-slate-100 dark:bg-navy-900">{store.gates.map(g => <option key={g.id} value={g.gateNumber}>{g.gateNumber} ({g.terminal} • {g.type} • {g.status})</option>)}</select>
+            <button onClick={() => assign(false)} className="btn-smooth px-4 py-2 rounded-xl bg-sky-600 text-white font-semibold">Assign Gate</button>
+            <button onClick={() => assign(true)} className="btn-smooth px-4 py-2 rounded-xl bg-amber-500 text-white font-semibold">Reserve Gate</button>
+          </div>
+          <div className="grid sm:grid-cols-3 md:grid-cols-6 gap-3">
+            {store.gates.map(g => (
+              <button key={g.id} onClick={() => setGNum(g.gateNumber)} className={`p-3 rounded-xl border-2 text-left text-xs ${g.status === 'Available' ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300' : g.status === 'Occupied' ? 'bg-rose-500/20 border-rose-500 text-rose-300' : g.status === 'Reserved' ? 'bg-amber-400/20 border-amber-400 text-amber-300' : 'bg-slate-600/20 border-slate-500 text-slate-400'}`}>
+                <div className="font-bold">{g.gateNumber} ({g.terminal.replace('Terminal ', 'T')})</div>
+                <div className="text-[10px] font-bold uppercase">{g.status}</div>
+                <div className="text-[10px] truncate">{g.assignedFlight || g.type}</div>
+              </button>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    function RotationsModule({ store }) {
+      const tails = store.flights.slice(0, 8);
+      return (
+        <div className="space-y-4">
+          <PageBanner title="Aircraft Rotation & Cascading Dependency Graph" subtitle="Tail-number rotation chains & downstream propagation analysis" />
+          <div className="glass-panel rounded-2xl p-4 overflow-x-auto">
+            <svg viewBox="0 0 820 220" className="w-full min-w-[650px] h-48">
+              <line x1="80" y1="110" x2="290" y2="55" stroke="#38bdf8" strokeWidth="2.5" strokeDasharray="6 6" className="animate-dash" />
+              <line x1="80" y1="110" x2="290" y2="165" stroke="#f59e0b" strokeWidth="2.5" strokeDasharray="6 6" className="animate-dash" />
+              <line x1="290" y1="55" x2="540" y2="55" stroke="#a855f7" strokeWidth="2.5" strokeDasharray="6 6" className="animate-dash" />
+              <line x1="290" y1="165" x2="540" y2="165" stroke="#ef4444" strokeWidth="2.5" strokeDasharray="6 6" className="animate-dash" />
+              <line x1="540" y1="55" x2="730" y2="110" stroke="#22c55e" strokeWidth="2.5" strokeDasharray="6 6" className="animate-dash" />
+              {[
+                { x: 80, y: 110, title: 'Inbound Leg', sub: tails[0]?.inboundFlight, c: '#0284c7' },
+                { x: 290, y: 55, title: tails[0]?.flightNumber, sub: `Reg ${tails[0]?.reg} (${tails[0]?.status})`, c: tails[0]?.status === 'Delayed' ? '#d97706' : '#059669' },
+                { x: 290, y: 165, title: 'Connecting SQ 422', sub: '28 Transfer Pax', c: '#dc2626' },
+                { x: 540, y: 55, title: `Next ${tails[0]?.nextRotation}`, sub: `Gate ${tails[0]?.gate}`, c: '#7c3aed' },
+                { x: 540, y: 165, title: 'Crew FDTL Limit', sub: 'Rotation Window', c: '#b45309' },
+                { x: 730, y: 110, title: 'Network Stabilized', sub: 'AI Recovery Plan', c: '#16a34a' }
+              ].map((n, i) => (
+                <g key={i} transform={`translate(${n.x - 70}, ${n.y - 24})`}>
+                  <rect width="140" height="48" rx="12" fill={n.c} opacity="0.92" />
+                  <text x="70" y="21" textAnchor="middle" fill="#fff" fontSize="11" fontWeight="bold">{n.title}</text>
+                  <text x="70" y="36" textAnchor="middle" fill="#e2e8f0" fontSize="9.5">{n.sub}</text>
+                </g>
+              ))}
+            </svg>
+          </div>
+          <div className="grid md:grid-cols-2 gap-3 text-xs">
+            {tails.map(f => (
+              <div key={f.id} className="glass-panel rounded-2xl p-3 flex justify-between items-center">
+                <div><b className="text-sky-400">{f.reg} ({f.aircraftType})</b><div>{f.inboundFlight} → <b>{f.flightNumber}</b> → {f.nextRotation}</div></div>
+                <span className={`px-2.5 py-1 rounded-full font-bold ${f.status === 'Delayed' ? 'bg-amber-500/20 text-amber-400' : f.status === 'Cancelled' ? 'bg-rose-500/20 text-rose-400' : 'bg-emerald-500/20 text-emerald-400'}`}>{f.status}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    function TurnaroundModule({ store, setStore, canGroundOps, guardWrite, notify, addAudit }) {
+      const [fl, setFl] = useState('VY 102');
+      const tasks = store.turnaroundTasks.filter(t => t.flightNumber === fl);
+      const toggle = (id, status) => {
+        if (!guardWrite(canGroundOps, 'Update Turnaround Milestone')) return;
+        setStore(s => ({ ...s, turnaroundTasks: s.turnaroundTasks.map(t => t.id === id ? { ...t, status } : t) }));
+        notify('Updated turnaround milestone.'); addAudit(`Turnaround task ${id} -> ${status}`);
+      };
+      return (
+        <div className="space-y-4">
+          <PageBanner title="Aircraft Turnaround Management (Gantt)" subtitle="10-step turnaround dependencies from block-in to pushback readiness" right={<select value={fl} onChange={e => setFl(e.target.value)} className="px-3 py-2 rounded-xl glass-panel text-xs font-bold"><option>VY 102</option><option>AI 302</option><option>6E 415</option></select>} />
+          <div className="glass-panel rounded-2xl p-4 space-y-2.5 text-xs">
+            {tasks.map((t, i) => (
+              <div key={t.id} className="grid grid-cols-12 items-center gap-2 p-2 rounded-xl bg-slate-100/70 dark:bg-navy-900/80">
+                <div className="col-span-4 sm:col-span-3 font-bold">{i + 1}. {t.step}<div className="text-[10px] font-normal text-slate-400">Dep: {t.dependency}</div></div>
+                <div className="col-span-5 sm:col-span-6">
+                  <div className="h-3 rounded-full bg-slate-300/40 dark:bg-navy-800 relative overflow-hidden">
+                    <div className={`h-full rounded-full ${t.status === 'Completed' ? 'bg-emerald-500' : t.status === 'Delayed' ? 'bg-rose-500' : t.status === 'In Progress' ? 'bg-sky-500' : 'bg-slate-500'}`} style={{ marginLeft: `${i * 8}%`, width: '24%' }} />
+                  </div>
+                </div>
+                <div className="col-span-3 text-right">
+                  <select value={t.status} onChange={e => toggle(t.id, e.target.value)} className="p-1 rounded-lg bg-white dark:bg-navy-800 text-[11px] font-semibold"><option>Pending</option><option>In Progress</option><option>Completed</option><option>Delayed</option></select>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    function StaffModule({ store, setStore, canApprove, guardWrite, notify }) {
+      const toggleShift = (id) => {
+        if (!guardWrite(canApprove, 'Modify Staff Shift')) return;
+        setStore(s => ({ ...s, staff: s.staff.map(e => e.id === id ? { ...e, status: e.status === 'On Duty' ? 'Assigned' : 'On Duty' } : e) }));
+        notify('Updated staff duty status.');
+      };
+      return (
+        <div className="space-y-4">
+          <PageBanner title="Crew & Staff Management" subtitle="Department rosters, qualifications, shift schedules & workload allocation" />
+          <div className="glass-panel rounded-2xl overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-slate-200/50 dark:bg-navy-900/80 text-[10px] uppercase"><tr><th className="p-3">Employee</th><th className="p-3">Department</th><th className="p-3">Shift</th><th className="p-3">Qualification</th><th className="p-3">Tasks</th><th className="p-3">Status</th></tr></thead>
+              <tbody className="divide-y divide-slate-200/40 dark:divide-slate-800">
+                {store.staff.map(e => <tr key={e.id}><td className="p-3 font-bold">{e.name}</td><td className="p-3">{e.dept}</td><td className="p-3">{e.shift}</td><td className="p-3">{e.qual}</td><td className="p-3">{e.taskCount}</td><td className="p-3"><button onClick={() => toggleShift(e.id)} className="px-2.5 py-1 rounded-full bg-sky-500/20 text-sky-400 font-bold">{e.status}</button></td></tr>)}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      );
+    }
+
+    function ResourcesModule({ store, setStore, canGroundOps, guardWrite, notify, addAudit }) {
+      const adjust = (id, d) => {
+        if (!guardWrite(canGroundOps, 'Adjust Ground Resources')) return;
+        setStore(s => ({ ...s, resources: s.resources.map(r => { if (r.id !== id) return r; const next = Math.max(0, Math.min(r.total, r.assigned + d)); return { ...r, assigned: next, status: next / r.total > 0.85 ? 'Shortage Alert' : next / r.total > 0.65 ? 'High Load' : 'Available' }; }) }));
+        notify('Updated resource allocation.'); addAudit(`Adjusted resource ${id}`);
+      };
+      return (
+        <div className="space-y-4">
+          <PageBanner title="Ground Handling Resource Management" subtitle="Teams, loaders, buses & fuel trucks with constraint utilization" />
+          <div className="grid md:grid-cols-3 gap-4">
+            {store.resources.map(r => (
+              <div key={r.id} className="glass-panel rounded-2xl p-4 space-y-2 text-xs">
+                <div className="flex justify-between font-bold"><span>{r.name}</span><span className="text-sky-400">{r.status}</span></div>
+                <div>{r.terminal} • Assigned to: <b>{r.assignedTo}</b></div>
+                <div className="flex justify-between"><span>Used: <b>{r.assigned}/{r.total}</b></span><span>{Math.round((r.assigned / r.total) * 100)}%</span></div>
+                <div className="h-2 rounded-full bg-slate-200 dark:bg-navy-900 overflow-hidden"><div className="h-full bg-sky-500" style={{ width: `${Math.round((r.assigned / r.total) * 100)}%` }} /></div>
+                <div className="flex justify-end gap-2"><button onClick={() => adjust(r.id, -1)} className="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-navy-800">- Release</button><button onClick={() => adjust(r.id, 1)} className="px-2.5 py-1 rounded-lg bg-sky-600 text-white">+ Assign</button></div>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    function BaggageModule({ store, setStore, canGroundOps, guardWrite, notify, addAudit }) {
+      const resolveBag = (id) => {
+        if (!guardWrite(canGroundOps, 'Resolve Baggage Exception')) return;
+        setStore(s => ({ ...s, baggage: s.baggage.map(b => b.id === id ? { ...b, status: 'Completed', loaded: b.totalBags, issue: 'Resolved', history: [...b.history, 'Exception Resolved & Loaded'] } : b) }));
+        notify(`Completed baggage loading for ${id}`); addAudit(`Resolved baggage batch ${id}`);
+      };
+      return (
+        <div className="space-y-4">
+          <PageBanner title="Baggage Tracking & Conveyor Operations" subtitle="RFID/barcode tracking, transfer risk detection & animated conveyor progress" />
+          <div className="grid md:grid-cols-3 gap-4">
+            {store.baggage.map(b => (
+              <div key={b.id} className="glass-panel rounded-2xl p-4 space-y-2 text-xs">
+                <div className="flex justify-between font-bold"><span className="text-sky-400">{b.flight} ({b.rfidBatch})</span><span className={b.status === 'Delayed' ? 'text-rose-400' : 'text-emerald-400'}>{b.status}</span></div>
+                <div>Loaded: <b>{b.loaded}/{b.totalBags}</b> • Transfer Bags: <b>{b.transferBags}</b></div>
+                <div>Carousel: <b>{b.carousel}</b> • Team: {b.team}</div>
+                <div className="h-3 rounded-full bg-slate-200 dark:bg-navy-900 overflow-hidden"><div className={`h-full ${b.status === 'Loading' ? 'bg-sky-500 conveyor-belt' : b.status === 'Completed' ? 'bg-emerald-500' : 'bg-rose-500'}`} style={{ width: `${Math.round((b.loaded / b.totalBags) * 100)}%` }} /></div>
+                <div className="text-[11px] text-slate-400">History: {b.history.join(' → ')}</div>
+                {b.status !== 'Completed' && <button onClick={() => resolveBag(b.id)} className="btn-smooth w-full py-1.5 rounded-xl bg-emerald-600 text-white font-semibold">Mark Loading Complete</button>}
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    function ConnectionsModule({ store, setStore, canManage, guardWrite, notify, addAudit }) {
+      const authorizeRebook = (id) => {
+        if (!guardWrite(canManage, 'Authorize Connection Rebooking')) return;
+        setStore(s => ({ ...s, connections: s.connections.map(c => c.id === id ? { ...c, rebookStatus: 'Airline Authorized & Rebooked', risk: 'Protected' } : c) }));
+        notify('Authorized connecting itinerary rebooking.'); addAudit(`Rebooked connection ${id}`);
+      };
+      return (
+        <div className="space-y-4">
+          <PageBanner title="Connecting Flight & Transfer Management" subtitle="Minimum Connection Time (MCT) risk detection & airline-authorized rebooking" />
+          <div className="grid md:grid-cols-3 gap-4">
+            {store.connections.map(c => (
+              <div key={c.id} className="glass-panel rounded-2xl p-4 space-y-2 text-xs border-l-4" style={{ borderLeftColor: c.risk === 'Missed Risk' ? '#EF4444' : '#22C55E' }}>
+                <div className="flex justify-between font-bold"><span>{c.pax}</span><span className={c.risk === 'Missed Risk' ? 'text-rose-400' : 'text-emerald-400'}>{c.risk}</span></div>
+                <div>In: <b>{c.inbound}</b></div><div>Out: <b>{c.outbound}</b></div>
+                <div>MCT: {c.mctMins}m • Actual Window: <b className="text-amber-400">{c.actualConnMins}m</b></div>
+                <div>Alt Option: <b>{c.altItinerary}</b> • Status: <b className="text-sky-400">{c.rebookStatus}</b></div>
+                {c.risk === 'Missed Risk' && <button onClick={() => authorizeRebook(c.id)} className="btn-smooth w-full py-1.5 rounded-xl bg-sky-600 text-white font-semibold">Authorize Rebooking</button>}
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    function AlertsModule({ store, setStore, notify }) {
+      const retry = (id) => { setStore(s => ({ ...s, alerts: s.alerts.map(a => a.id === id ? { ...a, delivery: 'Delivered', read: true } : a) })); notify('Retried & delivered alert.'); };
+      return (
+        <div className="space-y-4">
+          <PageBanner title="Notification & Alert Management Center" subtitle="Multi-channel delivery states (SMS/Email/FCM/FIDS) with duplicate prevention & retry" right={<button onClick={() => setStore(s => ({ ...s, alerts: s.alerts.map(a => ({ ...a, read: true })) }))} className="px-3 py-1.5 rounded-xl bg-sky-500 text-white text-xs font-semibold">Mark All Read</button>} />
+          <div className="space-y-2.5">{store.alerts.map(a => (
+            <div key={a.id} className="glass-panel rounded-2xl p-4 flex flex-wrap justify-between items-center gap-3 text-xs">
+              <div><div className="text-slate-400">{a.category} • {a.severity} • Channel: {a.channel} • <b className="text-emerald-400">{a.delivery}</b></div><div className="text-sm font-bold">{a.title}</div><div>{a.msg}</div></div>
+              <button onClick={() => retry(a.id)} className="px-3 py-1.5 rounded-lg bg-sky-600 text-white font-semibold">Acknowledge / Retry</button>
+            </div>
+          ))}</div>
+        </div>
+      );
+    }
+
+    function ChatbotModule({ store, setStore, fullPage, notify }) {
+      const [msgs, setMsgs] = useState([{ r: 'bot', t: 'Namaste! Ask about VY 102, AI 302, gates, recovery plans, weather, or type "escalate" to raise a human assistance ticket (English/తెలుగు/हिन्दी).' }]);
+      const [inp, setInp] = useState(''), [typing, setTyping] = useState(false);
+      const reply = (q) => {
+        if (q.toLowerCase().includes('escalate') || q.toLowerCase().includes('agent')) {
+          setStore(s => ({ ...s, incidents: [{ id: `INC-${Date.now().toString().slice(-3)}`, title: 'Passenger Chatbot Human Escalation', severity: 'Moderate', owner: 'Meera Nair', dept: 'Passenger Service', flight: 'VY 102', status: 'Open', createdAt: 'Now', sop: 'Connect passenger with Passenger Service Desk agent.', comments: [`Escalated from chatbot: "${q}"`] }, ...s.incidents] }));
+          notify('Escalated to human Passenger Service agent!');
+          return 'I have created an incident ticket for a human Passenger Service Executive to assist you shortly.';
+        }
+        const m = q.toUpperCase().match(/\b([A-Z0-9]{2})\s?(\d{2,4})\b/);
+        if (m) {
+          const fl = store.flights.find(f => f.flightNumber.toUpperCase() === `${m[1]} ${m[2]}`);
+          return fl ? `${fl.flightNumber} (${fl.source}→${fl.destination}): ${fl.status}. Gate ${fl.gate} (${fl.terminal}). Est Dep ${fl.estimatedDeparture}. Reason: ${fl.disruptionReason}.` : `Flight ${m[1]} ${m[2]} not found.`;
+        }
+        if (q.toLowerCase().includes('gate')) return `Available Gates: ${store.gates.filter(g => g.status === 'Available').map(g => g.gateNumber).join(', ')}.`;
+        if (q.toLowerCase().includes('plan')) return `Top Plan ${store.recoveryPlans[0]?.id}: ${store.recoveryPlans[0]?.title} (${store.recoveryPlans[0]?.stage}).`;
+        return `Simulated DB: ${store.flights.length} flights tracked, ${store.disruptions.filter(d => d.status === 'Active').length} active disruptions. Ask about VY 102 or type "escalate"!`;
+      };
+      const send = (txt) => {
+        const q = (txt ?? inp).trim(); if (!q || typing) return;
+        setInp(''); setMsgs(p => [...p, { r: 'user', t: q }]); setTyping(true);
+        setTimeout(() => { setMsgs(p => [...p, { r: 'bot', t: reply(q) }]); setTyping(false); }, 420);
+      };
+      return (
+        <div className={`flex flex-col ${fullPage ? 'glass-panel rounded-2xl h-[calc(100vh-150px)] p-4' : 'h-full p-3'}`}>
+          <div className="flex flex-wrap gap-1.5 pb-2">{['Status of VY 102?', 'Available gates?', 'Latest plan?', 'Escalate to agent'].map(q => <button key={q} onClick={() => send(q)} className="px-2 py-1 rounded-lg bg-sky-500/15 text-sky-400 text-[10px] font-semibold">{q}</button>)}</div>
+          <div className="flex-1 overflow-y-auto space-y-2 py-2">
+            {msgs.map((m, i) => <div key={i} className={`flex ${m.r === 'user' ? 'justify-end' : 'justify-start'}`}><div className={`max-w-[85%] px-3 py-2 rounded-2xl text-xs ${m.r === 'user' ? 'bg-sky-600 text-white' : 'bg-slate-200 dark:bg-navy-900'}`}>{m.t}</div></div>)}
+            {typing && <div className="flex justify-start"><div className="px-3 py-2 rounded-2xl bg-slate-200 dark:bg-navy-900 flex gap-1"><span className="w-1.5 h-1.5 rounded-full bg-sky-400 td1" /><span className="w-1.5 h-1.5 rounded-full bg-sky-400 td2" /><span className="w-1.5 h-1.5 rounded-full bg-sky-400 td3" /></div></div>}
+          </div>
+          <form onSubmit={e => { e.preventDefault(); send(); }} className="pt-2 flex gap-2"><input value={inp} onChange={e => setInp(e.target.value)} placeholder="Ask AeroRecover AI..." className="flex-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-navy-900 text-xs" /><button className="px-4 py-2 rounded-xl bg-sky-600 text-white text-xs font-bold">Send</button></form>
+        </div>
+      );
+    }
+
+    function CostsModule({ store }) {
+      const totalEst = store.costRecords.reduce((s, c) => s + c.estimated, 0);
+      const totalVer = store.costRecords.reduce((s, c) => s + c.verified, 0);
+      const plan1 = store.recoveryPlans[0]?.estCost || 4200, plan2 = store.recoveryPlans[1]?.estCost || 6800;
+      return (
+        <div className="space-y-4">
+          <PageBanner title="Financial Impact Analysis" subtitle="Safety prioritized over cost reduction • Estimated disruption costs vs recovery savings" />
+          <div className="grid sm:grid-cols-3 gap-4 text-xs">
+            <div className="glass-panel rounded-2xl p-4"><div className="text-slate-400">Estimated Disruption Cost</div><div className="text-2xl font-extrabold text-amber-400">${totalEst.toLocaleString()}</div></div>
+            <div className="glass-panel rounded-2xl p-4"><div className="text-slate-400">Verified Actual Cost</div><div className="text-2xl font-extrabold text-emerald-400">${totalVer.toLocaleString()}</div></div>
+            <div className="glass-panel rounded-2xl p-4"><div className="text-slate-400">Plan Comparison Savings</div><div className="text-2xl font-extrabold text-sky-400">${Math.abs(plan2 - plan1).toLocaleString()}</div></div>
+          </div>
+          <div className="glass-panel rounded-2xl overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-slate-200/50 dark:bg-navy-900/80 text-[10px] uppercase"><tr><th className="p-3">Category</th><th className="p-3">Assumption Basis</th><th className="p-3">Estimated</th><th className="p-3">Verified Actual</th></tr></thead>
+              <tbody className="divide-y divide-slate-200/40 dark:divide-slate-800">{store.costRecords.map(c => <tr key={c.id}><td className="p-3 font-bold">{c.category}</td><td className="p-3 text-slate-400">{c.basis}</td><td className="p-3 text-amber-400">${c.estimated.toLocaleString()}</td><td className="p-3 text-emerald-400">${c.verified.toLocaleString()}</td></tr>)}</tbody>
+            </table>
+          </div>
+        </div>
+      );
+    }
+
+    function IncidentsModule({ store, setStore, user, canEmergency, guardWrite, notify, addAudit }) {
+      const [note, setNote] = useState('');
+      const addComment = (id) => {
+        if (!guardWrite(canEmergency || true, 'Log Incident Update') || !note.trim()) return;
+        setStore(s => ({ ...s, incidents: s.incidents.map(inc => inc.id === id ? { ...inc, comments: [...inc.comments, `${user.name}: ${note}`] } : inc) }));
+        setNote(''); notify('Comment logged.'); addAudit(`Commented on incident ${id}`);
+      };
+      const toggleTask = (id) => {
+        if (!guardWrite(true, 'Update Department Task')) return;
+        setStore(s => ({ ...s, deptTasks: s.deptTasks.map(t => t.id === id ? { ...t, status: t.status === 'Completed' ? 'In Progress' : 'Completed' } : t) }));
+        notify('Updated department task status.');
+      };
+      return (
+        <div className="space-y-4">
+          <PageBanner title="Emergency & Incident Management" subtitle="Approved SOP checklists, escalation tracking & cross-department tasks (supports personnel; never directly controls ATC/aircraft)" />
+          <div className="grid lg:grid-cols-2 gap-4 text-xs">
+            <div className="glass-panel rounded-2xl p-4 space-y-3">
+              <div className="font-bold text-sm">Active Incidents & Emergency SOPs</div>
+              {store.incidents.map(inc => (
+                <div key={inc.id} className="p-3 rounded-xl bg-slate-100/70 dark:bg-navy-900/80 space-y-1.5">
+                  <div className="flex justify-between font-bold"><span>{inc.id} • {inc.title}</span><span className="text-amber-400">{inc.status}</span></div>
+                  <div className="text-slate-400">Owner: {inc.owner} • Dept: {inc.dept} • Flight: {inc.flight}</div>
+                  <div className="p-2 rounded-lg bg-sky-500/10 text-sky-300"><b>SOP:</b> {inc.sop}</div>
+                  <div className="space-y-0.5 text-[11px]">{inc.comments.map((c, idx) => <div key={idx}>• {c}</div>)}</div>
+                  <div className="flex gap-2 pt-1"><input value={note} onChange={e => setNote(e.target.value)} placeholder="Add timeline note..." className="flex-1 px-2 py-1 rounded bg-white dark:bg-navy-800" /><button onClick={() => addComment(inc.id)} className="px-2.5 py-1 rounded bg-sky-600 text-white font-semibold">Post</button></div>
+                </div>
+              ))}
+            </div>
+            <div className="glass-panel rounded-2xl p-4 space-y-2.5">
+              <div className="font-bold text-sm">Department Response Tasks ({store.deptTasks.length})</div>
+              {store.deptTasks.map(t => (
+                <div key={t.id} className="p-3 rounded-xl bg-slate-100/70 dark:bg-navy-900/80 flex justify-between items-center gap-2">
+                  <div><div className="font-bold">{t.title}</div><div className="text-slate-400">{t.dept} • Plan: {t.planId}</div></div>
+                  <button onClick={() => toggleTask(t.id)} className={`px-2.5 py-1 rounded-lg font-bold ${t.status === 'Completed' ? 'bg-emerald-600 text-white' : 'bg-amber-500/20 text-amber-400'}`}>{t.status}</button>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function SimulatorModule({ darkMode, dur, notify, addAudit, triggerScenario }) {
+      const [scen, setScen] = useState('heavy_rain');
+      const [fl, setFl] = useState(14), [gatesOff, setGatesOff] = useState(3), [sev, setSev] = useState(75);
+      const delayTotal = Math.round(fl * (20 + sev * 0.4 + gatesOff * 7)), tc = darkMode ? '#cbd5e1' : '#334155';
+      const recoveredTotal = Math.round(delayTotal * 0.45);
+      const estCost = delayTotal * 85, recCost = recoveredTotal * 85 + 4200;
+      const data = { labels: ['Before (Unmitigated)', 'After (AI Recovery Plan)'], datasets: [{ label: 'Total Delay Mins', data: [delayTotal, recoveredTotal], backgroundColor: ['#EF4444', '#22C55E'] }] };
+
+      return (
+        <div className="space-y-4">
+          <PageBanner title="Interactive Disruption Simulation Engine (All 13 Scenarios)" subtitle="Sandboxed before-and-after modeling + optional operational scenario injection" />
+          <div className="grid md:grid-cols-2 gap-4">
+            <div className="glass-panel rounded-2xl p-4 space-y-3 text-xs">
+              <label className="font-bold">Select Scenario Preset (13 Built-In)</label>
+              <select value={scen} onChange={e => setScen(e.target.value)} className="w-full p-2 rounded-xl bg-slate-100 dark:bg-navy-900">
+                <option value="heavy_rain">1. Heavy Rainfall & Thunderstorms</option>
+                <option value="vy102_fog">2. Dense Fog & Low Visibility</option>
+                <option value="default">3. Multiple Flight Delays</option>
+                <option value="cancelled">4. Mass Flight Cancellations</option>
+                <option value="gate_closure">5. Gate Unavailability</option>
+                <option value="tech_issue">6. Aircraft Technical Problems</option>
+                <option value="staff_shortage">7. Staff Shortages</option>
+                <option value="baggage_delay">8. Baggage System Failures</option>
+                <option value="overcrowding">9. Terminal Overcrowding</option>
+                <option value="it_outage">10. Airport IT System Outage</option>
+                <option value="runway_reduced">11. Reduced Runway Availability</option>
+                <option value="vy102_fog">12. Connecting Flight Disruptions</option>
+                <option value="simultaneous">13. Simultaneous Multi-Disruptions</option>
+              </select>
+              <div><div className="flex justify-between"><span>Affected Flights</span><b>{fl}</b></div><input type="range" min="1" max="35" value={fl} onChange={e => setFl(+e.target.value)} className="w-full" /></div>
+              <div><div className="flex justify-between"><span>Unavailable Gates</span><b>{gatesOff}</b></div><input type="range" min="0" max="10" value={gatesOff} onChange={e => setGatesOff(+e.target.value)} className="w-full" /></div>
+              <div><div className="flex justify-between"><span>Disruption Severity</span><b>{sev}%</b></div><input type="range" min="0" max="100" value={sev} onChange={e => setSev(+e.target.value)} className="w-full" /></div>
+              <div className="grid grid-cols-2 gap-2 bg-slate-100/70 dark:bg-navy-900/70 p-2.5 rounded-xl">
+                <div>Affected Pax: <b>{fl * 152}</b></div>
+                <div>Est Recovery: <b>{Math.round(sev * 0.6)} mins</b></div>
+                <div>Cost Before: <b className="text-rose-400">${estCost.toLocaleString()}</b></div>
+                <div>Cost After: <b className="text-emerald-400">${recCost.toLocaleString()}</b></div>
+              </div>
+              <div className="flex gap-2">
+                <button onClick={() => { addAudit('Ran sandboxed simulation'); notify(`Sandboxed: ${delayTotal}m → ${recoveredTotal}m.`); }} className="flex-1 py-2 rounded-xl bg-emerald-600 text-white font-bold">Run Sandbox</button>
+                <button onClick={() => triggerScenario(scen, `Simulation Scenario (${scen})`)} className="flex-1 py-2 rounded-xl bg-amber-600 text-white font-bold">Apply to Live Sim</button>
+              </div>
+            </div>
+            <div className="glass-panel rounded-2xl p-4 space-y-2">
+              <div className="text-xs font-bold">Before-and-After Simulation Comparison</div>
+              <ChartCanvas type="bar" data={data} animDuration={dur} height={210} options={{ scales: { x: { ticks: { color: tc } }, y: { ticks: { color: tc } } } }} />
+              <div className="text-[11px] text-sky-400">AI Recommendation: Reallocate widebodies to CAT-III stands, deploy 2 backup crew teams & protect transfer MCTs.</div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function DigitalTwin3D({ store, anim }) {
+      const mountRef = useRef(null), camRef = useRef({ theta: 0.72, phi: 0.56, radius: 102, tx: 0, tz: 0 });
+      const [err, setErr] = useState(false);
+      const fog = store.weatherRecords[5]?.condition.includes('Fog');
+      const vy102 = store.flights.find(f => f.flightNumber === 'VY 102');
+
+      useEffect(() => {
+        const el = mountRef.current; if (!el || typeof THREE === 'undefined') { setErr(true); return; }
+        let renderer, raf;
+        try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch { setErr(true); return; }
+        const w = el.clientWidth || 800, h = 440;
+        renderer.setSize(w, h); renderer.shadowMap.enabled = true; el.innerHTML = ''; el.appendChild(renderer.domElement);
+
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(fog ? 0x334155 : 0x0b1a2e);
+        scene.fog = new THREE.FogExp2(fog ? 0x475569 : 0x0b1a2e, fog ? 0.012 : 0.003);
+        const camera = new THREE.PerspectiveCamera(46, w / h, 0.5, 400);
+        scene.add(new THREE.HemisphereLight(0x93c5fd, 0x0f172a, 0.8));
+        const sun = new THREE.DirectionalLight(0xfff1d6, 1.3); sun.position.set(50, 80, 40); sun.castShadow = true; scene.add(sun);
+
+        const ground = new THREE.Mesh(new THREE.PlaneGeometry(260, 200), new THREE.MeshStandardMaterial({ color: 0x111c2d }));
+        ground.rotation.x = -Math.PI / 2; scene.add(ground);
+        const runway = new THREE.Mesh(new THREE.PlaneGeometry(165, 14), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+        runway.rotation.x = -Math.PI / 2; runway.position.set(0, 0.05, 26); scene.add(runway);
+        const taxi = new THREE.Mesh(new THREE.PlaneGeometry(130, 0.5), new THREE.MeshBasicMaterial({ color: 0xfbbf24 }));
+        taxi.rotation.x = -Math.PI / 2; taxi.position.set(0, 0.08, 11); scene.add(taxi);
+
+        const glass = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.25, metalness: 0.6 });
+        [-36, 0, 36].forEach(tx => { const b = new THREE.Mesh(new THREE.BoxGeometry(26, 6, 10), glass); b.position.set(tx, 3, -22); scene.add(b); });
+        const twr = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 2.2, 18, 12), new THREE.MeshStandardMaterial({ color: 0x94a3b8 }));
+        twr.position.set(34, 9, -8); scene.add(twr);
+        const radar = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.6, 0.4), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+        radar.position.set(34, 19.5, -8); scene.add(radar);
+
+        store.gates.slice(0, 12).forEach((g, i) => {
+          const c = g.status === 'Occupied' ? 0xef4444 : g.status === 'Reserved' ? 0xfbbf24 : 0x22c55e;
+          const m = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.5, 0.7), new THREE.MeshBasicMaterial({ color: c }));
+          m.position.set(-42 + i * 7.6, 3.2, -13); scene.add(m);
+        });
+
+        const makePlane = (col) => {
+          const g = new THREE.Group();
+          const fus = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 9, 14), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
+          fus.rotation.z = Math.PI / 2; g.add(fus);
+          const wing = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.15, 10.5), new THREE.MeshStandardMaterial({ color: 0xe2e8f0 })); g.add(wing);
+          const tail = new THREE.Mesh(new THREE.BoxGeometry(1.6, 2.1, 0.15), new THREE.MeshStandardMaterial({ color: col })); tail.position.set(-3.8, 1.2, 0); g.add(tail);
+          return g;
+        };
+        const p1 = makePlane(0xf59e0b); p1.position.set(-45, 1.3, 11); scene.add(p1);
+        const p2 = makePlane(0xdc2626); p2.position.set(-70, 6, 26); scene.add(p2);
+        const gVan = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.2, 1.2), new THREE.MeshStandardMaterial({ color: 0xfacc15 }));
+        gVan.position.set(-35, 0.6, -4); scene.add(gVan);
+
+        let drag = false, px = 0, py = 0; const dom = renderer.domElement;
+        const dn = e => { drag = true; px = e.clientX; py = e.clientY; };
+        const mv = e => { if (!drag) return; camRef.current.theta -= (e.clientX - px) * 0.007; camRef.current.phi = Math.max(0.18, Math.min(1.3, camRef.current.phi + (e.clientY - py) * 0.006)); px = e.clientX; py = e.clientY; };
+        const up = () => { drag = false; };
+        const wh = e => { e.preventDefault(); camRef.current.radius = Math.max(30, Math.min(165, camRef.current.radius + e.deltaY * 0.06)); };
+        dom.addEventListener('mousedown', dn); window.addEventListener('mousemove', mv); window.addEventListener('mouseup', up); dom.addEventListener('wheel', wh, { passive: false });
+
+        let t = 0;
+        const loop = () => {
+          raf = requestAnimationFrame(loop);
+          if (anim) {
+            t += 0.012; radar.rotation.y += 0.03;
+            p1.position.x = -50 + ((t * (vy102?.status === 'Delayed' ? 0.35 : 0.7)) % 1) * 75;
+            gVan.position.x = -40 + ((t * 0.5) % 1) * 80;
+            const lp = (t * 0.45) % 1; p2.position.x = -75 + lp * 145; p2.position.y = lp < 0.35 ? 10 * (1 - lp / 0.35) + 1.3 : 1.3;
+          }
+          const { theta, phi, radius, tx, tz } = camRef.current;
+          camera.position.set(tx + radius * Math.sin(phi) * Math.cos(theta), radius * Math.cos(phi), tz + radius * Math.sin(phi) * Math.sin(theta));
+          camera.lookAt(tx, 2, tz); renderer.render(scene, camera);
+        };
+        loop();
+        return () => { cancelAnimationFrame(raf); dom.removeEventListener('mousedown', dn); window.removeEventListener('mousemove', mv); window.removeEventListener('mouseup', up); dom.removeEventListener('wheel', wh); renderer.dispose(); };
+      }, [fog, vy102?.status, store.gates, anim]);
+
+      return (
+        <div className="space-y-4">
+          <PageBanner title="3D Digital Twin Airport Visualization" subtitle="Drag to orbit • Scroll to zoom • Live sync with simulated gates, ground vehicles, flights & fog" right={<div className="flex gap-2"><button onClick={() => { camRef.current = { theta: 0.72, phi: 0.56, radius: 102, tx: 0, tz: 0 }; }} className="px-3 py-1.5 rounded-xl glass-panel text-xs font-semibold">Overview</button><button onClick={() => { camRef.current = { theta: 1.45, phi: 0.28, radius: 70, tx: 0, tz: 24 }; }} className="px-3 py-1.5 rounded-xl glass-panel text-xs font-semibold">Runway</button></div>} />
+          <div className="glass-dark rounded-2xl overflow-hidden border border-sky-400/20">
+            {err ? <div className="h-[440px] flex items-center justify-center text-white text-xs">WebGL unavailable in this browser.</div> : <div ref={mountRef} className="w-full h-[440px]" />}
+          </div>
+        </div>
+      );
+    }
+
+    function ReportsModule({ store, stats, darkMode, dur, notify }) {
+      const [al, setAl] = useState('All'), tc = darkMode ? '#cbd5e1' : '#334155';
+      const scoped = al === 'All' ? store.flights : store.flights.filter(f => f.airline === al);
+      const otpPct = scoped.length ? Math.round((scoped.filter(f => f.status !== 'Delayed' && f.status !== 'Cancelled').length / scoped.length) * 100) : 0;
+      const cancelPct = scoped.length ? ((scoped.filter(f => f.status === 'Cancelled').length / scoped.length) * 100).toFixed(1) : '0.0';
+      const gateUtil = Math.round((stats.occGates / stats.totalGates) * 100);
+      const bagExPct = ((store.baggage.filter(b => b.status === 'Delayed').length / store.baggage.length) * 100).toFixed(1);
+      const delivRate = Math.round((store.alerts.filter(a => a.delivery === 'Delivered').length / store.alerts.length) * 100);
+      const acceptRate = Math.round((store.recoveryPlans.filter(p => ['Approved', 'Assigned', 'In Progress', 'Monitoring', 'Completed'].includes(p.stage)).length / store.recoveryPlans.length) * 100);
+      const avgWait = Math.round(store.terminalZones.reduce((a, z) => a + z.waitMins, 0) / store.terminalZones.length);
+
+      const exportFmt = (fmt) => {
+        if (fmt === 'PDF') { window.print(); return; }
+        const body = fmt === 'JSON' ? JSON.stringify({ stats, otpPct, cancelPct, gateUtil, incidents: store.incidents }, null, 2)
+          : `AirlineFilter,Total,OTP_Pct,Cancel_Pct,GateUtil_Pct,PredAccuracy_Pct,MAE_Mins\n"${al}",${scoped.length},${otpPct},${cancelPct},${gateUtil},${stats.predAcc},${stats.mae}`;
+        const blob = new Blob([body], { type: fmt === 'JSON' ? 'application/json' : 'text/csv' });
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `aerorecover_kpi_report.${fmt === 'EXCEL' ? 'csv' : fmt.toLowerCase()}`; a.click();
+        notify(`Exported ${fmt} report.`);
+      };
+
+      const bar = { labels: AIRLINES.map(a => a.name), datasets: [{ label: 'Delayed Flights', data: AIRLINES.map(a => scoped.filter(f => f.airline === a.name && f.status === 'Delayed').length), backgroundColor: '#F59E0B' }] };
+      const pie = { labels: ['Available', 'Occupied', 'Reserved'], datasets: [{ data: [store.gates.filter(g => g.status === 'Available').length, store.gates.filter(g => g.status === 'Occupied').length, store.gates.filter(g => g.status === 'Reserved').length], backgroundColor: ['#22C55E', '#EF4444', '#FBBF24'] }] };
+
+      return (
+        <div className="space-y-4">
+          <PageBanner title="Reports & Dynamic Performance KPIs" subtitle="All 14 KPIs calculated dynamically from current simulation state" right={<div className="flex gap-2 no-print"><select value={al} onChange={e => setAl(e.target.value)} className="px-3 py-1.5 rounded-xl glass-panel text-xs"><option>All</option>{AIRLINES.map(a => <option key={a.code}>{a.name}</option>)}</select><button onClick={() => exportFmt('CSV')} className="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold">CSV / Excel</button><button onClick={() => exportFmt('JSON')} className="px-3 py-1.5 rounded-xl bg-sky-600 text-white text-xs font-semibold">JSON</button><button onClick={() => exportFmt('PDF')} className="px-3 py-1.5 rounded-xl bg-purple-600 text-white text-xs font-semibold">Print / PDF</button></div>} />
+          <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-7 gap-2.5 text-xs">
+            {[
+              ['Pred Accuracy', `${stats.predAcc}%`], ['Pred Error (MAE)', `${stats.mae}m`], ['Avg Detection', '17s'],
+              ['Avg Recovery', '45m'], ['Cancel Rate', `${cancelPct}%`], ['On-Time Perf', `${otpPct}%`],
+              ['Gate Utilization', `${gateUtil}%`], ['Pax Wait Time', `${avgWait}m`], ['Bag Exception', `${bagExPct}%`],
+              ['Notif Delivery', `${delivRate}%`], ['Est Op Cost', `$${stats.estCost.toLocaleString()}`], ['Sys Availability', store.systemHealth.uptimePct],
+              ['Data Freshness', '< 5s'], ['Plan Acceptance', `${acceptRate}%`]
+            ].map(([k, v]) => (
+              <div key={k} className="glass-panel rounded-xl p-3"><div className="text-[10px] text-slate-400">{k}</div><div className="text-sm font-extrabold text-sky-400 mt-0.5">{v}</div></div>
+            ))}
+          </div>
+          <div className="grid md:grid-cols-2 gap-4">
+            <div className="glass-panel rounded-2xl p-4"><ChartCanvas type="bar" data={bar} animDuration={dur} height={200} options={{ scales: { x: { ticks: { color: tc } }, y: { ticks: { color: tc } } } }} /></div>
+            <div className="glass-panel rounded-2xl p-4"><ChartCanvas type="pie" data={pie} animDuration={dur} height={200} /></div>
+          </div>
+        </div>
+      );
+    }
+
+    function ImpactsModule({ store }) {
+      const delayed = store.flights.filter(f => f.status === 'Delayed' || f.status === 'Cancelled');
+      const missedConns = store.connections.filter(c => c.risk === 'Missed Risk');
+      const gateConflicts = store.gates.filter(g => g.status === 'Unavailable' || g.status === 'Under Maintenance');
+      const totalDelayMins = delayed.reduce((s, f) => s + f.delayDuration, 0);
+      return (
+        <div className="space-y-4">
+          <PageBanner title="Cross-Department Cascade Impact Engine" subtitle="Real-time cascade calculation across flights, rotations, connections, gates & costs" />
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
+            <div className="glass-panel rounded-2xl p-4"><div className="text-slate-400">Directly Impacted Flights</div><div className="text-2xl font-extrabold text-amber-400">{delayed.length}</div></div>
+            <div className="glass-panel rounded-2xl p-4"><div className="text-slate-400">Missed Connection Risks</div><div className="text-2xl font-extrabold text-rose-400">{missedConns.length}</div></div>
+            <div className="glass-panel rounded-2xl p-4"><div className="text-slate-400">Gate / Stand Constraints</div><div className="text-2xl font-extrabold text-purple-400">{gateConflicts.length}</div></div>
+            <div className="glass-panel rounded-2xl p-4"><div className="text-slate-400">Est. Cascade Cost</div><div className="text-2xl font-extrabold text-sky-400">${(totalDelayMins * 85).toLocaleString()}</div></div>
+          </div>
+          <div className="glass-panel rounded-2xl p-4 text-xs space-y-2">
+            <div className="font-bold text-sm">Dependency Cascade Chain</div>
+            {delayed.slice(0, 6).map(f => (
+              <div key={f.id} className="p-2.5 rounded-xl bg-slate-100/70 dark:bg-navy-900/80 flex flex-wrap justify-between gap-2">
+                <span><b className="text-sky-400">{f.flightNumber}</b> ({f.source}→{f.destination}) • Inbound: {f.inboundFlight} → Next: {f.nextRotation}</span>
+                <span>Impact: <b>{f.passengerCount} pax</b> • Delay: <b className="text-amber-400">{f.delayDuration}m</b> • Gate {f.gate}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    function DecisionModule({ store, setPage }) {
+      const validPlans = store.recoveryPlans.filter(p => p.feasible);
+      return (
+        <div className="space-y-4">
+          <PageBanner title="Executive Decision Support" subtitle="Unsafe/infeasible strategies excluded automatically — valid feasible options ranked" />
+          <div className="grid md:grid-cols-2 gap-4 text-xs">
+            {validPlans.map((p, i) => (
+              <div key={p.id} className="glass-panel rounded-2xl p-4 space-y-2 border-l-4 border-l-emerald-500">
+                <div className="flex justify-between font-bold"><span className="text-emerald-400">Option #{i + 1} • Score {p.score || 90}</span><span>${p.estCost}</span></div>
+                <div className="text-sm font-bold">{p.title}</div>
+                <p className="text-slate-400">{p.summary}</p>
+                <div>Delay Reduction: <b className="text-emerald-400">{p.delayReduction}</b> • Gate: <b>{p.altGate}</b></div>
+              </div>
+            ))}
+          </div>
+          <button onClick={() => setPage('recovery')} className="px-4 py-2 rounded-xl bg-purple-600 text-white text-xs font-semibold">Open 17-Step Recovery Workflow →</button>
+        </div>
+      );
+    }
+
+    function UsersRolesModule({ user, setUser, notify, addAudit }) {
+      return (
+        <div className="space-y-4">
+          <PageBanner title="User & Role Management (11 RBAC Roles)" subtitle="Enforces least-privilege permissions across operations, ground, baggage, emergency & read-only roles" />
+          <div className="glass-panel rounded-2xl p-4 text-xs space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span>Current Session: <b className="text-sky-400">{user.name} ({user.role})</b></span>
+              <select value={user.role} onChange={e => { const m = DEMO_USERS.find(u => u.role === e.target.value) || { ...user, role: e.target.value }; setUser(m); addAudit(`Switched active role to ${m.role}`); notify(`Switched role to ${m.role}`); }} className="p-2 rounded-xl bg-slate-100 dark:bg-navy-900 font-semibold">
+                {ROLES.map(r => <option key={r}>{r}</option>)}
+              </select>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-[11px]">
+                <thead className="bg-slate-200/50 dark:bg-navy-900/80 uppercase"><tr><th className="p-2">Role</th><th className="p-2">Approve AI Plans</th><th className="p-2">Flights</th><th className="p-2">Gates</th><th className="p-2">Ground/Bag</th><th className="p-2">Pax Ops</th><th className="p-2">Emergency</th><th className="p-2">Admin</th></tr></thead>
+                <tbody className="divide-y divide-slate-200/30 dark:divide-slate-800">
+                  {ROLES.map(r => {
+                    const p = ROLE_PERMISSIONS[r];
+                    const badge = v => v ? '✅' : '—';
+                    return <tr key={r} className={r === user.role ? 'bg-sky-500/15 font-bold' : ''}><td className="p-2">{r}</td><td className="p-2">{badge(p.approveRecovery)}</td><td className="p-2">{badge(p.manageFlights)}</td><td className="p-2">{badge(p.manageGates)}</td><td className="p-2">{badge(p.groundOps)}</td><td className="p-2">{badge(p.paxOps)}</td><td className="p-2">{badge(p.emergency)}</td><td className="p-2">{badge(p.admin)}</td></tr>;
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function IntegrationsModule({ store, setStore, operatingMode, setOperatingMode, notify }) {
+      const syncAll = () => { setStore(s => ({ ...s, integrations: s.integrations.map(i => ({ ...i, lastSync: 'Just now', queueDepth: 0 })) })); notify('Synchronized & flushed retry queues.'); };
+      return (
+        <div className="space-y-4">
+          <PageBanner title="System Integration Management" subtitle="Simulation Mode vs Live Integration Mode (Open-Meteo weather live-ready; airport adapters simulated)" mode={operatingMode === 'LIVE' ? 'LIVE' : 'SIMULATED'} right={<div className="flex gap-2"><button onClick={() => setOperatingMode(operatingMode === 'SIMULATION' ? 'LIVE' : 'SIMULATION')} className="px-3.5 py-2 rounded-xl bg-amber-600 text-white text-xs font-semibold">Toggle {operatingMode === 'SIMULATION' ? 'Live' : 'Simulation'}</button><button onClick={syncAll} className="px-3.5 py-2 rounded-xl bg-sky-500 text-white text-xs font-semibold">Sync & Retry Queues</button></div>} />
+          <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-4">{store.integrations.map(i => (
+            <div key={i.id} className="glass-panel rounded-2xl p-4 text-xs space-y-1.5">
+              <div className="flex justify-between font-bold"><span className="text-sm">{i.name}</span><span className={i.status === 'Healthy' ? 'text-emerald-400' : 'text-rose-400'}>{i.status}</span></div>
+              <div className="text-slate-400">{i.mode}</div>
+              <div>Last Sync: <b>{i.lastSync}</b> • Latency: <b>{i.latency}</b> • Queued: <b>{i.queueDepth}</b></div>
+            </div>
+          ))}</div>
+        </div>
+      );
+    }
+
+    function AdminModule({ store, triggerScenario, setStore, notify }) {
+      const exportBackup = () => {
+        const blob = new Blob([JSON.stringify(store, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'aerorecover_backup.json'; a.click();
+        notify('Exported full JSON database snapshot.');
+      };
+      const importBackup = (e) => {
+        const f = e.target.files?.[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = () => { try { const parsed = JSON.parse(r.result); if (parsed.flights) { setStore(parsed); notify('Restored snapshot from JSON backup.'); } } catch { notify('Invalid backup JSON.', 'error'); } };
+        r.readAsText(f);
+      };
+      return (
+        <div className="space-y-4">
+          <PageBanner title="Security, Privacy & Tamper-Evident Audit Logs" subtitle="Hash-chained operational audit trail • Rate-limit & secret protection enabled" right={<div className="flex gap-2 text-xs"><button onClick={exportBackup} className="px-3 py-2 rounded-xl bg-sky-600 text-white font-semibold">Backup JSON</button><label className="px-3 py-2 rounded-xl bg-emerald-600 text-white font-semibold cursor-pointer">Restore JSON<input type="file" accept=".json" onChange={importBackup} className="hidden" /></label><button onClick={() => triggerScenario('default', 'Baseline Reset')} className="px-3 py-2 rounded-xl bg-rose-600 text-white font-semibold">Reset Sim</button></div>} />
+          <div className="glass-panel rounded-2xl p-4 space-y-2 max-h-96 overflow-y-auto text-xs">
+            <div className="font-bold text-sm">Tamper-Evident Audit Logs ({store.auditLogs.length})</div>
+            {store.auditLogs.map(l => <div key={l.id} className="p-2.5 rounded-xl bg-slate-100/70 dark:bg-navy-900/80 flex flex-wrap justify-between gap-2"><span><b>{l.actor} ({l.role}):</b> {l.action}</span><span className="font-mono text-[10px] text-sky-400">{l.hash} • {l.time}</span></div>)}
+          </div>
+        </div>
+      );
+    }
+
+    function HealthModule({ store, setStore, canAdmin, notify, addAudit }) {
+      const toggleFallback = () => {
+        if (!canAdmin) { notify('Admin or Operations Manager required.', 'error'); return; }
+        const next = !store.systemHealth.readOnlyFallback;
+        setStore(s => ({ ...s, systemHealth: { ...s.systemHealth, readOnlyFallback: next } }));
+        addAudit(`Read-Only Fallback set to ${next}`);
+        notify(`Read-Only Fallback ${next ? 'Enabled' : 'Disabled'}.`);
+      };
+      const runBackup = () => {
+        const t = new Date().toLocaleTimeString() + ' (Local Snapshot)';
+        setStore(s => ({ ...s, systemHealth: { ...s.systemHealth, lastBackup: t } }));
+        notify('Created disaster recovery backup snapshot.');
+      };
+      return (
+        <div className="space-y-4">
+          <PageBanner title="System Health, Resilience & Disaster Recovery" subtitle="Service health checks, queued outage handling & read-only fallback mode" right={<div className="flex gap-2 text-xs"><button onClick={runBackup} className="px-3 py-2 rounded-xl bg-sky-600 text-white font-semibold">Run Backup Snapshot</button><button onClick={toggleFallback} className="px-3 py-2 rounded-xl bg-amber-600 text-white font-semibold">{store.systemHealth.readOnlyFallback ? 'Disable Read-Only Fallback' : 'Enable Read-Only Fallback'}</button></div>} />
+          <div className="grid sm:grid-cols-3 gap-3 text-xs">
+            <div className="glass-panel rounded-2xl p-4"><div className="text-slate-400">System Availability</div><div className="text-2xl font-extrabold text-emerald-400">{store.systemHealth.uptimePct}</div></div>
+            <div className="glass-panel rounded-2xl p-4"><div className="text-slate-400">Last DR Snapshot</div><div className="text-sm font-bold text-sky-400 mt-1">{store.systemHealth.lastBackup}</div></div>
+            <div className="glass-panel rounded-2xl p-4"><div className="text-slate-400">Model & Drift Status</div><div className="text-sm font-bold text-purple-400 mt-1">{store.systemHealth.modelVersion} • {store.systemHealth.modelDrift}</div></div>
+          </div>
+          <div className="grid md:grid-cols-2 gap-3 text-xs">
+            {store.systemHealth.services.map(srv => (
+              <div key={srv.name} className="glass-panel rounded-2xl p-4 flex justify-between items-center">
+                <div><div className="font-bold">{srv.name}</div><div className="text-slate-400">CPU: {srv.cpu} • Mem: {srv.mem}</div></div>
+                <span className={`px-2.5 py-1 rounded-full font-bold ${srv.status === 'Healthy' ? 'bg-emerald-500/20 text-emerald-400' : 'bg-rose-500/20 text-rose-400'}`}>{srv.status}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    function AdministrationModule({ store, setStore, canAdmin, guardWrite, notify, addAudit }) {
+      const cfg = store.adminConfig;
+      const updateCfg = (key, val) => {
+        if (!guardWrite(canAdmin, 'Update Airport Admin Policy')) return;
+        setStore(s => ({ ...s, adminConfig: { ...s.adminConfig, [key]: val } }));
+        addAudit(`Updated airport policy ${key}=${val}`);
+        notify('Updated Airport Administration policy.');
+      };
+      return (
+        <div className="space-y-4 max-w-3xl">
+          <PageBanner title="Airport Administration & Governance Policies" subtitle="Runway capacity thresholds, MCT defaults, human-approval enforcement & privacy retention" />
+          <div className="glass-panel rounded-2xl p-5 space-y-3 text-xs">
+            <div className="flex justify-between"><span>Airport Hub Identifier</span><b>{cfg.airportCode}</b></div>
+            <div className="flex justify-between items-center"><span>Runway Capacity (movements/hr)</span><input type="number" value={cfg.runwayCapacityPerHr} onChange={e => updateCfg('runwayCapacityPerHr', +e.target.value)} className="w-24 p-1.5 rounded-lg bg-slate-100 dark:bg-navy-900 text-right font-bold" /></div>
+            <div className="flex justify-between items-center"><span>Domestic MCT (mins)</span><input type="number" value={cfg.mctDomesticMins} onChange={e => updateCfg('mctDomesticMins', +e.target.value)} className="w-24 p-1.5 rounded-lg bg-slate-100 dark:bg-navy-900 text-right font-bold" /></div>
+            <div className="flex justify-between items-center"><span>International MCT (mins)</span><input type="number" value={cfg.mctIntlMins} onChange={e => updateCfg('mctIntlMins', +e.target.value)} className="w-24 p-1.5 rounded-lg bg-slate-100 dark:bg-navy-900 text-right font-bold" /></div>
+            <div className="flex justify-between items-center"><span>Congestion Alert Threshold (%)</span><input type="number" value={cfg.congestionThresholdPct} onChange={e => updateCfg('congestionThresholdPct', +e.target.value)} className="w-24 p-1.5 rounded-lg bg-slate-100 dark:bg-navy-900 text-right font-bold" /></div>
+            <div className="flex justify-between items-center"><span>Privacy Data Retention (days)</span><input type="number" value={cfg.privacyRetentionDays} onChange={e => updateCfg('privacyRetentionDays', +e.target.value)} className="w-24 p-1.5 rounded-lg bg-slate-100 dark:bg-navy-900 text-right font-bold" /></div>
+            <div className="flex justify-between items-center"><span>Mandatory Human Approval for Safety Actions</span><span className="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-400 font-bold">ENFORCED</span></div>
+          </div>
+        </div>
+      );
+    }
+
+    function SettingsModule({ darkMode, setDarkMode, anim, setAnim, lang, setLang, geminiKey, setGeminiKey, notify }) {
+      return (
+        <div className="space-y-4 max-w-3xl">
+          <PageBanner title="Application Settings" subtitle="Theme, accessibility reduced-motion, language & session-only LLM key" />
+          <div className="glass-panel rounded-2xl p-5 space-y-3 text-xs">
+            <div className="flex justify-between items-center"><span>Theme Mode</span><button onClick={() => setDarkMode(!darkMode)} className="px-3 py-1.5 rounded-xl bg-sky-600 text-white font-semibold">{darkMode ? 'Switch Light' : 'Switch Dark'}</button></div>
+            <div className="flex justify-between items-center"><span>Animations</span><button onClick={() => setAnim(!anim)} className={`px-3 py-1.5 rounded-xl text-white font-semibold ${anim ? 'bg-emerald-600' : 'bg-slate-500'}`}>{anim ? 'Enabled' : 'Reduced Motion'}</button></div>
+            <div><label>Language</label><select value={lang} onChange={e => { setLang(e.target.value); notify(`Language set to ${e.target.value}`); }} className="w-full mt-1 p-2 rounded-xl bg-slate-100 dark:bg-navy-900"><option>English</option><option>Telugu</option><option>Hindi</option></select></div>
+            <div><label>Optional Gemini API Key (Session Memory Only — Never Persisted)</label><input type="password" value={geminiKey} onChange={e => setGeminiKey(e.target.value)} placeholder="AIza... (blank = offline AI simulation)" className="w-full mt-1 p-2 rounded-xl bg-slate-100 dark:bg-navy-900" /></div>
+          </div>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
+```

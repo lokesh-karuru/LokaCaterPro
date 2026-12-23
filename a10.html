@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vyoma Pravah AI — Enterprise Airport Operations & Disruption Management</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class', theme: { extend: { colors: { navy: { 950: '#050C18', 900: '#0A1628', 800: '#10213A', 700: '#193254' }, skybrand: { 400: '#38BDF8', 500: '#0EA5E9', 600: '#0284C7' } } } } };
+  </script>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+    body { font-family: 'Inter', sans-serif; transition: background-color 0.35s ease, color 0.35s ease; }
+    .glass-panel { background: rgba(255,255,255,0.90); backdrop-filter: blur(14px); border: 1px solid rgba(203,213,225,0.75); transition: transform 0.25s cubic-bezier(0.22,1,0.36,1), box-shadow 0.25s ease; }
+    .dark .glass-panel { background: rgba(10,22,40,0.86); border: 1px solid rgba(56,189,248,0.18); }
+    .glass-dark { background: rgba(7,16,31,0.80); backdrop-filter: blur(14px); border: 1px solid rgba(56,189,248,0.22); }
+    .card-hover:hover { transform: translateY(-2px); box-shadow: 0 12px 28px -6px rgba(14,165,233,0.18); }
+    .btn-smooth { transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, opacity 0.2s ease; }
+    .btn-smooth:hover:not(:disabled) { transform: translateY(-1px); }
+    .btn-smooth:active:not(:disabled) { transform: scale(0.98); }
+    @keyframes kenBurnsSlow { 0%{transform:scale(1) translate3d(0,0,0)} 50%{transform:scale(1.07) translate3d(-1.5%,-1%,0)} 100%{transform:scale(1) translate3d(0,0,0)} }
+    .bg-kenburns { animation: kenBurnsSlow 28s ease-in-out infinite; will-change: transform; }
+    @keyframes fadeSlideUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+    .animate-enter { animation: fadeSlideUp 0.28s cubic-bezier(0.22,1,0.36,1) both; }
+    @keyframes modalPopIn { from{opacity:0;transform:scale(0.94) translateY(8px)} to{opacity:1;transform:scale(1) translateY(0)} }
+    .animate-modal { animation: modalPopIn 0.22s cubic-bezier(0.22,1,0.36,1) both; }
+    @keyframes paxFlowDot { 0%{transform:translateX(0);opacity:0.25} 50%{opacity:0.95} 100%{transform:translateX(44px);opacity:0.25} }
+    .pax-flow-dot { animation: paxFlowDot 2.1s ease-in-out infinite; }
+    @keyframes skeletonPulse { 0%,100%{opacity:0.45} 50%{opacity:0.85} }
+    .skeleton-bar { animation: skeletonPulse 1.3s ease-in-out infinite; }
+    @keyframes dashFlow { to{stroke-dashoffset:-24} }
+    .animate-dash { animation: dashFlow 1.1s linear infinite; }
+    @keyframes typingBounce { 0%,80%,100%{transform:translateY(0);opacity:0.4} 40%{transform:translateY(-4px);opacity:1} }
+    .typing-dot-1{animation:typingBounce 1.2s infinite 0s}.typing-dot-2{animation:typingBounce 1.2s infinite .18s}.typing-dot-3{animation:typingBounce 1.2s infinite .36s}
+    @keyframes fidsTicker { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+    .fids-scroll { display: flex; width: max-content; animation: fidsTicker 34s linear infinite; }
+    .fids-scroll:hover { animation-play-state: paused; }
+    @media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation-duration:0.01ms!important; transition-duration:0.01ms!important; } }
+    .reduce-motion *, .reduce-motion *::before, .reduce-motion *::after { animation-duration:0.01ms!important; transition-duration:0.01ms!important; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; } ::-webkit-scrollbar-thumb { background: #64748b; border-radius: 9999px; }
+    @media print { aside, header, .no-print, .bg-backdrop-layer { display: none!important; } main { margin: 0!important; padding: 0!important; width: 100%!important; } }
+  </style>
+</head>
+<body class="bg-slate-100 dark:bg-navy-950 text-slate-800 dark:text-slate-100">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo, useRef } = React;
+
+    const FALLBACK_IMG = "https://upload.wikimedia.org/wikipedia/commons/9/97/Dubai_International_Airport_Terminal_three.JPG";
+    const SECTION_BACKGROUNDS = {
+      home: { url: "https://upload.wikimedia.org/wikipedia/commons/0/00/Singapore_Changi_Airport_Terminal_4%2C_departure_hall_1.jpg", secondaryUrl: "https://upload.wikimedia.org/wikipedia/commons/2/2f/KLIA_jets3.jpg", caption: "Singapore Changi / KLIA Hub" },
+      dashboard: { url: "https://upload.wikimedia.org/wikipedia/commons/3/32/Air_Traffic_Control_Operations_aboard_George_Washington_%288249197%29.jpg", caption: "Airport Operations Command Centre" },
+      flights: { url: "https://images.unsplash.com/photo-1767868277770-d8cb69800992?fm=webp&q=75&w=1400&auto=format&fit=crop", caption: "Active Runway & Commercial Jetliner" },
+      disruptions: { url: "https://upload.wikimedia.org/wikipedia/commons/0/0d/Airbus_A320-214%2C_Air_Malta_AN2181411.jpg", caption: "Adverse Storm Front Approaching Apron" },
+      recovery: { url: "https://upload.wikimedia.org/wikipedia/commons/b/b8/Emergency_Operations_Center_Tour_%2826007366446%29.jpg", caption: "Disruption Recovery Control Room" },
+      simulator: { url: "https://upload.wikimedia.org/wikipedia/commons/9/97/Dubai_International_Airport_Terminal_three.JPG", caption: "Dubai International Airfield Overview" },
+      gates: { url: "https://upload.wikimedia.org/wikipedia/commons/d/d5/China_Southern_Boeing_787_B-209E_Kuala_Lumpur_2024_%2801%29.jpg", caption: "KLIA Widebody Jetbridge Gate" },
+      weather: { url: "https://upload.wikimedia.org/wikipedia/commons/8/8c/Norwegian_737-33V_LN-KKD.jpg", caption: "Runway Weather Monitoring" },
+      prediction: { url: "https://images.unsplash.com/photo-1722101130853-7760a9980818?fm=webp&q=75&w=1400&auto=format&fit=crop", caption: "Departure Lounge & FIDS" },
+      digital_twin: { url: "https://upload.wikimedia.org/wikipedia/commons/c/ca/AirAsia_X_Airbus_A330_9M-XXU_Kuala_Lumpur_2024_%2801%29.jpg", caption: "3D Digital Twin Airfield" },
+      passengers: { url: "https://upload.wikimedia.org/wikipedia/commons/2/27/Check-in_counter_at_Mumbai_International_Airport_T1_for_domestic_flights.jpg", caption: "Terminal Check-In & Concourse" },
+      resources: { url: "https://upload.wikimedia.org/wikipedia/commons/7/77/Airbus_A380-800_of_Lufthansa_in_Frankfurt_Germany_-_Aircraft_ground_handling_at_FRA_EDDF.jpg", caption: "Ground Handling & Baggage Ops" },
+      chatbot: { url: "https://upload.wikimedia.org/wikipedia/commons/f/fc/Check_in_terminal_3_haneda_airport_tokyo.jpg", caption: "Terminal 3 Passenger Assistance" },
+      alerts: { url: "https://upload.wikimedia.org/wikipedia/commons/3/32/Pope_Field_Air_Traffic_Control_Tower_%289206250542%29.jpg", caption: "ATC Tower & Alert Monitoring" },
+      decision: { url: "https://images.unsplash.com/photo-1758873268745-dd2cf0d677b5?fm=webp&q=75&w=1400&auto=format&fit=crop", caption: "Operations Strategy Briefing" },
+      reports: { url: "https://images.unsplash.com/photo-1737502483537-19b698ff7d00?fm=webp&q=75&w=1400&auto=format&fit=crop", caption: "Aviation Analytics Command" },
+      admin: { url: "https://images.unsplash.com/photo-1748256622734-92241ae7b43f?fm=webp&q=75&w=1400&auto=format&fit=crop", caption: "Airport Administrative Governance" },
+      settings: { url: "https://upload.wikimedia.org/wikipedia/commons/4/4d/Server_Room_%2822397102849%29.jpg", caption: "Infrastructure & Telemetry Servers" },
+      strengthwithin: { url: "https://upload.wikimedia.org/wikipedia/commons/b/b8/Emergency_Operations_Center_Tour_%2826007366446%29.jpg", caption: "StrengthWithin — AeroRecover AI Suite" },
+      auth: { url: "https://upload.wikimedia.org/wikipedia/commons/a/ab/Airside_F_at_Tampa_International_Airport_nighttime_long_exposure.jpg", caption: "Airside Approach at Dusk" }
+    };
+
+    const AtmosphericCanvas = ({ mode = 'clear', enabled = true }) => {
+      const canvasRef = useRef(null);
+      useEffect(() => {
+        if (!enabled || !['rain', 'fog', 'storm'].includes(mode)) return;
+        const c = canvasRef.current; if (!c) return;
+        const ctx = c.getContext('2d'); let raf;
+        const resize = () => { c.width = c.offsetWidth; c.height = c.offsetHeight; };
+        resize(); window.addEventListener('resize', resize);
+        const drops = Array.from({ length: mode === 'fog' ? 26 : 100 }, () => ({ x: Math.random() * c.width, y: Math.random() * c.height, len: mode === 'fog' ? 140 + Math.random() * 160 : 14 + Math.random() * 18, speed: mode === 'fog' ? 0.4 + Math.random() * 0.6 : 11 + Math.random() * 7, alpha: mode === 'fog' ? 0.05 + Math.random() * 0.07 : 0.22 + Math.random() * 0.28 }));
+        const render = () => {
+          ctx.clearRect(0, 0, c.width, c.height);
+          drops.forEach(d => {
+            if (mode === 'fog') {
+              const g = ctx.createRadialGradient(d.x, d.y, 10, d.x, d.y, d.len);
+              g.addColorStop(0, `rgba(226,232,240,${d.alpha})`); g.addColorStop(1, 'rgba(226,232,240,0)');
+              ctx.fillStyle = g; ctx.beginPath(); ctx.arc(d.x, d.y, d.len, 0, Math.PI * 2); ctx.fill();
+              d.x += d.speed; if (d.x - d.len > c.width) d.x = -d.len;
+            } else {
+              ctx.strokeStyle = `rgba(186,230,253,${d.alpha})`; ctx.lineWidth = 1.2;
+              ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d.x - 3, d.y + d.len); ctx.stroke();
+              d.y += d.speed; d.x -= 2.2; if (d.y > c.height) { d.y = -20; d.x = Math.random() * (c.width + 60); }
+            }
+          });
+          raf = requestAnimationFrame(render);
+        };
+        raf = requestAnimationFrame(render);
+        return () => { cancelAnimationFrame(raf); window.removeEventListener('resize', resize); };
+      }, [mode, enabled]);
+      if (!enabled || !['rain', 'fog', 'storm'].includes(mode)) return null;
+      return <canvas ref={canvasRef} className="absolute inset-0 w-full h-full pointer-events-none z-10" />;
+    };
+
+    const PhotorealisticBackdrop = ({ sectionKey, weatherMode = 'clear', animationsEnabled = true, darkOverlay = true }) => {
+      const bg = SECTION_BACKGROUNDS[sectionKey] || SECTION_BACKGROUNDS.dashboard;
+      const [src, setSrc] = useState(bg.url);
+      useEffect(() => { setSrc(bg.url); }, [bg.url]);
+      return (
+        <div className="bg-backdrop-layer fixed inset-0 z-0 overflow-hidden pointer-events-none">
+          <img src={src} alt={bg.caption} loading="lazy" onError={() => { if (src !== FALLBACK_IMG) setSrc(FALLBACK_IMG); }} className={`w-full h-full object-cover ${animationsEnabled ? 'bg-kenburns' : ''}`} />
+          <div className={`absolute inset-0 ${darkOverlay ? 'bg-gradient-to-br from-navy-950/88 via-navy-900/78 to-slate-900/82' : 'bg-gradient-to-br from-slate-900/75 via-navy-900/68 to-sky-950/75'}`} />
+          <AtmosphericCanvas mode={weatherMode} enabled={animationsEnabled} />
+        </div>
+      );
+    };
+
+    const Icon = ({ name, className = "w-5 h-5" }) => {
+      const p = {
+        plane: "M12 19l9 2-9-18-9 18 9-2zm0 0v-8", home: "M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6",
+        dashboard: "M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z",
+        alert: "M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z",
+        sparkles: "M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z",
+        sliders: "M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4",
+        gate: "M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z", cloud: "M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z",
+        clock: "M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z", map: "M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7",
+        users: "M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z", box: "M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4",
+        chat: "M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z", bell: "M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9",
+        scale: "M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3", chart: "M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z",
+        shield: "M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z",
+        cog: "M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z",
+        logout: "M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1",
+        check: "M5 13l4 4L19 7", x: "M6 18L18 6M6 6l12 12", search: "M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z",
+        sun: "M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z",
+        moon: "M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z",
+        download: "M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4", plus: "M12 4v16m8-8H4",
+        trash: "M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16",
+        edit: "M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z",
+        menu: "M4 6h16M4 12h16M4 18h16", mic: "M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z",
+        volume: "M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z",
+        eye: "M15 12a3 3 0 11-6 0 3 3 0 016 0z M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+      };
+      return <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={p[name] || p.plane} /></svg>;
+    };
+
+    const AnimatedNumber = ({ value, formatLocale = false }) => {
+      const n = Number(value) || 0, [disp, setDisp] = useState(n), prev = useRef(n);
+      useEffect(() => {
+        const s = prev.current, d = n - s; if (!d) return;
+        const t0 = performance.now(); let raf;
+        const step = (now) => { const t = Math.min(1, (now - t0) / 420); setDisp(Math.round(s + d * (1 - Math.pow(1 - t, 3)))); if (t < 1) raf = requestAnimationFrame(step); else prev.current = n; };
+        raf = requestAnimationFrame(step); return () => cancelAnimationFrame(raf);
+      }, [n]);
+      return <span>{formatLocale ? disp.toLocaleString() : disp}</span>;
+    };
+
+    const VyomaLogo = ({ size = "md" }) => (
+      <div className="flex items-center gap-2.5">
+        <div className={`flex items-center justify-center rounded-xl bg-gradient-to-br from-sky-500 to-blue-700 text-white shadow-lg border border-sky-300/30 ${size === 'lg' ? 'w-11 h-11' : 'w-9 h-9'}`}><Icon name="plane" className={size === 'lg' ? 'w-6 h-6' : 'w-5 h-5'} /></div>
+        <div><div className={`font-bold tracking-tight text-white leading-tight ${size === 'lg' ? 'text-xl' : 'text-sm'}`}>Vyoma Pravah AI</div><div className="text-[10px] text-sky-300 font-medium">Enterprise Airport Operations</div></div>
+      </div>
+    );
+
+    const ChartCanvas = ({ type, data, options, height = 220, animDuration = 450 }) => {
+      const canvasRef = useRef(null), chartRef = useRef(null);
+      useEffect(() => {
+        if (!canvasRef.current) return;
+        if (chartRef.current) chartRef.current.destroy();
+        chartRef.current = new Chart(canvasRef.current, { type, data, options: { responsive: true, maintainAspectRatio: false, animation: { duration: animDuration, easing: 'easeOutQuart' }, ...options } });
+        return () => { if (chartRef.current) chartRef.current.destroy(); };
+      }, [type, JSON.stringify(data), JSON.stringify(options), animDuration]);
+      return <div style={{ height: `${height}px`, position: 'relative' }}><canvas ref={canvasRef} /></div>;
+    };
+
+    // DATASET GENERATOR
+    const AIRLINES = [{ code: 'VY', name: 'Vyoma Air' }, { code: 'AI', name: 'Air India' }, { code: '6E', name: 'IndiGo' }, { code: 'UK', name: 'Vistara' }, { code: 'SG', name: 'SpiceJet' }];
+    const CITIES = ['HYD', 'DEL', 'BOM', 'BLR', 'MAA', 'CCU', 'GOI', 'PNQ', 'DXB', 'SIN', 'KUL'];
+    const DISRUPTION_CATEGORIES = ['Heavy Fog', 'Heavy Rainfall', 'Thunderstorms', 'Dense Fog', 'Strong Winds', 'Flight Delays', 'Flight Cancellations', 'Gate Unavailability', 'Aircraft Maintenance Delays', 'Ground Staff Shortages', 'Baggage Handling Delays', 'Passenger Congestion', 'Air Traffic Congestion'];
+
+    const createInitialData = (heavyRainMode = false) => {
+      const gates = [];
+      ['T1', 'T2', 'T3'].forEach((term, tIdx) => {
+        const count = tIdx < 2 ? 7 : 6;
+        for (let i = 1; i <= count; i++) {
+          const gNum = `${tIdx === 0 ? 'A' : tIdx === 1 ? 'B' : 'C'}${i}`, gIdx = gates.length;
+          let status = gIdx < 6 ? 'Occupied' : gIdx === 7 || gIdx === 12 ? 'Reserved' : 'Available';
+          if (heavyRainMode && gIdx >= 16) status = 'Unavailable'; else if (!heavyRainMode && gIdx === 19) status = 'Under Maintenance';
+          gates.push({ id: `G-${gNum}`, gateNumber: gNum, terminal: `Terminal ${tIdx + 1}`, capacity: i <= 3 ? 280 : 180, compatibility: i <= 3 ? 'Widebody & Narrowbody' : 'Narrowbody', status, assignedFlight: null, occupancyMins: status === 'Occupied' ? 45 + i * 5 : 0 });
+        }
+      });
+      const pad = (n) => String(n).padStart(2, '0'), flights = [];
+      for (let i = 0; i < 50; i++) {
+        const airline = AIRLINES[i % AIRLINES.length], flightNumber = i === 0 ? 'VY 102' : i === 1 ? 'AI 302' : i === 2 ? '6E 415' : i === 3 ? 'UK 811' : `${airline.code} ${300 + i * 7}`;
+        const hour = 6 + Math.floor(i / 3.2), min = (i * 15) % 60, schedDep = `${pad(hour)}:${pad(min)}`, arrHour = (hour + 2) % 24, schedArr = `${pad(arrHour)}:${pad(min)}`;
+        let status = 'On Time', delayMins = 0, reason = 'Normal Operations', progress = i === 0 ? 35 : 22 + (i % 7) * 11, phase = 'Taxiing';
+        if (heavyRainMode) {
+          if (i < 15) { status = 'Delayed'; delayMins = 45 + (i % 5) * 20; reason = i % 2 === 0 ? 'Heavy Rainfall' : 'Air Traffic Congestion'; progress = 28; phase = 'Ground Hold'; }
+          else if (i < 18) { status = 'Cancelled'; reason = 'Runway Flood Risk'; progress = 0; phase = 'Cancelled'; }
+          else if (i >= 42) { status = 'Departed'; progress = 72; phase = 'En Route'; } else if (i >= 36) { status = 'Arrived'; progress = 100; phase = 'At Gate'; } else if (i >= 32) { status = 'Boarding'; progress = 48; phase = 'Boarding'; }
+        } else {
+          if (i >= 1 && i < 10) { status = 'Delayed'; delayMins = 35 + (i % 4) * 20; reason = i % 3 === 0 ? 'Heavy Rainfall' : i % 3 === 1 ? 'Runway Maintenance' : 'Strong Winds'; progress = 32; phase = 'Ground Hold'; }
+          else if (i >= 10 && i < 14) { status = 'Cancelled'; reason = 'Aircraft Maintenance Delays'; progress = 0; phase = 'Cancelled'; }
+          else if (i >= 44) { status = 'Departed'; progress = 76; phase = 'En Route'; } else if (i >= 39) { status = 'Arrived'; progress = 100; phase = 'At Gate'; } else if (i >= 35) { status = 'Boarding'; progress = 52; phase = 'Boarding'; }
+        }
+        const estM = hour * 60 + min + delayMins, estArrM = arrHour * 60 + min + delayMins, gateObj = gates[i % gates.length];
+        if (i < 6 && status !== 'Cancelled') { gateObj.assignedFlight = flightNumber; gateObj.status = 'Occupied'; }
+        flights.push({ id: `FL-${1000 + i}`, flightNumber, airline: i === 0 ? 'Vyoma Air' : airline.name, source: i === 0 ? 'HYD' : i % 2 === 0 ? 'HYD' : CITIES[(i + 1) % CITIES.length], destination: i === 0 ? 'SIN' : i % 2 === 0 ? CITIES[(i + 2) % CITIES.length] : 'HYD', scheduledDeparture: schedDep, estimatedDeparture: status === 'Cancelled' ? '--:--' : `${pad(Math.floor(estM / 60) % 24)}:${pad(estM % 60)}`, scheduledArrival: schedArr, estimatedArrival: status === 'Cancelled' ? '--:--' : `${pad(Math.floor(estArrM / 60) % 24)}:${pad(estArrM % 60)}`, gate: gateObj.gateNumber, terminal: gateObj.terminal, passengerCount: i === 0 ? 156 : i < 14 ? 105 : 135 + (i % 6) * 15, status, delayDuration: delayMins, disruptionReason: reason, routeProgress: progress, phase });
+      }
+      const disruptions = [
+        { id: 'DSP-01', category: 'Heavy Rainfall', severity: 'Critical', affectedFlightsCount: heavyRainMode ? 15 : 12, affectedFlightsList: ['AI 302', '6E 415', 'UK 811'], affectedPax: 920, location: 'Runway 09R/27L & Apron', detectedAt: '2h ago', status: 'Active', description: 'Precipitation > 42mm/hr reducing braking action and slowing turnarounds.' },
+        { id: 'DSP-02', category: 'Runway Maintenance', severity: 'High', affectedFlightsCount: 5, affectedFlightsList: ['SG 328', 'AI 335'], affectedPax: 460, location: 'Runway 09L', detectedAt: '3h ago', status: 'Active', description: 'Emergency surface lighting inspection.' },
+        { id: 'DSP-03', category: 'Strong Winds', severity: 'Moderate', affectedFlightsCount: 3, affectedFlightsList: ['VY 342', '6E 349'], affectedPax: 310, location: 'Approach Corridor West', detectedAt: '4h ago', status: 'Active', description: 'Crosswind gusts reaching 28 knots.' },
+        { id: 'DSP-04', category: 'Gate Unavailability', severity: 'High', affectedFlightsCount: 3, affectedFlightsList: ['UK 356'], affectedPax: 540, location: 'Terminal 3 Gates C3-C6', detectedAt: '1h ago', status: 'Active', description: 'Jetbridge hydraulic sensor fault.' },
+        { id: 'DSP-05', category: 'Baggage Handling Delays', severity: 'Moderate', affectedFlightsCount: 4, affectedFlightsList: ['AI 363'], affectedPax: 420, location: 'T2 Carousel 4', detectedAt: '2h ago', status: 'Monitoring', description: 'Conveyor motor reset causing 25m lag.' },
+        { id: 'DSP-06', category: 'Dense Fog', severity: 'Low', affectedFlightsCount: 2, affectedFlightsList: ['SG 384'], affectedPax: 180, location: 'Northern Sector', detectedAt: '6h ago', status: 'Resolved', description: 'Early morning mist cleared above 1500m RVR.' }
+      ];
+      const fNames = ['Aarav', 'Diya', 'Rohan', 'Sneha', 'Vikram', 'Ananya', 'Karthik', 'Meera', 'Arjun', 'Priya'], lNames = ['Sharma', 'Reddy', 'Patel', 'Nair', 'Iyer', 'Verma', 'Rao', 'Gupta'];
+      const passengers = Array.from({ length: 180 }, (_, i) => { const fl = flights[i % flights.length]; return { id: `PAX-${1001 + i}`, name: `${fNames[i % fNames.length]} ${lNames[(i * 3) % lNames.length]}`, flightNumber: fl.flightNumber, bookingRef: `VP${6400 + i}`, destination: fl.destination, travelStatus: fl.status === 'Cancelled' ? 'Disrupted - Rebooking' : fl.status === 'Delayed' ? 'Delayed Waiting' : 'Confirmed', delayDuration: fl.delayDuration, assistance: i % 9 === 0 ? 'Wheelchair Assistance' : i % 13 === 0 ? 'Lounge Voucher' : 'Standard', boardingProgress: fl.status === 'On Time' ? 78 : fl.status === 'Delayed' ? 35 : 15, rebookingProgress: fl.status === 'Cancelled' ? 60 : 100, notificationStatus: fl.status === 'On Time' ? 'Checked In' : i % 3 === 0 ? 'Delivered (SMS)' : 'Pending Alert' }; });
+      const resTypes = ['Ground Staff', 'Baggage Handling Team', 'Passenger Assistance Team', 'Maintenance Team', 'Fuel & Ground Vehicle', 'Airport Gate Crew'];
+      const resources = Array.from({ length: 24 }, (_, i) => { const total = 10 + (i % 4) * 4, assigned = Math.min(total, 5 + (i % 6) * 2); return { id: `RES-${201 + i}`, name: `${resTypes[i % resTypes.length]} #${Math.floor(i / 6) + 1}`, category: resTypes[i % resTypes.length], terminal: `Terminal ${(i % 3) + 1}`, totalUnits: total, assignedUnits: assigned, status: assigned / total > 0.85 ? 'Shortage Alert' : assigned / total > 0.65 ? 'High Load' : 'Available' }; });
+      const weatherRecords = Array.from({ length: 16 }, (_, i) => { const rain = i >= 5 && i <= 10 ? 30 + (i % 4) * 5 : 4 + (i % 3) * 2; return { id: `WX-${i + 1}`, time: `${pad((i + 5) % 24)}:00`, temp: 25 + (i % 5), humidity: rain > 20 ? 92 : 68, rainfall: rain, windSpeed: rain > 20 ? 18 + (i % 6) : 10 + (i % 4), visibility: rain > 20 ? 6 : 10, condition: rain > 25 ? 'Heavy Rain' : rain > 10 ? 'Light Showers' : 'Clear', thunderProb: rain > 25 ? 78 : 22 }; });
+      const recoveryPlans = [
+        { id: 'RP-101', title: 'Heavy Rainfall T2 Gate Reallocation & Slot Recovery', disruptionType: 'Heavy Rainfall', priority: 'Critical', status: 'Pending Approval', createdAt: '15 mins ago', summary: 'Airport experiencing heavy rainfall (42mm/hr). Recommend shifting delayed arrivals to Terminal 2 standby gates (B5–B7).', rootCause: 'Monsoon rain cell slowing ramp turnaround by 35 mins.', impactAnalysis: '12 flights impacted; 920+ passengers waiting.', steps: ['Shift AI 302, 6E 415, and UK 811 arrivals to covered Terminal 2 gates B5–B7.', 'Deploy 2 reserve ground turnaround crews to Terminal 2 Apron.', 'Stagger departure pushbacks by 10-minute intervals.', 'Send multilingual gate updates to affected passengers.'], alternativeGate: 'B5, B6, B7 (Terminal 2)', revisedSchedule: 'Staggered +10 min cadence', estRecoveryTime: '95 mins', estPaxWait: '28 mins', resourcesRequired: '3 Covered Gates, 2 Ground Crews', limitations: 'Advisory only — requires Airport Manager authorization.', approvedBy: null },
+        { id: 'RP-102', title: 'Runway 09L Maintenance Single-Runway Sequencing', disruptionType: 'Runway Maintenance', priority: 'High', status: 'Approved', createdAt: '2 hours ago', summary: 'Sequence departures and arrivals onto Runway 09R/27L using alternating slot optimization.', rootCause: 'Emergency edge-lighting repair on Runway 09L.', impactAnalysis: '5 flights experiencing 25-min taxi holding.', steps: ['Prioritize widebodies on Runway 09R.', 'Maintain 150s separation.', 'Coordinate Follow-Me escort.'], alternativeGate: 'A6 (Terminal 1)', revisedSchedule: '150s alternating slots', estRecoveryTime: '60 mins', estPaxWait: '20 mins', resourcesRequired: 'ATC Desk, 1 Follow-Me Vehicle', limitations: 'Maximum 28 movements/hour cap.', approvedBy: 'Akash Borra (Airport Manager)' }
+      ];
+      const alerts = [
+        { id: 'ALT-1', category: 'Weather Alerts', severity: 'Critical', title: 'Heavy Rainfall & Wet Runway Advisory', message: 'Rainfall intensity at 42mm/hr. Delay probability 78%.', time: '10m ago', read: false, resolved: false },
+        { id: 'ALT-2', category: 'Flight Delay Alerts', severity: 'High', title: 'Flight AI 302 Delayed (+55 mins)', message: 'Inbound weather hold affecting Turnaround at Gate A2.', time: '18m ago', read: false, resolved: false },
+        { id: 'ALT-3', category: 'Gate Conflict Alerts', severity: 'High', title: 'Terminal 3 Gate C4 Hydraulic Fault', message: 'Reassign incoming narrowbody flight to Gate B6.', time: '32m ago', read: false, resolved: false },
+        { id: 'ALT-4', category: 'Recovery Plan Alerts', severity: 'Moderate', title: 'AI Recovery Plan RP-101 Ready for Approval', message: 'Gemini AI generated 4-step plan for Heavy Rainfall.', time: '15m ago', read: true, resolved: false }
+      ];
+      const incidentLedger = [{ id: 'INC-901', time: '16:15', flight: 'AI 302', disruption: 'Heavy Rainfall', action: 'Reallocated to T2 Covered Gate', status: 'Monitoring' }, { id: 'INC-902', time: '14:40', flight: 'SG 328', disruption: 'Runway Maintenance', action: 'RP-102 Approved by Manager', status: 'Recovered' }];
+      return { flights, gates, disruptions, passengers, resources, weatherRecords, recoveryPlans, alerts, incidentLedger };
+    };
+
+    const DEMO_USERS = [
+      { id: 1, name: 'Akash Borra', email: 'akash.manager@vyomapravah.ai', phone: '+91 98480 11223', role: 'Airport Manager', status: 'Active' },
+      { id: 2, name: 'Dr. Kavitha Rao', email: 'admin@vyomapravah.ai', phone: '+91 98480 99887', role: 'Super Admin', status: 'Active' },
+      { id: 3, name: 'Rajesh Khanna', email: 'ops@airindia-demo.ai', phone: '+91 98111 22334', role: 'Airline Manager', status: 'Active' },
+      { id: 4, name: 'Suresh Babu', email: 'ramp@vyomapravah.ai', phone: '+91 90000 55443', role: 'Ground Staff', status: 'Active' },
+      { id: 5, name: 'Ananya Sharma', email: 'ananya.pax@mail.com', phone: '+91 91234 56789', role: 'Passenger', status: 'Active' }
+    ];
+
+    function App() {
+      const [darkMode, setDarkMode] = useState(true), [user, setUser] = useState(DEMO_USERS[0]), [authView, setAuthView] = useState('app'), [activePage, setActivePage] = useState('dashboard'), [sidebarOpen, setSidebarOpen] = useState(false), [logoutModalOpen, setLogoutModalOpen] = useState(false);
+      const initial = useMemo(() => createInitialData(false), []);
+      const [flights, setFlights] = useState(initial.flights), [gates, setGates] = useState(initial.gates), [disruptions, setDisruptions] = useState(initial.disruptions), [passengers, setPassengers] = useState(initial.passengers);
+      const [resources, setResources] = useState(initial.resources), [weatherRecords, setWeatherRecords] = useState(initial.weatherRecords), [recoveryPlans, setRecoveryPlans] = useState(initial.recoveryPlans), [alerts, setAlerts] = useState(initial.alerts), [incidentLedger, setIncidentLedger] = useState(initial.incidentLedger);
+      const [usersList, setUsersList] = useState(DEMO_USERS);
+      const [activityLogs, setActivityLogs] = useState([{ id: 1, time: '18:45', actor: 'AI Engine', action: 'Detected Heavy Rainfall disruption impacting 12 flights' }, { id: 2, time: '18:48', actor: 'Gemini AI', action: 'Generated Recovery Plan RP-101 awaiting manager approval' }, { id: 3, time: '18:52', actor: 'Akash Borra', action: 'Reviewed Runway 09L Maintenance Plan RP-102' }]);
+      const [vy102Sim, setVy102Sim] = useState({ running: false, step: 0, active: false, log: [] });
+      const [settings, setSettings] = useState({ language: 'English', aiModel: 'gemini-2.5-flash', geminiApiKey: '', animationsEnabled: true, notifPrefs: { weather: true, delays: true, gates: true, pax: true }, liveWeatherMode: false });
+      const [toast, setToast] = useState(null), [globalSearch, setGlobalSearch] = useState(''), [floatingChatOpen, setFloatingChatOpen] = useState(false);
+      const notify = (msg, type = 'success') => { setToast({ msg, type }); setTimeout(() => setToast(null), 3500); };
+      const logActivity = (action) => { const now = new Date(); setActivityLogs(prev => [{ id: Date.now() + Math.random(), time: `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`, actor: user?.name || 'System', action }, ...prev.slice(0, 29)]); };
+      useEffect(() => { document.documentElement.classList.toggle('dark', darkMode); }, [darkMode]);
+      useEffect(() => { document.documentElement.classList.toggle('reduce-motion', !settings.animationsEnabled); }, [settings.animationsEnabled]);
+
+      const stats = useMemo(() => {
+        const total = flights.length, delayed = flights.filter(f => f.status === 'Delayed').length, cancelled = flights.filter(f => f.status === 'Cancelled').length, departed = flights.filter(f => f.status === 'Departed').length, arrived = flights.filter(f => f.status === 'Arrived').length, onTime = total - delayed - cancelled;
+        const activeDis = disruptions.filter(d => d.status === 'Active').length, availGates = gates.filter(g => g.status === 'Available').length, occGates = gates.filter(g => g.status === 'Occupied').length;
+        const affectedPax = flights.filter(f => f.status === 'Delayed' || f.status === 'Cancelled').reduce((s, f) => s + f.passengerCount, 0), delayedList = flights.filter(f => f.delayDuration > 0);
+        const avgDelay = delayedList.length ? Math.round(delayedList.reduce((s, f) => s + f.delayDuration, 0) / delayedList.length) : 0, approvedCount = recoveryPlans.filter(r => r.status === 'Approved').length;
+        return { total, onTime, delayed, cancelled, departed, arrived, activeDis, availGates, occGates, totalGates: gates.length, affectedPax, avgDelay, recoveryRate: recoveryPlans.length ? Math.min(98, Math.round((approvedCount / recoveryPlans.length) * 100) + 38) : 88 };
+      }, [flights, gates, disruptions, recoveryPlans]);
+
+      const canApproveOps = user && (user.role === 'Super Admin' || user.role === 'Airport Manager');
+      const activeWeatherCond = useMemo(() => {
+        const wx = weatherRecords[7] || weatherRecords[0];
+        if (disruptions.some(d => d.category.includes('Fog') && d.status === 'Active') || wx.condition.toLowerCase().includes('fog')) return 'fog';
+        if (disruptions.some(d => d.category.includes('Thunderstorm') && d.status === 'Active')) return 'storm';
+        return wx.condition.toLowerCase().includes('rain') ? 'rain' : 'clear';
+      }, [weatherRecords, disruptions]);
+
+      const loadDemoScenario = (heavyRain) => {
+        const d = createInitialData(heavyRain);
+        setFlights(d.flights); setGates(d.gates); setDisruptions(d.disruptions); setPassengers(d.passengers); setResources(d.resources); setWeatherRecords(d.weatherRecords); setRecoveryPlans(d.recoveryPlans); setAlerts(d.alerts); setIncidentLedger(d.incidentLedger);
+        setVy102Sim({ running: false, step: 0, active: false, log: [] });
+        notify(heavyRain ? 'Heavy Rainfall Demo Scenario Activated!' : 'Standard Demonstration Dataset Restored.');
+        logActivity(heavyRain ? 'Triggered Heavy Rainfall Scenario' : 'Reset Standard Demo Dataset');
+      };
+
+      const runVY102FogSimulation = () => {
+        if (vy102Sim.running) return;
+        setVy102Sim({ running: true, step: 1, active: false, log: ['Initializing VY 102 Heavy Fog telemetry...'] });
+        const dly = settings.animationsEnabled ? 420 : 40;
+        setTimeout(() => {
+          setFlights(prev => prev.map(f => { if (f.flightNumber !== 'VY 102') return f; const [hh, mm] = f.scheduledDeparture.split(':').map(Number), tM = hh * 60 + mm + 30; return { ...f, status: 'Delayed', delayDuration: 30, phase: 'Ground Hold', estimatedDeparture: `${String(Math.floor(tM / 60) % 24).padStart(2, '0')}:${String(tM % 60).padStart(2, '0')}`, disruptionReason: 'Heavy Fog (RVR 350m)' }; }));
+          setWeatherRecords(prev => prev.map((w, idx) => idx === 7 ? { ...w, condition: 'Heavy Fog', visibility: 1, windSpeed: 12, thunderProb: 82 } : w));
+          setVy102Sim(s => ({ ...s, step: 2, log: [...s.log, 'Flight VY 102 delayed +30 mins (Heavy Fog, Vis 1km).'] }));
+        }, dly);
+        setTimeout(() => {
+          const fogDis = { id: 'DSP-VY102', category: 'Heavy Fog', severity: 'High', affectedFlightsCount: 1, affectedFlightsList: ['VY 102'], affectedPax: 156, location: 'Runway 09R & Terminal 1 Approach', detectedAt: 'Just now', status: 'Active', description: 'Dense advection fog (RVR 350m) delaying VY 102 (HYD → SIN) by 30 minutes.' };
+          setDisruptions(prev => [fogDis, ...prev.filter(d => d.id !== 'DSP-VY102')]);
+          setAlerts(prev => [{ id: 'ALT-VY102', category: 'Flight Delay Alerts', severity: 'High', title: 'VY 102 Delayed +30 mins — Heavy Fog', message: 'AI detected Heavy Fog impacting VY 102 (156 pax). Gate B5 reserved.', time: 'Just now', read: false, resolved: false }, ...prev.filter(a => a.id !== 'ALT-VY102')]);
+          setVy102Sim(s => ({ ...s, step: 3, log: [...s.log, 'Disruption Detection & Alert Centre notified for VY 102.'] }));
+        }, dly * 2);
+        setTimeout(() => {
+          setGates(prev => { const avail = prev.find(g => g.status === 'Available' && g.gateNumber === 'B5') || prev.find(g => g.status === 'Available'); const targetG = avail ? avail.gateNumber : 'B5'; return prev.map(g => g.gateNumber === targetG ? { ...g, status: 'Reserved', assignedFlight: 'VY 102 (Alt)' } : g); });
+          const vyPlan = { id: 'RP-VY102', title: 'VY 102 Heavy Fog Recovery & Gate B5 Reallocation', disruptionType: 'Heavy Fog', priority: 'High', status: 'Pending Approval', createdAt: 'Just now', summary: 'Flight VY 102 delayed 30 mins due to heavy fog (visibility 1km). Reserve available Gate B5 and deploy fog guidance.', rootCause: 'Low RVR (350m) delaying VY 102 departure clearance by 30 minutes.', impactAnalysis: '1 flight (VY 102) delayed 30 mins; 156 passengers awaiting updates.', steps: ['Reserve available Gate B5 (Terminal 2) with CAT-III taxiway access for VY 102.', 'Assign Follow-Me Fog Guidance Vehicle & Ground Crew to Gate B5.', 'Prepare multilingual notifications for VY 102 passengers.', 'Sync 3D Digital Twin & Reports Ledger.'], alternativeGate: 'B5 (Terminal 2 — Reserved)', revisedSchedule: 'VY 102 Est. Dep +30m slot', estRecoveryTime: '35 mins', estPaxWait: '30 mins', resourcesRequired: 'Gate B5 (Reserved), 1 Follow-Me Vehicle, 1 Pax Team', limitations: 'Advisory only — requires Airport Manager approval.', approvedBy: null };
+          setRecoveryPlans(prev => [vyPlan, ...prev.filter(p => p.id !== 'RP-VY102')]);
+          setVy102Sim(s => ({ ...s, step: 4, log: [...s.log, 'Gate B5 Reserved & AI Recovery Plan RP-VY102 created.'] }));
+        }, dly * 3);
+        setTimeout(() => {
+          setPassengers(prev => prev.map(p => p.flightNumber === 'VY 102' ? { ...p, travelStatus: 'Delayed Waiting', delayDuration: 30, boardingProgress: 42, notificationStatus: 'Prepared (Ready to Send)' } : p));
+          setResources(prev => prev.map((r, idx) => idx === 0 || idx === 4 ? { ...r, assignedUnits: Math.min(r.totalUnits, r.assignedUnits + 2), status: 'High Load' } : r));
+          setIncidentLedger(prev => [{ id: 'INC-VY102', time: 'Just now', flight: 'VY 102', disruption: 'Heavy Fog (+30m)', action: 'Gate B5 Reserved, RP-VY102 Pending, Pax Notified', status: 'Active Recovery' }, ...prev.filter(i => i.id !== 'INC-VY102')]);
+          setVy102Sim(s => ({ running: false, step: 5, active: true, log: [...s.log, 'Pax alerts, Resources, 3D Digital Twin & Reports synced!'] }));
+          logActivity('Executed Complete VY 102 Heavy Fog Simulation across all modules'); notify('VY 102 Heavy Fog Simulation Complete — All modules updated!');
+        }, dly * 4);
+      };
+
+      const unreadAlertsCount = alerts.filter(a => !a.read).length;
+      const [loginForm, setLoginForm] = useState({ email: 'akash.manager@vyomapravah.ai', password: 'Password@123', showPass: false }), [regForm, setRegForm] = useState({ name: '', email: '', phone: '', password: '', confirm: '', role: 'Airport Manager' });
+      const handleLogin = (e) => { e.preventDefault(); if (!loginForm.email.includes('@') || loginForm.password.length < 6) { notify('Enter valid email & password (min 6 chars).', 'error'); return; } const m = usersList.find(u => u.email.toLowerCase() === loginForm.email.toLowerCase()) || { id: 99, name: loginForm.email.split('@')[0], email: loginForm.email, phone: '+91 98000 00000', role: 'Airport Manager' }; setUser(m); setAuthView('app'); setActivePage('dashboard'); notify(`Welcome back, ${m.name} (${m.role})`); };
+      const handleRegister = (e) => { e.preventDefault(); if (!regForm.name || !regForm.email.includes('@') || regForm.password.length < 6 || regForm.password !== regForm.confirm) { notify('Fill all fields validly and ensure passwords match.', 'error'); return; } const nu = { id: Date.now(), name: regForm.name, email: regForm.email, phone: regForm.phone || '+91 90000 00000', role: regForm.role, status: 'Active' }; setUsersList(prev => [nu, ...prev]); setUser(nu); setAuthView('app'); setActivePage('dashboard'); notify(`Account created for ${nu.name}!`); };
+      const confirmLogout = () => { setLogoutModalOpen(false); setUser(null); setAuthView('login'); notify('Session terminated securely.'); };
+
+      if (authView === 'landing') {
+        return (
+          <div className="min-h-screen relative text-white flex flex-col overflow-x-hidden">
+            <PhotorealisticBackdrop sectionKey="home" weatherMode={activeWeatherCond} animationsEnabled={settings.animationsEnabled} />
+            <nav className="relative z-20 max-w-7xl mx-auto w-full px-6 py-4 flex items-center justify-between"><VyomaLogo size="lg" /><div className="flex items-center gap-3"><button onClick={() => setAuthView('login')} className="btn-smooth px-4 py-2 rounded-lg text-sm font-medium border border-sky-400/40 bg-navy-900/60">Login</button><button onClick={() => setAuthView('register')} className="btn-smooth px-4 py-2 rounded-lg text-sm font-medium bg-sky-500">Register</button><button onClick={() => { if (!user) setUser(DEMO_USERS[0]); setAuthView('app'); setActivePage('dashboard'); }} className="btn-smooth px-4 py-2 rounded-lg text-sm font-semibold bg-purple-600">Operations Centre</button></div></nav>
+            <section className="relative z-10 flex-1 flex items-center max-w-7xl mx-auto w-full px-6 py-10">
+              <div className="grid lg:grid-cols-12 gap-8 items-center w-full">
+                <div className="lg:col-span-7 space-y-5 animate-enter">
+                  <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-200 text-xs font-semibold"><Icon name="sparkles" className="w-4 h-4" /> International Airport Operations & AI Recovery Platform (Simulated)</span>
+                  <h1 className="text-4xl lg:text-6xl font-extrabold">Vyoma Pravah <span className="text-sky-400">AI</span></h1>
+                  <p className="text-xl font-medium text-sky-100">“Predict Disruptions. Optimize Operations. Restore Flight Flow.”</p>
+                  <div className="flex flex-wrap gap-3 pt-2">
+                    <button onClick={() => { if (!user) setUser(DEMO_USERS[0]); setAuthView('app'); setActivePage('dashboard'); }} className="btn-smooth px-6 py-3 rounded-xl bg-sky-500 font-semibold flex items-center gap-2"><Icon name="dashboard" className="w-5 h-5" /> Launch Command Dashboard</button>
+                    <button onClick={() => { if (!user) setUser(DEMO_USERS[0]); setAuthView('app'); setActivePage('digital_twin'); }} className="btn-smooth px-6 py-3 rounded-xl bg-indigo-600 font-semibold flex items-center gap-2"><Icon name="map" className="w-5 h-5" /> Enter 3D Digital Twin</button>
+                    <button onClick={() => { if (!user) setUser(DEMO_USERS[0]); setAuthView('app'); setActivePage('dashboard'); runVY102FogSimulation(); }} className="btn-smooth px-6 py-3 rounded-xl border border-amber-400/60 bg-navy-950/60 text-amber-300 font-semibold">Run VY 102 Fog Simulation</button>
+                  </div>
+                </div>
+                <div className="lg:col-span-5 glass-dark rounded-2xl p-5 space-y-4">
+                  <div className="relative h-48 rounded-xl overflow-hidden"><img src={SECTION_BACKGROUNDS.home.secondaryUrl} onError={e => { e.target.src = FALLBACK_IMG; }} alt="Terminal Apron" className={`w-full h-full object-cover ${settings.animationsEnabled ? 'bg-kenburns' : ''}`} /><div className="absolute inset-0 bg-gradient-to-t from-navy-950/90 to-transparent flex items-end p-4"><div className="text-xl font-bold"><AnimatedNumber value={stats.total} /> Flights • {stats.availGates}/{stats.totalGates} Gates Ready</div></div></div>
+                  <div className="grid grid-cols-3 gap-3 text-center"><div className="p-3 rounded-xl bg-navy-950/75"><div className="text-xl font-bold text-emerald-400"><AnimatedNumber value={stats.onTime} /></div><div className="text-[11px]">On-Time</div></div><div className="p-3 rounded-xl bg-navy-950/75"><div className="text-xl font-bold text-amber-400"><AnimatedNumber value={stats.delayed} /></div><div className="text-[11px]">Delayed</div></div><div className="p-3 rounded-xl bg-navy-950/75"><div className="text-xl font-bold text-rose-400"><AnimatedNumber value={stats.cancelled} /></div><div className="text-[11px]">Cancelled</div></div></div>
+                </div>
+              </div>
+            </section>
+          </div>
+        );
+      }
+
+      if (authView === 'login' || authView === 'register') {
+        return (
+          <div className="min-h-screen relative flex items-center justify-center p-4 text-white">
+            <PhotorealisticBackdrop sectionKey="auth" weatherMode="clear" animationsEnabled={settings.animationsEnabled} />
+            <div className="relative z-10 w-full max-w-md glass-dark rounded-2xl p-7 shadow-2xl animate-enter">
+              <div className="flex justify-between items-center mb-6"><VyomaLogo /><button onClick={() => setAuthView('landing')} className="text-xs text-sky-300 hover:underline">← Home</button></div>
+              {authView === 'login' ? (
+                <form onSubmit={handleLogin} className="space-y-4">
+                  <h2 className="text-xl font-bold">Control Centre Sign In</h2>
+                  <div><label className="text-xs text-slate-300">Email</label><input type="email" required value={loginForm.email} onChange={e => setLoginForm({ ...loginForm, email: e.target.value })} className="w-full mt-1 px-3 py-2.5 rounded-xl bg-navy-950/90 border border-slate-700 text-sm" /></div>
+                  <div><label className="text-xs text-slate-300">Password</label><div className="relative mt-1"><input type={loginForm.showPass ? 'text' : 'password'} required value={loginForm.password} onChange={e => setLoginForm({ ...loginForm, password: e.target.value })} className="w-full px-3 py-2.5 rounded-xl bg-navy-950/90 border border-slate-700 text-sm pr-10" /><button type="button" onClick={() => setLoginForm({ ...loginForm, showPass: !loginForm.showPass })} className="absolute right-3 top-2.5 text-slate-400"><Icon name="eye" className="w-4 h-4" /></button></div></div>
+                  <button type="submit" className="btn-smooth w-full py-2.5 rounded-xl bg-sky-500 font-semibold text-sm">Sign In</button>
+                  <button type="button" onClick={() => setAuthView('register')} className="w-full text-xs text-purple-300 hover:underline">Create new account</button>
+                  <div className="pt-3 border-t border-slate-700 flex flex-wrap gap-1.5">{usersList.map(u => <button key={u.id} type="button" onClick={() => { setUser(u); setAuthView('app'); setActivePage('dashboard'); notify(`Signed in as ${u.role}`); }} className="btn-smooth px-2 py-1 rounded-lg bg-navy-950 border border-slate-700 text-[11px]">{u.role}</button>)}</div>
+                </form>
+              ) : (
+                <form onSubmit={handleRegister} className="space-y-3">
+                  <h2 className="text-xl font-bold">Register Account</h2>
+                  <input placeholder="Full Name" required value={regForm.name} onChange={e => setRegForm({ ...regForm, name: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-navy-950/90 border border-slate-700 text-sm" />
+                  <input type="email" placeholder="Email Address" required value={regForm.email} onChange={e => setRegForm({ ...regForm, email: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-navy-950/90 border border-slate-700 text-sm" />
+                  <select value={regForm.role} onChange={e => setRegForm({ ...regForm, role: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-navy-950/90 border border-slate-700 text-sm"><option>Super Admin</option><option>Airport Manager</option><option>Airline Manager</option><option>Ground Staff</option><option>Passenger</option></select>
+                  <div className="grid grid-cols-2 gap-2"><input type="password" placeholder="Password" required value={regForm.password} onChange={e => setRegForm({ ...regForm, password: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-navy-950/90 border border-slate-700 text-sm" /><input type="password" placeholder="Confirm" required value={regForm.confirm} onChange={e => setRegForm({ ...regForm, confirm: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-navy-950/90 border border-slate-700 text-sm" /></div>
+                  <button type="submit" className="btn-smooth w-full py-2.5 rounded-xl bg-purple-600 font-semibold text-sm">Register & Enter</button>
+                  <button type="button" onClick={() => setAuthView('login')} className="w-full text-xs text-sky-400 hover:underline">Back to Login</button>
+                </form>
+              )}
+            </div>
+          </div>
+        );
+      }
+
+      const SIDEBAR_ITEMS = [
+        { id: 'home', label: 'Home', icon: 'home' }, { id: 'dashboard', label: 'Dashboard', icon: 'dashboard' }, { id: 'flights', label: 'Flight Management', icon: 'plane' },
+        { id: 'disruptions', label: 'Disruption Detection', icon: 'alert' }, { id: 'recovery', label: 'AI Recovery Planner', icon: 'sparkles' }, { id: 'simulator', label: 'What-If Simulator', icon: 'sliders' },
+        { id: 'gates', label: 'Smart Gate Allocation', icon: 'gate' }, { id: 'weather', label: 'Weather Monitoring', icon: 'cloud' }, { id: 'prediction', label: 'Delay Prediction', icon: 'clock' },
+        { id: 'digital_twin', label: 'Digital Twin Airport', icon: 'map' }, { id: 'passengers', label: 'Passenger Management', icon: 'users' }, { id: 'resources', label: 'Resource Management', icon: 'box' },
+        { id: 'chatbot', label: 'AI Chatbot', icon: 'chat' }, { id: 'alerts', label: 'Alert Centre', icon: 'bell', badge: unreadAlertsCount }, { id: 'decision', label: 'Decision Support', icon: 'scale' },
+        { id: 'reports', label: 'Reports & Analytics', icon: 'chart' }, { id: 'admin', label: 'Admin Management', icon: 'shield' }, { id: 'settings', label: 'Settings', icon: 'cog' },
+        { id: 'strengthwithin', label: 'StrengthWithin', icon: 'sparkles' },
+        { id: 'logout', label: 'Logout', icon: 'logout' }
+      ];
+
+      const handleMenuClick = (id) => { setSidebarOpen(false); if (id === 'home') { setAuthView('landing'); return; } if (id === 'logout') { setLogoutModalOpen(true); return; } setActivePage(id); };
+      const chartAnimDur = settings.animationsEnabled ? 450 : 0;
+      const backdropWeather = (activePage === 'disruptions' || activePage === 'weather') ? (activeWeatherCond === 'clear' ? 'rain' : activeWeatherCond) : (activeWeatherCond === 'fog' ? 'fog' : 'clear');
+
+      return (
+        <div className="min-h-screen flex relative">
+          <PhotorealisticBackdrop sectionKey={activePage} weatherMode={backdropWeather} animationsEnabled={settings.animationsEnabled} darkOverlay={darkMode} />
+          {sidebarOpen && <div onClick={() => setSidebarOpen(false)} className="fixed inset-0 bg-black/60 z-30 lg:hidden" />}
+          <aside className={`fixed lg:sticky top-0 left-0 z-40 h-screen w-64 bg-navy-950/92 backdrop-blur-xl text-slate-200 flex flex-col border-r border-sky-400/15 transition-transform duration-300 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}>
+            <div className="p-4 border-b border-slate-800/80 flex items-center justify-between"><VyomaLogo /><button onClick={() => setSidebarOpen(false)} className="lg:hidden text-slate-400"><Icon name="x" /></button></div>
+            <nav className="flex-1 overflow-y-auto px-3 py-3 space-y-0.5">
+              {SIDEBAR_ITEMS.map(item => (
+                <button key={item.id} onClick={() => handleMenuClick(item.id)} className={`btn-smooth w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium ${activePage === item.id ? 'bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow-md shadow-sky-500/25' : item.id === 'logout' ? 'text-rose-300 hover:bg-rose-500/10 mt-2' : 'text-slate-300 hover:bg-navy-800/80 hover:text-white'}`}>
+                  <span className="flex items-center gap-2.5"><Icon name={item.icon} className="w-4 h-4 shrink-0" /><span>{item.label}</span></span>
+                  {item.badge > 0 && <span className="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-rose-500 text-white">{item.badge}</span>}
+                </button>
+              ))}
+            </nav>
+            <div className="p-3 border-t border-slate-800/80 text-[10px] text-slate-400 truncate">Scene: <span className="text-sky-300">{SECTION_BACKGROUNDS[activePage]?.caption}</span></div>
+          </aside>
+
+          <div className="flex-1 flex flex-col min-w-0 relative z-10">
+            <header className="sticky top-0 z-20 h-16 bg-white/85 dark:bg-navy-950/82 backdrop-blur-xl border-b border-slate-200/70 dark:border-sky-400/15 px-4 lg:px-6 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 flex-1 max-w-xl">
+                <button onClick={() => setSidebarOpen(true)} className="lg:hidden p-2 rounded-lg hover:bg-slate-200/50 dark:hover:bg-navy-800"><Icon name="menu" /></button>
+                <div className="relative flex-1"><Icon name="search" className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" /><input value={globalSearch} onChange={e => setGlobalSearch(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && globalSearch.trim()) setActivePage('flights'); }} placeholder="Search flights (e.g. VY 102), gates, or alerts..." className="w-full pl-9 pr-4 py-2 text-xs rounded-xl bg-slate-100/90 dark:bg-navy-900/90 border border-slate-300/60 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500" /></div>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-500/15 text-sky-600 dark:text-sky-300 text-[10px] font-bold border border-sky-500/30">● SIMULATED OPS DATA</span>
+                <button onClick={runVY102FogSimulation} disabled={vy102Sim.running} className="btn-smooth px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 text-white text-xs font-semibold shadow-sm">{vy102Sim.running ? 'Simulating VY 102...' : 'VY 102 Fog Demo'}</button>
+                <button onClick={() => loadDemoScenario(true)} className="btn-smooth hidden md:flex items-center px-2.5 py-1.5 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/30 text-xs font-semibold">Rain Demo</button>
+                <button onClick={() => setDarkMode(!darkMode)} className="btn-smooth p-2 rounded-xl bg-slate-200/70 dark:bg-navy-800"><Icon name={darkMode ? 'sun' : 'moon'} className="w-4 h-4 text-sky-500" /></button>
+                <button onClick={() => setActivePage('alerts')} className="btn-smooth relative p-2 rounded-xl bg-slate-200/70 dark:bg-navy-800"><Icon name="bell" className="w-4 h-4" />{unreadAlertsCount > 0 && <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-rose-500" />}</button>
+                {user && <div className="flex items-center gap-2 pl-2 border-l border-slate-300/40 dark:border-slate-700"><div className="w-8 h-8 rounded-full bg-gradient-to-br from-sky-500 to-blue-700 text-white flex items-center justify-center text-xs font-bold">{user.name.split(' ').map(n => n[0]).join('').slice(0, 2)}</div><div className="hidden sm:block leading-tight"><div className="text-xs font-semibold">{user.name}</div><div className="text-[10px] text-slate-500 dark:text-sky-300">{user.role}</div></div></div>}
+              </div>
+            </header>
+
+            {(vy102Sim.running || vy102Sim.active) && (
+              <div className="mx-4 lg:mx-6 mt-4 p-3.5 rounded-2xl glass-dark text-white shadow-lg animate-enter">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-xs font-bold"><span className={`w-2.5 h-2.5 rounded-full ${vy102Sim.running ? 'bg-amber-400 animate-pulse' : 'bg-emerald-400'}`} /><span>VY 102 Heavy Fog End-to-End Simulation ({vy102Sim.step}/5 Stages)</span></div>
+                  <div className="flex flex-wrap gap-1.5 text-[11px]">{[['flights', 'Flights'], ['alerts', 'Alerts'], ['recovery', 'AI Recovery'], ['gates', 'Gates'], ['digital_twin', '3D Digital Twin'], ['reports', 'Reports'], ['strengthwithin', 'StrengthWithin']].map(([pg, lbl]) => <button key={pg} onClick={() => setActivePage(pg)} className="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20">{lbl}</button>)}<button onClick={() => setVy102Sim(s => ({ ...s, active: false }))} className="px-2 py-0.5 rounded bg-rose-500/30">Hide</button></div>
+                </div>
+                <div className="mt-2 grid sm:grid-cols-2 lg:grid-cols-4 gap-1.5 text-[11px] text-sky-200">{vy102Sim.log.slice(-4).map((line, i) => <div key={i} className="truncate">{line}</div>)}</div>
+              </div>
+            )}
+
+            <main key={activePage} className="flex-1 p-4 lg:p-6 space-y-6 animate-enter">
+              {activePage === 'dashboard' && <DashboardPage stats={stats} flights={flights} disruptions={disruptions} weatherRecords={weatherRecords} recoveryPlans={recoveryPlans} setActivePage={setActivePage} darkMode={darkMode} chartAnimDur={chartAnimDur} />}
+              {activePage === 'flights' && <FlightManagementPage flights={flights} setFlights={setFlights} gates={gates} globalSearch={globalSearch} notify={notify} logActivity={logActivity} />}
+              {activePage === 'disruptions' && <DisruptionDetectionPage disruptions={disruptions} setDisruptions={setDisruptions} flights={flights} setAlerts={setAlerts} setActivePage={setActivePage} notify={notify} logActivity={logActivity} />}
+              {activePage === 'recovery' && <RecoveryPlannerPage recoveryPlans={recoveryPlans} setRecoveryPlans={setRecoveryPlans} stats={stats} flights={flights} gates={gates} canApproveOps={canApproveOps} user={user} settings={settings} notify={notify} logActivity={logActivity} />}
+              {activePage === 'simulator' && <WhatIfSimulatorPage darkMode={darkMode} chartAnimDur={chartAnimDur} notify={notify} logActivity={logActivity} />}
+              {activePage === 'gates' && <SmartGatePage gates={gates} setGates={setGates} flights={flights} setFlights={setFlights} canApproveOps={canApproveOps} notify={notify} logActivity={logActivity} />}
+              {activePage === 'weather' && <WeatherMonitoringPage weatherRecords={weatherRecords} setWeatherRecords={setWeatherRecords} disruptions={disruptions} settings={settings} setSettings={setSettings} darkMode={darkMode} chartAnimDur={chartAnimDur} notify={notify} />}
+              {activePage === 'prediction' && <DelayPredictionPage flights={flights} darkMode={darkMode} chartAnimDur={chartAnimDur} />}
+              {activePage === 'digital_twin' && <DigitalTwinPage flights={flights} gates={gates} disruptions={disruptions} resources={resources} animationsEnabled={settings.animationsEnabled} />}
+              {activePage === 'passengers' && <PassengerManagementPage passengers={passengers} setPassengers={setPassengers} flights={flights} notify={notify} logActivity={logActivity} />}
+              {activePage === 'resources' && <ResourceManagementPage resources={resources} setResources={setResources} notify={notify} logActivity={logActivity} />}
+              {activePage === 'chatbot' && <ChatbotPanel flights={flights} gates={gates} disruptions={disruptions} weatherRecords={weatherRecords} recoveryPlans={recoveryPlans} fullPage={true} notify={notify} />}
+              {activePage === 'alerts' && <AlertCentrePage alerts={alerts} setAlerts={setAlerts} notify={notify} />}
+              {activePage === 'decision' && <DecisionSupportPage setActivePage={setActivePage} notify={notify} />}
+              {activePage === 'reports' && <ReportsAnalyticsPage stats={stats} flights={flights} gates={gates} incidentLedger={incidentLedger} darkMode={darkMode} chartAnimDur={chartAnimDur} notify={notify} />}
+              {activePage === 'admin' && <AdminManagementPage usersList={usersList} setUsersList={setUsersList} activityLogs={activityLogs} loadDemoScenario={loadDemoScenario} runVY102FogSimulation={runVY102FogSimulation} canApproveOps={canApproveOps} notify={notify} />}
+              {activePage === 'settings' && <SettingsPage user={user} setUser={setUser} settings={settings} setSettings={setSettings} darkMode={darkMode} setDarkMode={setDarkMode} notify={notify} />}
+              {activePage === 'strengthwithin' && <StrengthWithinSection flights={flights} gates={gates} disruptions={disruptions} resources={resources} setResources={setResources} weatherRecords={weatherRecords} recoveryPlans={recoveryPlans} setRecoveryPlans={setRecoveryPlans} alerts={alerts} setAlerts={setAlerts} stats={stats} user={user} canApproveOps={canApproveOps} settings={settings} darkMode={darkMode} chartAnimDur={chartAnimDur} notify={notify} logActivity={logActivity} setActivePage={setActivePage} />}
+            </main>
+          </div>
+
+          {logoutModalOpen && (
+            <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+              <div className="glass-panel rounded-2xl p-6 max-w-sm w-full shadow-2xl animate-enter space-y-4">
+                <div className="flex items-center gap-3"><div className="w-10 h-10 rounded-full bg-rose-500/15 text-rose-500 flex items-center justify-center"><Icon name="logout" /></div><div><h3 className="font-bold text-base">Confirm Logout</h3><p className="text-xs text-slate-500 dark:text-slate-400">End your airport operations control session?</p></div></div>
+                <div className="flex justify-end gap-2 pt-2 text-xs"><button onClick={() => setLogoutModalOpen(false)} className="btn-smooth px-4 py-2 rounded-xl border border-slate-400/40 font-semibold">Cancel</button><button onClick={confirmLogout} className="btn-smooth px-4 py-2 rounded-xl bg-rose-600 text-white font-semibold">End Session</button></div>
+              </div>
+            </div>
+          )}
+
+          <div className="fixed bottom-5 right-5 z-50 no-print">
+            {floatingChatOpen && <div className="mb-3 w-80 sm:w-96 h-[490px] shadow-2xl rounded-2xl overflow-hidden border border-sky-400/30 glass-panel flex flex-col animate-enter"><div className="p-3 bg-gradient-to-r from-navy-900 to-blue-800 text-white flex items-center justify-between"><span className="text-xs font-bold flex items-center gap-1.5"><Icon name="sparkles" className="w-4 h-4 text-sky-300" /> Vyoma AI Voice Assistant</span><button onClick={() => setFloatingChatOpen(false)}><Icon name="x" className="w-4 h-4" /></button></div><div className="flex-1 overflow-hidden"><ChatbotPanel flights={flights} gates={gates} disruptions={disruptions} weatherRecords={weatherRecords} recoveryPlans={recoveryPlans} fullPage={false} notify={notify} /></div></div>}
+            <button onClick={() => setFloatingChatOpen(!floatingChatOpen)} className="btn-smooth ml-auto flex items-center gap-2 px-4 py-3 rounded-full bg-gradient-to-r from-sky-600 to-blue-700 text-white shadow-xl border border-sky-300/30 text-xs font-bold"><Icon name="chat" className="w-5 h-5" /><span className="hidden sm:inline">Vyoma AI</span></button>
+          </div>
+          {toast && <div className={`fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl shadow-xl text-xs font-semibold text-white flex items-center gap-2 animate-enter ${toast.type === 'error' ? 'bg-rose-600' : 'bg-emerald-600'}`}><Icon name={toast.type === 'error' ? 'alert' : 'check'} className="w-4 h-4" />{toast.msg}</div>}
+        </div>
+      );
+    }
+
+    // 6. DASHBOARD
+    function DashboardPage({ stats, flights, disruptions, weatherRecords, recoveryPlans, setActivePage, darkMode, chartAnimDur }) {
+      const currentWx = weatherRecords[7] || weatherRecords[0], tc = darkMode ? '#cbd5e1' : '#334155', gc = darkMode ? 'rgba(148,163,184,0.12)' : 'rgba(100,116,139,0.15)';
+      const donutData = { labels: ['On Time', 'Delayed', 'Cancelled'], datasets: [{ data: [stats.onTime, stats.delayed, stats.cancelled], backgroundColor: ['#22C55E', '#F59E0B', '#EF4444'], borderWidth: 0, cutout: '72%' }] };
+      const trendData = { labels: ['6AM', '9AM', '12PM', '3PM', '6PM', '9PM'], datasets: [{ label: 'Flights', data: [12, 18, 22, 20, 24, 19], borderColor: '#38BDF8', tension: 0.35, pointRadius: 3 }, { label: 'Delays', data: [2, 4, 5, Math.max(3, Math.round(stats.delayed * 0.6)), stats.delayed, Math.max(2, Math.round(stats.delayed * 0.5))], borderColor: '#F59E0B', tension: 0.35, pointRadius: 3 }] };
+      return (
+        <div className="space-y-5">
+          <div className="glass-dark rounded-xl overflow-hidden py-2 px-3 flex items-center gap-3 text-xs text-white"><span className="px-2 py-0.5 rounded bg-sky-500 font-bold text-[10px] shrink-0">LIVE FIDS</span><div className="overflow-hidden flex-1"><div className="fids-scroll gap-6">{flights.slice(0, 12).concat(flights.slice(0, 12)).map((f, i) => <span key={i} className="inline-flex items-center gap-2 whitespace-nowrap"><b className="text-sky-300">{f.flightNumber}</b><span className="text-slate-300">{f.source}→{f.destination}</span><span className={`font-semibold ${f.status === 'Delayed' ? 'text-amber-400' : f.status === 'Cancelled' ? 'text-rose-400' : 'text-emerald-400'}`}>{f.status}</span><span className="text-slate-400">Gate {f.gate}</span></span>)}</div></div></div>
+          <div className="relative rounded-2xl overflow-hidden shadow-xl border border-sky-400/20 min-h-[170px] flex items-center"><img src={SECTION_BACKGROUNDS.home.secondaryUrl} onError={e => { e.target.src = FALLBACK_IMG; }} alt="Airport Apron" className="absolute inset-0 w-full h-full object-cover opacity-55" /><div className="absolute inset-0 bg-gradient-to-r from-navy-950/95 via-navy-900/80 to-transparent" /><div className="relative z-10 p-6 lg:p-8 text-white max-w-2xl"><div className="text-[11px] uppercase tracking-widest text-sky-300 font-bold">Operations Command Centre • Simulated Telemetry</div><h1 className="text-2xl lg:text-3xl font-extrabold mt-1">Vyoma Pravah AI Control Hub</h1><p className="text-xs sm:text-sm text-slate-200 mt-1.5">Real-time disruption detection, 3D Digital Twin airfield monitoring, and Gemini-powered recovery coordination.</p></div></div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3.5">
+            {[{ label: 'Total Flights', val: stats.total, delta: `${stats.departed} Dep`, color: 'bg-blue-600', icon: 'plane', sub: `${stats.arrived} Arrived` }, { label: 'On-Time Flights', val: stats.onTime, delta: `${Math.round((stats.onTime / stats.total) * 100)}%`, color: 'bg-emerald-600', icon: 'check', sub: 'Punctuality' }, { label: 'Delayed Flights', val: stats.delayed, delta: `Avg ${stats.avgDelay}m`, color: 'bg-amber-600', icon: 'clock', sub: 'Delay Queue' }, { label: 'Cancelled Flights', val: stats.cancelled, delta: `${stats.activeDis} Alerts`, color: 'bg-rose-600', icon: 'x', sub: 'Rebooking Active' }, { label: 'Affected Passengers', val: stats.affectedPax, isLocale: true, delta: 'Assisted', color: 'bg-purple-600', icon: 'users', sub: 'Multilingual' }, { label: 'Available Gates', val: stats.availGates, suffix: ` / ${stats.totalGates}`, delta: `${stats.occGates} Occ`, color: 'bg-cyan-600', icon: 'gate', sub: `Recovery ${stats.recoveryRate}%` }].map((k, idx) => (
+              <div key={idx} className="glass-panel card-hover rounded-2xl p-3.5 shadow-sm"><div className="flex items-start justify-between"><div className={`w-9 h-9 rounded-full ${k.color} text-white flex items-center justify-center shadow`}><Icon name={k.icon} className="w-4 h-4" /></div><span className="text-[10px] font-semibold text-emerald-500">{k.delta}</span></div><div className="mt-2.5 text-[11px] text-slate-500 dark:text-slate-400 font-medium">{k.label}</div><div className="text-xl font-extrabold"><AnimatedNumber value={k.val} formatLocale={k.isLocale} />{k.suffix || ''}</div><div className="text-[10px] text-slate-400 mt-0.5 truncate">{k.sub}</div></div>
+            ))}
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div className="glass-panel card-hover rounded-2xl p-4 shadow-sm flex flex-col justify-between"><div className="text-sm font-bold mb-2">Flight Status Overview</div><div className="flex items-center gap-4"><div className="relative w-32 h-32 shrink-0"><ChartCanvas type="doughnut" data={donutData} animDuration={chartAnimDur} options={{ plugins: { legend: { display: false } } }} height={128} /><div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none"><span className="text-lg font-extrabold"><AnimatedNumber value={stats.total} /></span><span className="text-[10px] text-slate-400">Flights</span></div></div><div className="space-y-2 text-xs flex-1"><div className="flex justify-between"><span className="text-emerald-500 font-semibold">On Time</span><b>{Math.round((stats.onTime / stats.total) * 100)}%</b></div><div className="flex justify-between"><span className="text-amber-500 font-semibold">Delayed</span><b>{Math.round((stats.delayed / stats.total) * 100)}%</b></div><div className="flex justify-between"><span className="text-rose-500 font-semibold">Cancelled</span><b>{Math.round((stats.cancelled / stats.total) * 100)}%</b></div></div></div></div>
+            <div className="glass-panel card-hover rounded-2xl p-4 shadow-sm"><div className="text-sm font-bold mb-2">Hourly Flight Trend</div><ChartCanvas type="line" data={trendData} animDuration={chartAnimDur} height={150} options={{ plugins: { legend: { display: false } }, scales: { x: { ticks: { color: tc, font: { size: 10 } } }, y: { ticks: { color: tc, font: { size: 10 } }, grid: { color: gc } } } }} /></div>
+            <div className="glass-panel card-hover rounded-2xl p-4 shadow-sm"><div className="flex items-center justify-between mb-3"><span className="text-sm font-bold text-rose-500">Active Disruptions</span><button onClick={() => setActivePage('disruptions')} className="text-[11px] font-semibold text-sky-500 hover:underline">View All →</button></div><div className="space-y-2">{disruptions.filter(d => d.status === 'Active').slice(0, 3).map(d => <div key={d.id} className="p-2.5 rounded-xl bg-slate-100/80 dark:bg-navy-900/80 border border-slate-200/60 dark:border-slate-700 flex items-center justify-between gap-2"><div className="min-w-0"><div className="text-xs font-bold truncate">{d.category}</div><div className="text-[10px] text-slate-400">Affects {d.affectedFlightsCount} flights • {d.detectedAt}</div></div><span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${d.severity === 'Critical' ? 'bg-rose-500/20 text-rose-400' : 'bg-amber-500/20 text-amber-400'}`}>{d.severity}</span></div>)}</div></div>
+            <div className="glass-panel card-hover rounded-2xl p-4 shadow-sm flex flex-col justify-between"><div className="text-sm font-bold mb-2">Airfield Weather</div><div className="flex items-center justify-between"><div><div className="text-2xl font-extrabold">{currentWx.temp}°C</div><div className="text-xs text-sky-500 font-semibold">{currentWx.condition}</div></div><Icon name="cloud" className="w-10 h-10 text-sky-400" /></div><div className="mt-2 space-y-1 text-xs"><div className="flex justify-between"><span className="text-slate-400">Wind Speed</span><b>{currentWx.windSpeed} km/h</b></div><div className="flex justify-between"><span className="text-slate-400">Visibility</span><b>{currentWx.visibility} km</b></div></div><div className="mt-2 py-1 px-2 rounded-xl bg-amber-500/15 text-amber-500 text-[11px] font-semibold text-center">Delay Probability: {currentWx.thunderProb}%</div></div>
+          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div className="lg:col-span-4 glass-panel card-hover rounded-2xl p-4 shadow-sm flex flex-col justify-between"><div className="flex items-center justify-between mb-2"><span className="text-sm font-bold">3D Digital Twin Airfield</span><button onClick={() => setActivePage('digital_twin')} className="btn-smooth px-2.5 py-1 rounded-lg bg-sky-600 text-white text-[11px] font-semibold">Launch 3D View →</button></div><div className="relative h-32 rounded-xl overflow-hidden border border-sky-400/20"><img src={SECTION_BACKGROUNDS.simulator.url} onError={e => { e.target.src = FALLBACK_IMG; }} alt="Airfield Twin" className="w-full h-full object-cover" /><div className="absolute inset-0 bg-gradient-to-t from-navy-950/90 to-transparent flex items-end p-3 text-white text-xs font-semibold">Interactive WebGL 3D Terminals, Runways & Ground Ops</div></div></div>
+            <div className="lg:col-span-4 glass-panel card-hover rounded-2xl p-4 shadow-sm flex flex-col justify-between"><div className="flex items-center justify-between mb-2"><span className="text-sm font-bold text-purple-500 dark:text-purple-300">AI Recovery Planner</span><span className="px-2 py-0.5 rounded-full bg-purple-600 text-white text-[10px] font-semibold">Gemini AI</span></div><p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">{recoveryPlans[0]?.summary}</p><button onClick={() => setActivePage('recovery')} className="btn-smooth self-start mt-2 px-3.5 py-1.5 rounded-xl bg-purple-600 text-white text-xs font-semibold">View Full Plan →</button></div>
+            <div className="lg:col-span-4 glass-panel card-hover rounded-2xl p-4 shadow-sm"><div className="text-sm font-bold mb-3">Quick Operations</div><div className="grid grid-cols-2 gap-2.5"><button onClick={() => setActivePage('recovery')} className="btn-smooth p-3 rounded-xl bg-blue-500/15 text-blue-600 dark:text-blue-300 text-xs font-semibold text-left">AI Recovery Plan</button><button onClick={() => setActivePage('simulator')} className="btn-smooth p-3 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 text-xs font-semibold text-left">What-If Simulator</button><button onClick={() => setActivePage('flights')} className="btn-smooth p-3 rounded-xl bg-purple-500/15 text-purple-600 dark:text-purple-300 text-xs font-semibold text-left">Flight Schedules</button><button onClick={() => setActivePage('strengthwithin')} className="btn-smooth p-3 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-300 text-xs font-semibold text-left">StrengthWithin</button></div></div>
+          </div>
+        </div>
+      );
+    }
+
+    function FlightManagementPage({ flights, setFlights, gates, globalSearch, notify, logActivity }) {
+      const [search, setSearch] = useState(globalSearch || ''), [statusFilter, setStatusFilter] = useState('All'), [airlineFilter, setAirlineFilter] = useState('All'), [editing, setEditing] = useState(null), [viewing, setViewing] = useState(null);
+      useEffect(() => { if (globalSearch) setSearch(globalSearch); }, [globalSearch]);
+      const filtered = useMemo(() => flights.filter(f => (statusFilter === 'All' || f.status === statusFilter) && (airlineFilter === 'All' || f.airline === airlineFilter) && (`${f.flightNumber} ${f.airline} ${f.source} ${f.destination} ${f.gate}`.toLowerCase().includes(search.toLowerCase()))), [flights, search, statusFilter, airlineFilter]);
+      const updateStatus = (f, st) => { setFlights(prev => prev.map(x => x.id === f.id ? { ...x, status: st, delayDuration: st === 'Delayed' ? Math.max(30, x.delayDuration) : st === 'On Time' ? 0 : x.delayDuration } : x)); notify(`Updated ${f.flightNumber} to ${st}`); logActivity(`Changed ${f.flightNumber} to ${st}`); };
+      const saveFlight = (e) => { e.preventDefault(); if (editing.isNew) { const { isNew, ...rec } = editing; setFlights(prev => [{ ...rec, id: `FL-${Date.now()}`, routeProgress: 25, phase: 'Taxiing' }, ...prev]); } else { setFlights(prev => prev.map(f => f.id === editing.id ? editing : f)); } setEditing(null); notify('Flight saved.'); };
+      return (
+        <div className="space-y-4">
+          <div className="flex justify-between items-center"><div className="glass-dark px-4 py-2.5 rounded-2xl text-white"><h2 className="text-lg font-bold">Flight Management ({filtered.length})</h2></div><button onClick={() => setEditing({ isNew: true, flightNumber: 'VY 204', airline: 'Vyoma Air', source: 'HYD', destination: 'DEL', scheduledDeparture: '14:30', estimatedDeparture: '14:30', gate: gates[0]?.gateNumber || 'A1', terminal: 'Terminal 1', passengerCount: 165, status: 'On Time', delayDuration: 0, disruptionReason: 'Normal Operations' })} className="px-3.5 py-2 rounded-xl bg-sky-500 text-white text-xs font-semibold">+ Add Flight</button></div>
+          <div className="glass-panel rounded-2xl p-3 flex flex-wrap gap-2 text-xs"><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search flight, route, gate..." className="flex-1 p-2 rounded-xl bg-slate-100 dark:bg-navy-900" /><select value={statusFilter} onChange={e => setStatusFilter(e.target.value)} className="p-2 rounded-xl bg-slate-100 dark:bg-navy-900"><option>All</option><option>On Time</option><option>Delayed</option><option>Cancelled</option><option>Boarding</option><option>Departed</option><option>Arrived</option></select><select value={airlineFilter} onChange={e => setAirlineFilter(e.target.value)} className="p-2 rounded-xl bg-slate-100 dark:bg-navy-900"><option>All</option>{AIRLINES.map(a => <option key={a.code}>{a.name}</option>)}</select></div>
+          <div className="glass-panel rounded-2xl overflow-x-auto"><table className="w-full text-left text-xs"><thead className="bg-slate-200/50 dark:bg-navy-900/80 uppercase text-[10px]"><tr><th className="p-3">Flight</th><th className="p-3">Route</th><th className="p-3">Sched / Est</th><th className="p-3">Gate</th><th className="p-3">Status</th><th className="p-3 text-right">Actions</th></tr></thead><tbody className="divide-y divide-slate-200/60 dark:divide-slate-800">{filtered.map(f => <tr key={f.id}><td className="p-3"><b className="text-sky-400">{f.flightNumber}</b> <span className="text-[10px] text-slate-400">({f.airline})</span></td><td className="p-3">{f.source}→{f.destination}</td><td className="p-3">{f.scheduledDeparture} / <b>{f.estimatedDeparture}</b></td><td className="p-3">{f.gate}</td><td className="p-3"><select value={f.status} onChange={e => updateStatus(f, e.target.value)} className="px-2 py-1 rounded-full bg-slate-200 dark:bg-navy-900 font-bold text-[11px]"><option>On Time</option><option>Boarding</option><option>Delayed</option><option>Cancelled</option><option>Departed</option><option>Arrived</option></select></td><td className="p-3 text-right space-x-1"><button onClick={() => setViewing(f)} className="p-1"><Icon name="eye" className="w-3.5 h-3.5" /></button><button onClick={() => setEditing(f)} className="p-1"><Icon name="edit" className="w-3.5 h-3.5 text-sky-500" /></button></td></tr>)}</tbody></table></div>
+          {viewing && <div className="fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-4"><div className="glass-panel rounded-2xl p-5 max-w-sm w-full space-y-2 text-xs"><div className="flex justify-between font-bold"><span>{viewing.flightNumber}</span><button onClick={() => setViewing(null)}><Icon name="x" /></button></div><div>{viewing.source}→{viewing.destination} • Gate {viewing.gate} • {viewing.passengerCount} pax • {viewing.disruptionReason}</div></div></div>}
+          {editing && <div className="fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-4"><form onSubmit={saveFlight} className="glass-panel rounded-2xl p-5 max-w-sm w-full space-y-2 text-xs"><div className="flex justify-between font-bold"><span>Flight Editor</span><button type="button" onClick={() => setEditing(null)}><Icon name="x" /></button></div><input value={editing.flightNumber} onChange={e => setEditing({ ...editing, flightNumber: e.target.value })} className="w-full p-2 rounded bg-slate-100 dark:bg-navy-900" /><input value={editing.gate} onChange={e => setEditing({ ...editing, gate: e.target.value })} className="w-full p-2 rounded bg-slate-100 dark:bg-navy-900" /><button type="submit" className="w-full py-2 rounded bg-sky-500 text-white font-bold">Save</button></form></div>}
+        </div>
+      );
+    }
+
+    function DisruptionDetectionPage({ disruptions, setDisruptions, flights, setAlerts, setActivePage, notify, logActivity }) {
+      const [sevFilter, setSevFilter] = useState('All'), [scanning, setScanning] = useState(false);
+      const runAIScan = () => { setScanning(true); setTimeout(() => { setScanning(false); const nd = { id: `DSP-${Date.now().toString().slice(-3)}`, category: 'Passenger Congestion', severity: 'High', affectedFlightsCount: 4, affectedFlightsList: ['VY 102'], affectedPax: 310, location: 'T2 Concourse', detectedAt: 'Just now', status: 'Active', description: 'AI scan detected elevated concourse dwell density.' }; setDisruptions(p => [nd, ...p]); setAlerts(p => [{ id: `ALT-${Date.now()}`, category: 'Disruption Alerts', severity: 'High', title: 'AI Detected Congestion', message: nd.description, time: 'Just now', read: false, resolved: false }, ...p]); notify('AI Scan completed.'); logActivity('Ran AI Scan'); }, 500); };
+      return (
+        <div className="space-y-4">
+          <div className="flex justify-between items-center"><div className="glass-dark px-4 py-2.5 rounded-2xl text-white"><h2 className="text-lg font-bold">AI Disruption Detection</h2></div><button onClick={runAIScan} className="px-4 py-2 rounded-xl bg-purple-600 text-white text-xs font-semibold">{scanning ? 'Scanning...' : 'Run Live AI Scan'}</button></div>
+          <div className="flex gap-2">{['All', 'Critical', 'High', 'Moderate', 'Low'].map(s => <button key={s} onClick={() => setSevFilter(s)} className={`px-3 py-1.5 rounded-xl text-xs font-semibold ${sevFilter === s ? 'bg-sky-500 text-white' : 'glass-panel'}`}>{s}</button>)}</div>
+          <div className="grid md:grid-cols-3 gap-4">{disruptions.filter(d => sevFilter === 'All' || d.severity === sevFilter).map(d => <div key={d.id} className="glass-panel rounded-2xl p-4 space-y-2 text-xs border-l-4 border-l-amber-500"><div className="flex justify-between font-bold"><span>{d.id}</span><span className="text-rose-400">{d.severity}</span></div><div className="font-bold text-sm">{d.category}</div><p className="text-slate-400">{d.description}</p><div className="flex justify-between"><span>{d.status}</span><button onClick={() => setActivePage('recovery')} className="px-2.5 py-1 rounded bg-purple-600 text-white font-semibold">AI Plan →</button></div></div>)}</div>
+        </div>
+      );
+    }
+
+    function RecoveryPlannerPage({ recoveryPlans, setRecoveryPlans, stats, gates, canApproveOps, user, settings, notify, logActivity }) {
+      const [selectedId, setSelectedId] = useState(recoveryPlans[0]?.id), [generating, setGenerating] = useState(false);
+      const currentPlan = recoveryPlans.find(p => p.id === selectedId) || recoveryPlans[0];
+      const generateWithAI = async () => {
+        setGenerating(true); const availG = gates.find(g => g.status === 'Available')?.gateNumber || 'B5';
+        let summary = `Reallocate delayed flights to Gate ${availG} with staggered pushbacks.`;
+        if (settings.geminiApiKey?.trim().length > 10) { try { const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${settings.aiModel}:generateContent?key=${settings.geminiApiKey.trim()}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ parts: [{ text: '2-sentence airport recovery plan for fog.' }] }] }) }); const d = await r.json(); const t = d?.candidates?.[0]?.content?.parts?.[0]?.text; if (t) summary = t; } catch {} }
+        const np = { id: `RP-${110 + recoveryPlans.length}`, title: 'AI Generated Recovery Plan', disruptionType: 'Heavy Fog', priority: 'High', status: 'Pending Approval', createdAt: 'Just now', summary, steps: [`Reserve Gate ${availG}`, 'Deploy ground crew', 'Notify passengers'], alternativeGate: availG, estRecoveryTime: '45 mins', estPaxWait: '22 mins', limitations: 'Requires Manager approval.', approvedBy: null };
+        setRecoveryPlans(p => [np, ...p]); setSelectedId(np.id); setGenerating(false); notify(`Generated ${np.id}`);
+      };
+      const updateStatus = (st) => { if (!canApproveOps) { notify(`Denied for ${user?.role}`, 'error'); return; } setRecoveryPlans(p => p.map(x => x.id === currentPlan.id ? { ...x, status: st, approvedBy: st === 'Approved' ? user.name : null } : x)); notify(`Plan ${st}`); logActivity(`${st} ${currentPlan.id}`); };
+      return (
+        <div className="space-y-4">
+          <div className="flex justify-between items-center"><div className="glass-dark px-4 py-2.5 rounded-2xl text-white"><h2 className="text-lg font-bold">Generative AI Recovery Planner</h2></div><button onClick={generateWithAI} className="px-4 py-2 rounded-xl bg-purple-600 text-white text-xs font-bold">{generating ? 'Analyzing...' : 'Generate Plan'}</button></div>
+          <div className="grid lg:grid-cols-12 gap-4 text-xs">
+            <div className="lg:col-span-4 space-y-2">{recoveryPlans.map(p => <button key={p.id} onClick={() => setSelectedId(p.id)} className={`w-full text-left p-3 rounded-2xl border ${p.id === currentPlan?.id ? 'glass-dark text-white border-sky-400' : 'glass-panel border-transparent'}`}><b>{p.id}</b> ({p.status})<div>{p.title}</div></button>)}</div>
+            {currentPlan && <div className="lg:col-span-8 glass-panel rounded-2xl p-5 space-y-3"><h3 className="text-base font-bold">{currentPlan.title}</h3><p>{currentPlan.summary}</p><div className="space-y-1">{(currentPlan.steps || []).map((s, i) => <div key={i} className="p-2 rounded bg-slate-100/70 dark:bg-navy-900/80">{i + 1}. {s}</div>)}</div><div className="flex gap-2"><button onClick={() => updateStatus('Approved')} className="px-4 py-2 rounded-xl bg-emerald-600 text-white font-semibold">Review & Approve</button><button onClick={() => updateStatus('Rejected')} className="px-4 py-2 rounded-xl bg-rose-600 text-white font-semibold">Reject</button></div></div>}
+          </div>
+        </div>
+      );
+    }
+
+    function WhatIfSimulatorPage({ darkMode, chartAnimDur, notify, logActivity }) {
+      const [sim, setSim] = useState({ affectedFlights: 15, weatherSeverity: 75, unavailableGates: 4 });
+      const totalDelayMins = Math.round(sim.affectedFlights * (22 + sim.weatherSeverity * 0.45 + sim.unavailableGates * 6));
+      const chartData = { labels: ['Before Recovery', 'With AI Mitigation'], datasets: [{ label: 'Avg Delay (m)', data: [Math.round(totalDelayMins / sim.affectedFlights), Math.round(totalDelayMins / sim.affectedFlights * 0.48)], backgroundColor: ['#F59E0B', '#22C55E'] }] };
+      return (
+        <div className="space-y-4">
+          <div className="glass-dark px-4 py-2.5 rounded-2xl text-white inline-block"><h2 className="text-lg font-bold">AI What-If Disruption Simulator</h2></div>
+          <div className="grid md:grid-cols-2 gap-4 text-xs">
+            <div className="glass-panel rounded-2xl p-4 space-y-3"><div>Flights: {sim.affectedFlights}<input type="range" min="1" max="40" value={sim.affectedFlights} onChange={e => setSim({ ...sim, affectedFlights: +e.target.value })} className="w-full" /></div><div>Severity: {sim.weatherSeverity}%<input type="range" min="0" max="100" value={sim.weatherSeverity} onChange={e => setSim({ ...sim, weatherSeverity: +e.target.value })} className="w-full" /></div><div>Closed Gates: {sim.unavailableGates}<input type="range" min="0" max="12" value={sim.unavailableGates} onChange={e => setSim({ ...sim, unavailableGates: +e.target.value })} className="w-full" /></div><button onClick={() => { logActivity('Ran Simulation'); notify(`Simulated ${totalDelayMins} delay mins.`); }} className="w-full py-2 rounded-xl bg-emerald-600 text-white font-bold">Run Simulation</button></div>
+            <div className="glass-panel rounded-2xl p-4"><ChartCanvas type="bar" data={chartData} animDuration={chartAnimDur} height={190} options={{ scales: { x: { ticks: { color: darkMode ? '#cbd5e1' : '#334155' } }, y: { ticks: { color: darkMode ? '#cbd5e1' : '#334155' } } } }} /></div>
+          </div>
+        </div>
+      );
+    }
+
+    function SmartGatePage({ gates, setGates, flights, setFlights, canApproveOps, notify, logActivity }) {
+      const [fl, setFl] = useState(flights[0]?.flightNumber || 'VY 102'), [tg, setTg] = useState('B5');
+      const assign = (res) => { if (!canApproveOps) { notify('Manager required.', 'error'); return; } const g = gates.find(x => x.gateNumber === tg); if (!g || g.status === 'Unavailable') { notify('Unavailable', 'error'); return; } const st = res ? 'Reserved' : 'Occupied'; setGates(p => p.map(x => x.gateNumber === tg ? { ...x, status: st, assignedFlight: fl } : x)); setFlights(p => p.map(x => x.flightNumber === fl ? { ...x, gate: tg } : x)); notify(`${st} Gate ${tg} for ${fl}`); logActivity(`${st} Gate ${tg}`); };
+      return (
+        <div className="space-y-4">
+          <div className="glass-dark px-4 py-2.5 rounded-2xl text-white inline-block"><h2 className="text-lg font-bold">Smart Gate Allocation</h2></div>
+          <div className="glass-panel rounded-2xl p-4 flex flex-wrap gap-2 text-xs"><select value={fl} onChange={e => setFl(e.target.value)} className="p-2 rounded bg-slate-100 dark:bg-navy-900">{flights.slice(0, 15).map(f => <option key={f.id}>{f.flightNumber}</option>)}</select><select value={tg} onChange={e => setTg(e.target.value)} className="p-2 rounded bg-slate-100 dark:bg-navy-900">{gates.map(g => <option key={g.id} value={g.gateNumber}>{g.gateNumber} ({g.status})</option>)}</select><button onClick={() => assign(false)} className="px-3 py-2 rounded bg-sky-500 text-white font-semibold">Assign</button><button onClick={() => assign(true)} className="px-3 py-2 rounded bg-amber-500 text-white font-semibold">Reserve</button></div>
+          <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 text-xs">{gates.map(g => <button key={g.id} onClick={() => setTg(g.gateNumber)} className={`p-2.5 rounded-xl border text-left ${g.status === 'Available' ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300' : g.status === 'Occupied' ? 'bg-rose-500/20 border-rose-500 text-rose-300' : 'bg-amber-400/20 border-amber-400 text-amber-300'}`}><b>{g.gateNumber}</b><div>{g.status}</div></button>)}</div>
+        </div>
+      );
+    }
+
+    function WeatherMonitoringPage({ weatherRecords, setWeatherRecords, settings, setSettings, darkMode, chartAnimDur, notify }) {
+      const fetchLiveWeather = async () => { try { const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=17.2403&longitude=78.4294&current=temperature_2m,rain,wind_speed_10m'); const d = await r.json(); if (d?.current) { setWeatherRecords(p => p.map((w, i) => i === 7 ? { ...w, temp: Math.round(d.current.temperature_2m), rainfall: d.current.rain, windSpeed: Math.round(d.current.wind_speed_10m), condition: d.current.rain > 1 ? 'Rain' : 'Clear' } : w)); setSettings({ ...settings, liveWeatherMode: true }); notify('Synced Open-Meteo Live Weather.'); } } catch { notify('Using Simulated Weather.', 'error'); } };
+      const cur = weatherRecords[7] || weatherRecords[0], wxChart = { labels: weatherRecords.slice(0, 10).map(w => w.time), datasets: [{ label: 'Rain (mm)', data: weatherRecords.slice(0, 10).map(w => w.rainfall), backgroundColor: '#38BDF8' }] };
+      return (
+        <div className="space-y-4">
+          <div className="flex justify-between items-center"><div className="glass-dark px-4 py-2.5 rounded-2xl text-white"><h2 className="text-lg font-bold">Weather Monitoring</h2><p className="text-[11px] text-sky-200">{cur.condition} • {cur.temp}°C • Vis {cur.visibility}km</p></div><button onClick={fetchLiveWeather} className="px-4 py-2 rounded-xl bg-sky-500 text-white text-xs font-semibold">Sync Open-Meteo</button></div>
+          <div className="glass-panel rounded-2xl p-4"><ChartCanvas type="bar" data={wxChart} animDuration={chartAnimDur} height={200} options={{ scales: { x: { ticks: { color: darkMode ? '#cbd5e1' : '#334155' } }, y: { ticks: { color: darkMode ? '#cbd5e1' : '#334155' } } } }} /></div>
+        </div>
+      );
+    }
+
+    function DelayPredictionPage({ darkMode, chartAnimDur }) {
+      const [vis, setVis] = useState(2), [cong, setCong] = useState(74), prob = Math.min(96, Math.round(28 + (10 - vis) * 3 + cong * 0.3));
+      const data = { labels: ['-2h', '-1h', 'Now', '+1h'], datasets: [{ label: 'Risk %', data: [prob - 18, prob - 6, prob, Math.min(98, prob + 5)], borderColor: '#A855F7', tension: 0.35 }] };
+      return (
+        <div className="space-y-4">
+          <div className="glass-dark px-4 py-2.5 rounded-2xl text-white inline-block"><h2 className="text-lg font-bold">ML Flight Delay Prediction ({prob}% Risk)</h2></div>
+          <div className="grid md:grid-cols-2 gap-4 text-xs"><div className="glass-panel rounded-2xl p-4 space-y-3"><div>Visibility {vis}km<input type="range" min="1" max="10" value={vis} onChange={e => setVis(+e.target.value)} className="w-full" /></div><div>Congestion {cong}%<input type="range" min="10" max="100" value={cong} onChange={e => setCong(+e.target.value)} className="w-full" /></div></div><div className="glass-panel rounded-2xl p-4"><ChartCanvas type="line" data={data} animDuration={chartAnimDur} height={170} options={{ scales: { x: { ticks: { color: darkMode ? '#cbd5e1' : '#334155' } }, y: { ticks: { color: darkMode ? '#cbd5e1' : '#334155' }, max: 100 } } }} /></div></div>
+        </div>
+      );
+    }
+
+    function DigitalTwinPage({ flights, gates, disruptions, animationsEnabled }) {
+      const mountRef = useRef(null), [webglError, setWebglError] = useState(false), camStateRef = useRef({ theta: 0.72, phi: 0.58, radius: 105, targetX: 0, targetZ: 0 });
+      const fogActive = disruptions.some(d => d.category.includes('Fog') && d.status === 'Active');
+      useEffect(() => {
+        const container = mountRef.current; if (!container || typeof THREE === 'undefined') { setWebglError(true); return; }
+        let renderer, animId; try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch { setWebglError(true); return; }
+        const w = container.clientWidth || 800, h = 440; renderer.setSize(w, h); container.innerHTML = ''; container.appendChild(renderer.domElement);
+        const scene = new THREE.Scene(); scene.background = new THREE.Color(fogActive ? 0x263447 : 0x0b1a2e); scene.fog = new THREE.FogExp2(fogActive ? 0x475569 : 0x0b1a2e, fogActive ? 0.0115 : 0.0032);
+        const camera = new THREE.PerspectiveCamera(46, w / h, 0.5, 450); scene.add(new THREE.HemisphereLight(0x93c5fd, 0x0f172a, 0.8)); const sun = new THREE.DirectionalLight(0xfff1d6, 1.3); sun.position.set(55, 85, 40); scene.add(sun);
+        const ground = new THREE.Mesh(new THREE.PlaneGeometry(280, 220), new THREE.MeshStandardMaterial({ color: 0x111c2d })); ground.rotation.x = -Math.PI / 2; scene.add(ground);
+        const runway = new THREE.Mesh(new THREE.PlaneGeometry(170, 14), new THREE.MeshStandardMaterial({ color: 0x1e293b })); runway.rotation.x = -Math.PI / 2; runway.position.set(0, 0.06, 28); scene.add(runway);
+        [-38, 0, 38].forEach(tx => { const b = new THREE.Mesh(new THREE.BoxGeometry(28, 6.5, 11), new THREE.MeshStandardMaterial({ color: 0x0ea5e9 })); b.position.set(tx, 3.25, -24); scene.add(b); });
+        const radarGroup = new THREE.Mesh(new THREE.BoxGeometry(3.5, 0.7, 0.4), new THREE.MeshBasicMaterial({ color: 0x38bdf8 })); radarGroup.position.set(36, 22, -8); scene.add(radarGroup);
+        gates.slice(0, 12).forEach((g, idx) => { const c = g.status === 'Occupied' ? 0xef4444 : g.status === 'Reserved' ? 0xfbbf24 : 0x22c55e; const m = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.5, 0.7), new THREE.MeshBasicMaterial({ color: c })); m.position.set(-44 + idx * 8, 3.4, -13); scene.add(m); });
+        const jet = new THREE.Mesh(new THREE.BoxGeometry(8, 1.5, 2), new THREE.MeshStandardMaterial({ color: 0xf59e0b })); jet.position.set(-40, 1.4, 12); scene.add(jet);
+        let drag = false, px = 0, py = 0; const dom = renderer.domElement;
+        const dn = e => { drag = true; px = e.clientX; py = e.clientY; }, mv = e => { if (!drag) return; camStateRef.current.theta -= (e.clientX - px) * 0.007; camStateRef.current.phi = Math.max(0.18, Math.min(1.3, camStateRef.current.phi + (e.clientY - py) * 0.006)); px = e.clientX; py = e.clientY; }, up = () => { drag = false; };
+        dom.addEventListener('mousedown', dn); window.addEventListener('mousemove', mv); window.addEventListener('mouseup', up);
+        let t = 0;
+        const loop = () => { animId = requestAnimationFrame(loop); if (animationsEnabled) { t += 0.012; radarGroup.rotation.y += 0.03; jet.position.x = -50 + ((t * 0.4) % 1) * 90; } const { theta, phi, radius, targetX, targetZ } = camStateRef.current; camera.position.set(targetX + radius * Math.sin(phi) * Math.cos(theta), radius * Math.cos(phi), targetZ + radius * Math.sin(phi) * Math.sin(theta)); camera.lookAt(targetX, 2, targetZ); renderer.render(scene, camera); };
+        loop();
+        return () => { cancelAnimationFrame(animId); dom.removeEventListener('mousedown', dn); window.removeEventListener('mousemove', mv); window.removeEventListener('mouseup', up); renderer.dispose(); };
+      }, [fogActive, gates, animationsEnabled]);
+      return <div className="space-y-4"><div className="glass-dark px-4 py-2.5 rounded-2xl text-white inline-block"><h2 className="text-lg font-bold">3D Digital Twin Airport</h2></div><div className="glass-dark rounded-2xl overflow-hidden">{webglError ? <div className="h-[440px] flex items-center justify-center text-white text-xs">WebGL unavailable.</div> : <div ref={mountRef} className="w-full h-[440px]" />}</div></div>;
+    }
+
+    function PassengerManagementPage({ passengers, setPassengers, notify }) {
+      const [search, setSearch] = useState('');
+      return (
+        <div className="space-y-4">
+          <div className="glass-dark px-4 py-2.5 rounded-2xl text-white inline-block"><h2 className="text-lg font-bold">Passenger Check-In & Notifications</h2></div>
+          <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search passenger, VY 102..." className="w-full p-2.5 rounded-xl glass-panel text-xs" />
+          <div className="glass-panel rounded-2xl overflow-x-auto"><table className="w-full text-left text-xs"><thead className="bg-slate-200/50 dark:bg-navy-900/80 text-[10px] uppercase"><tr><th className="p-3">Passenger</th><th className="p-3">Flight</th><th className="p-3">Status</th><th className="p-3">Action</th></tr></thead><tbody>{passengers.filter(p => `${p.name} ${p.flightNumber}`.toLowerCase().includes(search.toLowerCase())).slice(0, 20).map(p => <tr key={p.id}><td className="p-3">{p.name}</td><td className="p-3 text-sky-400 font-bold">{p.flightNumber}</td><td className="p-3">{p.travelStatus}</td><td className="p-3"><button onClick={() => { setPassengers(prev => prev.map(x => x.id === p.id ? { ...x, notificationStatus: 'Delivered' } : x)); notify(`Notified ${p.name}`); }} className="px-2.5 py-1 rounded bg-purple-600 text-white text-[11px]">Notify</button></td></tr>)}</tbody></table></div>
+        </div>
+      );
+    }
+
+    function ResourceManagementPage({ resources, setResources, notify }) {
+      const adjustUnit = (id, d) => { setResources(prev => prev.map(r => r.id !== id ? r : { ...r, assignedUnits: Math.max(0, Math.min(r.totalUnits, r.assignedUnits + d)) })); notify('Updated.'); };
+      return <div className="grid md:grid-cols-3 gap-3.5">{resources.map(r => <div key={r.id} className="glass-panel rounded-2xl p-4 text-xs space-y-2"><div className="font-bold">{r.name}</div><div>{r.assignedUnits}/{r.totalUnits}</div><div className="flex gap-2"><button onClick={() => adjustUnit(r.id, -1)} className="px-2 py-1 rounded bg-slate-200 dark:bg-navy-800">-</button><button onClick={() => adjustUnit(r.id, 1)} className="px-2 py-1 rounded bg-sky-500 text-white">+</button></div></div>)}</div>;
+    }
+
+    // ==================== 17. MULTILINGUAL VOICE-ENABLED AI CHATBOT (17 LANGUAGES) ====================
+    const CHAT_LANGUAGES = [
+      { id: 'en', label: 'English', code: 'en-IN', greeting: 'Welcome! Ask or tap Mic / Voice Recommendation for live airport AI guidance.' },
+      { id: 'te', label: 'తెలుగు (Telugu)', code: 'te-IN', greeting: 'నమస్కారం! విమాన స్థితి, గేట్లు లేదా వాయిస్ రికమండేషన్ కోసం అడగండి.' },
+      { id: 'hi', label: 'हिन्दी (Hindi)', code: 'hi-IN', greeting: 'नमस्ते! उड़ान स्थिति, गेट जानकारी या वॉयस रिकमेंडेशन के लिए पूछें।' },
+      { id: 'ta', label: 'தமிழ் (Tamil)', code: 'ta-IN', greeting: 'வணக்கம்! விமான நிலை, கேட் தகவல் அல்லது குரல் பரிந்துரையைக் கேளுங்கள்.' },
+      { id: 'kn', label: 'ಕನ್ನಡ (Kannada)', code: 'kn-IN', greeting: 'ನಮಸ್ಕಾರ! ವಿಮಾನ ಸ್ಥಿತಿ, ಗೇಟ್ ಮಾಹಿತಿ ಅಥವಾ ಧ್ವನಿ ಶಿಫಾರಸಿಗಾಗಿ ಕೇಳಿ.' },
+      { id: 'ml', label: 'മലയാളം (Malayalam)', code: 'ml-IN', greeting: 'നമസ്കാരം! ഫ്ലൈറ്റ് വിവരങ്ങൾക്കും വോയ്സ് നിർദ്ദേശങ്ങൾക്കുമായി ചോദിക്കുക.' },
+      { id: 'mr', label: 'मराठी (Marathi)', code: 'mr-IN', greeting: 'नमस्कार! फ्लाइट स्थिती, गेट माहिती किंवा व्हॉइस शिफारसीसाठी विचारा.' },
+      { id: 'bn', label: 'বাংলা (Bengali)', code: 'bn-IN', greeting: 'নমস্কার! ফ্লাইটের অবস্থা, গেট তথ্য বা ভয়েস সুপারিশের জন্য জিজ্ঞাসা করুন।' },
+      { id: 'gu', label: 'ગુજરાતી (Gujarati)', code: 'gu-IN', greeting: 'નમસ્તે! ફ્લાઇટ સ્થિતિ, ગેટ માહિતી અથવા વૉઇસ ભલામણ માટે પૂછો.' },
+      { id: 'pa', label: 'ਪੰਜਾਬੀ (Punjabi)', code: 'pa-IN', greeting: 'ਸਤ ਸ੍ਰੀ ਅਕਾਲ! ਫਲਾਈਟ ਸਥਿਤੀ, ਗੇਟ ਜਾਂ ਵਾਇਸ ਸਿਫਾਰਸ਼ ਲਈ ਪੁੱਛੋ।' },
+      { id: 'ur', label: 'اردو (Urdu)', code: 'ur-IN', greeting: 'السلام علیکم! پرواز کی صورتحال، گیٹ کی معلومات یا وائس سفارش پوچھیں۔' },
+      { id: 'ar', label: 'العربية (Arabic)', code: 'ar-SA', greeting: 'مرحباً! اسأل عن حالة الرحلة أو البوابات أو التوصية الصوتية.' },
+      { id: 'es', label: 'Español (Spanish)', code: 'es-ES', greeting: '¡Bienvenido! Pregunte sobre vuelos, puertas o recomendación por voz.' },
+      { id: 'fr', label: 'Français (French)', code: 'fr-FR', greeting: 'Bienvenue ! Demandez le statut des vols, portes ou recommandation vocale.' },
+      { id: 'de', label: 'Deutsch (German)', code: 'de-DE', greeting: 'Willkommen! Fragen Sie nach Flugstatus, Gates oder Sprach-Empfehlung.' },
+      { id: 'ja', label: '日本語 (Japanese)', code: 'ja-JP', greeting: 'ようこそ！フライト状況、ゲート、音声レコメンデーションをお尋ねください。' },
+      { id: 'zh', label: '中文 (Chinese)', code: 'zh-CN', greeting: '欢迎！请咨询航班状态、登机口信息或语音建议。' }
+    ];
+
+    function ChatbotPanel({ flights, gates, disruptions, weatherRecords, recoveryPlans, fullPage, notify }) {
+      const [langId, setLangId] = useState('en'), [autoVoice, setAutoVoice] = useState(true), [listening, setListening] = useState(false), [speakingIdx, setSpeakingIdx] = useState(null);
+      const [messages, setMessages] = useState([{ role: 'bot', text: CHAT_LANGUAGES[0].greeting }]), [input, setInput] = useState(''), [typing, setTyping] = useState(false);
+      const activeLang = CHAT_LANGUAGES.find(l => l.id === langId) || CHAT_LANGUAGES[0];
+
+      const speakText = (text, idx = null) => {
+        if (typeof window === 'undefined' || !('speechSynthesis' in window)) { notify?.('Text-to-Speech unavailable in this browser.', 'error'); return; }
+        window.speechSynthesis.cancel();
+        const utt = new SpeechSynthesisUtterance(text); utt.lang = activeLang.code; utt.rate = 0.98;
+        const voices = window.speechSynthesis.getVoices();
+        const v = voices.find(x => x.lang.toLowerCase().startsWith(activeLang.id)) || voices.find(x => x.lang.toLowerCase().includes(activeLang.code.slice(0, 2)));
+        if (v) utt.voice = v;
+        setSpeakingIdx(idx); utt.onend = () => setSpeakingIdx(null); utt.onerror = () => setSpeakingIdx(null);
+        window.speechSynthesis.speak(utt);
+      };
+
+      const buildLocalizedReply = (q) => {
+        const match = q.toUpperCase().match(/\b([A-Z0-9]{2})\s?(\d{2,4})\b/), fl = match ? flights.find(f => f.flightNumber.toUpperCase() === `${match[1]} ${match[2]}`) : null;
+        const avail = gates.filter(g => g.status === 'Available').map(g => g.gateNumber).slice(0, 4).join(', ') || 'B5', topPlan = recoveryPlans[0], wx = weatherRecords[7] || weatherRecords[0], delayedCnt = flights.filter(f => f.status === 'Delayed').length;
+        if (fl) {
+          const map = {
+            te: `విమానం ${fl.flightNumber} (${fl.source} నుండి ${fl.destination}): స్థితి ${fl.status}. గేట్ ${fl.gate}. అంచనా సమయం ${fl.estimatedDeparture}. కారణం: ${fl.disruptionReason}.`,
+            hi: `उड़ान ${fl.flightNumber} (${fl.source} से ${fl.destination}): स्थिति ${fl.status} है। गेट ${fl.gate}। अनुमानित प्रस्थान ${fl.estimatedDeparture}। कारण: ${fl.disruptionReason}।`,
+            ta: `விமானம் ${fl.flightNumber}: நிலை ${fl.status}. கேட் ${fl.gate}. நேரம் ${fl.estimatedDeparture}.`,
+            kn: `ವಿಮಾನ ${fl.flightNumber}: ಸ್ಥಿತಿ ${fl.status}. ಗೇಟ್ ${fl.gate}. ಸಮಯ ${fl.estimatedDeparture}.`,
+            ml: `ഫ്ലൈറ്റ് ${fl.flightNumber}: നില ${fl.status}. ഗേറ്റ് ${fl.gate}. സമയം ${fl.estimatedDeparture}.`,
+            mr: `फ्लाइट ${fl.flightNumber}: स्थिती ${fl.status}. गेट ${fl.gate}. वेळ ${fl.estimatedDeparture}.`,
+            bn: `ফ্লাইট ${fl.flightNumber}: অবস্থা ${fl.status}। গেট ${fl.gate}। সময় ${fl.estimatedDeparture}।`,
+            gu: `ફ્લાઇટ ${fl.flightNumber}: સ્થિતિ ${fl.status}. ગેટ ${fl.gate}. સમય ${fl.estimatedDeparture}.`,
+            pa: `ਫਲਾਈਟ ${fl.flightNumber}: ਸਥਿਤੀ ${fl.status}। ਗੇਟ ${fl.gate}। ਸਮਾਂ ${fl.estimatedDeparture}।`,
+            ur: `پرواز ${fl.flightNumber}: صورتحال ${fl.status}، گیٹ ${fl.gate}، وقت ${fl.estimatedDeparture}۔`,
+            ar: `الرحلة ${fl.flightNumber}: الحالة ${fl.status}، البوابة ${fl.gate}، الإقلاع ${fl.estimatedDeparture}.`,
+            es: `Vuelo ${fl.flightNumber} (${fl.source}→${fl.destination}): ${fl.status}. Puerta ${fl.gate}. Salida ${fl.estimatedDeparture}.`,
+            fr: `Vol ${fl.flightNumber} (${fl.source}→${fl.destination}) : ${fl.status}. Porte ${fl.gate}. Départ ${fl.estimatedDeparture}.`,
+            de: `Flug ${fl.flightNumber}: ${fl.status}. Gate ${fl.gate}. Abflug ${fl.estimatedDeparture}.`,
+            ja: `便名 ${fl.flightNumber}: ${fl.status}、ゲート ${fl.gate}、出発予定 ${fl.estimatedDeparture}。`,
+            zh: `航班 ${fl.flightNumber} 状态：${fl.status}，登机口 ${fl.gate}，预计起飞 ${fl.estimatedDeparture}。`
+          };
+          return map[langId] || `Flight ${fl.flightNumber} (${fl.source}→${fl.destination}) is ${fl.status}. Gate: ${fl.gate}. Est Dep: ${fl.estimatedDeparture}. Reason: ${fl.disruptionReason}.`;
+        }
+        if (q.toLowerCase().includes('gate')) {
+          return { te: `అందుబాటులో ఉన్న గేట్లు: ${avail}.`, hi: `उपलब्ध गेट: ${avail}।`, es: `Puertas disponibles: ${avail}.`, fr: `Portes disponibles : ${avail}.` }[langId] || `Available gates: ${avail}. AI recommends Terminal 2 Gate B5.`;
+        }
+        const recMap = {
+          en: `AI Voice Recommendation: ${delayedCnt} flights delayed under ${wx.condition}. Plan ${topPlan?.id} recommends reallocating aircraft to Gate ${topPlan?.alternativeGate || 'B5'}, opening extra T2 counters, and notifying passengers.`,
+          te: `AI వాయిస్ సిఫార్సు: ${wx.condition} కారణంగా ${delayedCnt} విమానాలు ఆలస్యం అయ్యాయి. గేట్ ${topPlan?.alternativeGate || 'B5'} కు మార్చండి మరియు టెర్మినల్ 2 కౌంటర్లను పెంచండి.`,
+          hi: `AI वॉयस अनुशंसा: ${wx.condition} के कारण ${delayedCnt} उड़ानें देरी से हैं। गेट ${topPlan?.alternativeGate || 'B5'} पर शिफ्ट करें और टर्मिनल 2 काउंटर बढ़ाएं।`,
+          ta: `AI குரல் பரிந்துரை: ${wx.condition} காரணமாக ${delayedCnt} விமானங்கள் தாமதம். கேட் ${topPlan?.alternativeGate || 'B5'} ஒதுக்கவும்.`,
+          kn: `AI ಧ್ವನಿ ಶಿಫಾರಸು: ${delayedCnt} ವಿಮಾನಗಳು ವಿಳಂಬವಾಗಿವೆ. ಗೇಟ್ ${topPlan?.alternativeGate || 'B5'} ಮೀಸಲಿಡಿ.`,
+          ml: `AI വോയ്‌സ് നിർദ്ദേശം: ${delayedCnt} വിമാനങ്ങൾ വൈകി. ഗേറ്റ് ${topPlan?.alternativeGate || 'B5'} ക്രമീകരിക്കുക.`,
+          mr: `AI व्हॉइस शिफारस: ${delayedCnt} विमाने उशिरा आहेत. गेट ${topPlan?.alternativeGate || 'B5'} आरक्षित करा.`,
+          bn: `AI ভয়েস সুপারিশ: ${delayedCnt}টি ফ্লাইট বিলম্বিত। গেট ${topPlan?.alternativeGate || 'B5'} বরাদ্দ করুন।`,
+          gu: `AI વૉઇસ ભલામણ: ${delayedCnt} ફ્લાઇટ મોડી છે. ગેટ ${topPlan?.alternativeGate || 'B5'} ફાળવો.`,
+          pa: `AI ਵਾਇਸ ਸਿਫਾਰਸ਼: ${delayedCnt} ਫਲਾਈਟਾਂ ਲੇਟ ਹਨ। ਗੇਟ ${topPlan?.alternativeGate || 'B5'} ਰਿਜ਼ਰਵ ਕਰੋ।`,
+          ur: `AI وائس سفارش: ${delayedCnt} پروازیں تاخیر کا شکار ہیں۔ گیٹ ${topPlan?.alternativeGate || 'B5'} مختص کریں۔`,
+          ar: `التوصية الصوتية: تأخر ${delayedCnt} رحلات. يوصى بالبوابة ${topPlan?.alternativeGate || 'B5'}.`,
+          es: `Recomendación de Voz IA: ${delayedCnt} vuelos retrasados. Reasigne a puerta ${topPlan?.alternativeGate || 'B5'} y abra mostradores T2.`,
+          fr: `Recommandation Vocale IA : ${delayedCnt} vols retardés. Réaffectez à la porte ${topPlan?.alternativeGate || 'B5'}.`,
+          de: `KI-Sprachempfehlung: ${delayedCnt} Flüge verspätet. Gate ${topPlan?.alternativeGate || 'B5'} zuweisen.`,
+          ja: `AI音声推奨：${delayedCnt}便が遅延中。ゲート${topPlan?.alternativeGate || 'B5'}への変更を推奨します。`,
+          zh: `AI语音建议：当前${delayedCnt}个航班延误。建议改配至${topPlan?.alternativeGate || 'B5'}登机口。`
+        };
+        return recMap[langId] || recMap.en;
+      };
+
+      const send = (t) => {
+        const q = (t ?? input).trim(); if (!q || typing) return;
+        setInput(''); setMessages(p => [...p, { role: 'user', text: q }]); setTyping(true);
+        setTimeout(() => {
+          const replyText = buildLocalizedReply(q);
+          setMessages(p => { const next = [...p, { role: 'bot', text: replyText }]; if (autoVoice) speakText(replyText, next.length - 1); return next; });
+          setTyping(false);
+        }, 360);
+      };
+
+      const triggerVoiceRecommendation = () => {
+        const recText = buildLocalizedReply('recommendation');
+        setMessages(p => { const next = [...p, { role: 'bot', text: recText }]; speakText(recText, next.length - 1); return next; });
+      };
+
+      const toggleMic = () => {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) { notify?.('Speech Recognition unsupported in this browser.', 'error'); return; }
+        const rec = new SR(); rec.lang = activeLang.code; rec.interimResults = false; setListening(true);
+        rec.onresult = (ev) => { const s = ev.results?.[0]?.[0]?.transcript; if (s) send(s); setListening(false); };
+        rec.onerror = () => { setListening(false); notify?.('Microphone unavailable.', 'error'); };
+        rec.onend = () => setListening(false); rec.start();
+      };
+
+      return (
+        <div className={`flex flex-col ${fullPage ? 'glass-panel rounded-2xl h-[calc(100vh-140px)] p-4' : 'h-full p-3'}`}>
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200/30 dark:border-slate-800">
+            <select value={langId} onChange={e => { const nid = e.target.value; setLangId(nid); const l = CHAT_LANGUAGES.find(x => x.id === nid); if (l) setMessages(p => [...p, { role: 'bot', text: l.greeting }]); }} className="px-2 py-1 rounded-lg bg-slate-100 dark:bg-navy-900 text-[11px] font-semibold max-w-[175px]">
+              {CHAT_LANGUAGES.map(l => <option key={l.id} value={l.id}>{l.label}</option>)}
+            </select>
+            <div className="flex items-center gap-1.5">
+              <button type="button" onClick={() => setAutoVoice(!autoVoice)} className={`btn-smooth px-2 py-1 rounded-lg text-[10px] font-bold flex items-center gap-1 ${autoVoice ? 'bg-emerald-600 text-white' : 'bg-slate-200 dark:bg-navy-800'}`}><Icon name="volume" className="w-3 h-3" /> {autoVoice ? 'Voice On' : 'Muted'}</button>
+              <button type="button" onClick={triggerVoiceRecommendation} className="btn-smooth px-2.5 py-1 rounded-lg bg-purple-600 text-white text-[10px] font-bold">Voice Recommendation</button>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-1.5 py-2">{['Status of VY 102?', 'Available gates?', 'AI Voice Recommendation'].map((q, i) => <button key={i} onClick={() => q.includes('Voice') ? triggerVoiceRecommendation() : send(q)} className="px-2 py-1 rounded-lg bg-sky-500/15 text-sky-400 text-[10px] font-semibold">{q}</button>)}</div>
+          <div className="flex-1 overflow-y-auto space-y-2 py-2">
+            {messages.map((m, i) => (
+              <div key={i} className={`flex flex-col ${m.role === 'user' ? 'items-end' : 'items-start'}`}>
+                <div className={`max-w-[88%] px-3 py-2 rounded-2xl text-xs ${m.role === 'user' ? 'bg-sky-600 text-white' : 'bg-slate-200/85 dark:bg-navy-900'}`}>
+                  <div>{m.text}</div>
+                  {m.role === 'bot' && <button type="button" onClick={() => speakingIdx === i ? (window.speechSynthesis?.cancel(), setSpeakingIdx(null)) : speakText(m.text, i)} className="mt-1 inline-flex items-center gap-1 text-[10px] text-sky-500 dark:text-sky-300 font-semibold hover:underline"><Icon name="volume" className="w-3 h-3" /> {speakingIdx === i ? 'Stop' : `Speak (${activeLang.id.toUpperCase()})`}</button>}
+                </div>
+              </div>
+            ))}
+            {typing && <div className="flex gap-1 px-3 py-2"><span className="w-1.5 h-1.5 rounded-full bg-sky-500 typing-dot-1" /><span className="w-1.5 h-1.5 rounded-full bg-sky-500 typing-dot-2" /><span className="w-1.5 h-1.5 rounded-full bg-sky-500 typing-dot-3" /></div>}
+          </div>
+          <form onSubmit={e => { e.preventDefault(); send(); }} className="pt-2 flex gap-1.5">
+            <button type="button" onClick={toggleMic} title="Speak Query" className={`btn-smooth px-2.5 py-2 rounded-xl text-white flex items-center justify-center ${listening ? 'bg-rose-600 animate-pulse' : 'bg-indigo-600'}`}><Icon name="mic" className="w-4 h-4" /></button>
+            <input value={input} onChange={e => setInput(e.target.value)} placeholder={`Ask in ${activeLang.label}...`} className="flex-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-navy-900 text-xs" />
+            <button className="btn-smooth px-3.5 py-2 rounded-xl bg-sky-600 text-white text-xs font-bold">Send</button>
+          </form>
+        </div>
+      );
+    }
+
+    function AlertCentrePage({ alerts, setAlerts, notify }) {
+      const [sev, setSev] = useState('All');
+      return (
+        <div className="space-y-4">
+          <div className="flex justify-between items-center"><div className="glass-dark px-4 py-2.5 rounded-2xl text-white"><h2 className="text-lg font-bold">Alert Centre ({alerts.filter(a => !a.read).length} Unread)</h2></div><button onClick={() => { setAlerts(p => p.map(a => ({ ...a, read: true }))); notify('All read.'); }} className="px-3 py-1.5 rounded-xl bg-sky-500 text-white text-xs font-semibold">Mark All Read</button></div>
+          <div className="flex gap-2">{['All', 'Critical', 'High', 'Moderate'].map(c => <button key={c} onClick={() => setSev(c)} className={`px-3 py-1.5 rounded-xl text-xs font-semibold ${sev === c ? 'bg-sky-500 text-white' : 'glass-panel'}`}>{c}</button>)}</div>
+          <div className="space-y-2.5">{alerts.filter(a => sev === 'All' || a.severity === sev).map(a => <div key={a.id} className="glass-panel rounded-2xl p-4 flex justify-between items-center gap-3 text-xs"><div><div className="text-slate-400">{a.category} • {a.severity}</div><div className="font-bold text-sm">{a.title}</div><div>{a.message}</div></div><button onClick={() => { setAlerts(p => p.map(x => x.id === a.id ? { ...x, resolved: true, read: true } : x)); notify(`Resolved ${a.id}`); }} className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-semibold">{a.resolved ? 'Resolved ✓' : 'Resolve'}</button></div>)}</div>
+        </div>
+      );
+    }
+
+    function DecisionSupportPage({ setActivePage, notify }) {
+      return (
+        <div className="space-y-4">
+          <div className="glass-dark px-4 py-2.5 rounded-2xl text-white inline-block"><h2 className="text-lg font-bold">Executive Decision Support</h2></div>
+          <div className="grid md:grid-cols-2 gap-4 text-xs"><div className="glass-panel rounded-2xl p-4 border-l-4 border-l-emerald-500"><b>#1 Covered T2 Gate B5 + Fog Guidance</b><div>Recovery: 35m • Delay Cut: -62%</div></div><div className="glass-panel rounded-2xl p-4 border-l-4 border-l-sky-500"><b>#2 Staggered Pushback Sequencing</b><div>Recovery: 65m • Delay Cut: -48%</div></div></div>
+          <button onClick={() => { notify('Opening Recovery...'); setActivePage('recovery'); }} className="px-4 py-2 rounded-xl bg-purple-600 text-white text-xs font-semibold">Open Recovery Approval →</button>
+        </div>
+      );
+    }
+
+    function ReportsAnalyticsPage({ stats, flights, darkMode, chartAnimDur, notify }) {
+      const [al, setAl] = useState('All'), tc = darkMode ? '#cbd5e1' : '#334155', scoped = al === 'All' ? flights : flights.filter(f => f.airline === al);
+      const barData = { labels: AIRLINES.map(a => a.name), datasets: [{ label: 'Delayed', data: AIRLINES.map(a => scoped.filter(f => f.airline === a.name && f.status === 'Delayed').length), backgroundColor: '#F59E0B' }] };
+      return (
+        <div className="space-y-4">
+          <div className="flex justify-between items-center"><div className="glass-dark px-4 py-2.5 rounded-2xl text-white"><h2 className="text-lg font-bold">Reports & Analytics</h2></div><button onClick={() => { window.print(); notify('Print dialog opened.'); }} className="px-3 py-2 rounded-xl bg-purple-600 text-white text-xs font-semibold no-print">Print / PDF</button></div>
+          <div className="glass-panel rounded-2xl p-4"><ChartCanvas type="bar" data={barData} animDuration={chartAnimDur} height={200} options={{ scales: { x: { ticks: { color: tc } }, y: { ticks: { color: tc } } } }} /></div>
+        </div>
+      );
+    }
+
+    function AdminManagementPage({ usersList, setUsersList, activityLogs, loadDemoScenario, runVY102FogSimulation, canApproveOps, notify }) {
+      return (
+        <div className="space-y-4">
+          <div className="flex justify-between items-center"><div className="glass-dark px-4 py-2.5 rounded-2xl text-white"><h2 className="text-lg font-bold">Admin Management</h2></div><div className="flex gap-2"><button onClick={() => loadDemoScenario(false)} className="px-3 py-2 rounded-xl glass-panel text-xs font-semibold">Reset Data</button><button onClick={runVY102FogSimulation} className="px-3 py-2 rounded-xl bg-amber-600 text-white text-xs font-semibold">VY 102 Fog Sim</button></div></div>
+          <div className="grid lg:grid-cols-2 gap-4 text-xs"><div className="glass-panel rounded-2xl p-4 space-y-2">{usersList.map(u => <div key={u.id} className="flex justify-between p-2 rounded-xl bg-slate-100/70 dark:bg-navy-900/80"><span><b>{u.name}</b></span><select value={u.role} onChange={e => { if (!canApproveOps) { notify('Manager required', 'error'); return; } setUsersList(p => p.map(x => x.id === u.id ? { ...x, role: e.target.value } : x)); }} className="p-1 rounded bg-white dark:bg-navy-800"><option>Super Admin</option><option>Airport Manager</option><option>Airline Manager</option><option>Ground Staff</option><option>Passenger</option></select></div>)}</div><div className="glass-panel rounded-2xl p-4 space-y-2 max-h-72 overflow-y-auto">{activityLogs.map(l => <div key={l.id} className="p-2 rounded-xl bg-slate-100/70 dark:bg-navy-900/80 flex justify-between"><span><b>{l.actor}:</b> {l.action}</span><span className="text-slate-400">{l.time}</span></div>)}</div></div>
+        </div>
+      );
+    }
+
+    function SettingsPage({ settings, setSettings, darkMode, setDarkMode, notify }) {
+      return (
+        <div className="space-y-4 max-w-3xl">
+          <div className="glass-dark px-4 py-2.5 rounded-2xl text-white inline-block"><h2 className="text-lg font-bold">Settings</h2></div>
+          <div className="glass-panel rounded-2xl p-5 space-y-3 text-xs">
+            <div className="flex justify-between items-center"><span>Theme Mode</span><button onClick={() => setDarkMode(!darkMode)} className="px-3 py-1.5 rounded-xl bg-sky-600 text-white font-semibold">{darkMode ? 'Light Mode' : 'Dark Mode'}</button></div>
+            <div className="flex justify-between items-center"><span>Animations</span><button onClick={() => setSettings(s => ({ ...s, animationsEnabled: !s.animationsEnabled }))} className={`px-3 py-1.5 rounded-xl text-white font-semibold ${settings.animationsEnabled ? 'bg-emerald-600' : 'bg-slate-500'}`}>{settings.animationsEnabled ? 'Enabled' : 'Reduced Motion'}</button></div>
+            <input type="password" value={settings.geminiApiKey} onChange={e => setSettings({ ...settings, geminiApiKey: e.target.value })} placeholder="Optional Gemini API Key" className="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-navy-900" />
+            <button onClick={() => notify('Settings saved.')} className="px-4 py-2 rounded-xl bg-sky-500 text-white font-semibold">Save Settings</button>
+          </div>
+        </div>
+      );
+    }
+
+    // ==================== 19. STRENGTHWITHIN SECTION (CENTERED MODAL + GRAPH DETAILS) ====================
+    function StrengthWithinSection({
+      flights, gates, disruptions, resources, setResources, weatherRecords, recoveryPlans, setRecoveryPlans,
+      alerts, setAlerts, stats, user, canApproveOps, settings, darkMode, chartAnimDur, notify, logActivity, setActivePage
+    }) {
+      const [tab, setTab] = useState('overview'), [modal, setModal] = useState(null), [searchQ, setSearchQ] = useState(''), [refreshing, setRefreshing] = useState(false);
+
+      const [departments, setDepartments] = useState([
+        { id: 'DEP-1', name: 'Airline Operations', lead: 'Rajesh Khanna', status: 'High Load', staffOnDuty: 18, incidents: ['AI 302 Inbound Hold', 'VY 102 Slot Shift'], tasks: [{ id: 'T1', title: 'Authorize connecting pax rebookings', done: false }, { id: 'T2', title: 'Confirm crew FDTL clearance', done: true }] },
+        { id: 'DEP-2', name: 'Ground Handling', lead: 'Suresh Babu', status: 'Active Recovery', staffOnDuty: 24, incidents: ['T2 Gate B5 Tow', 'Ramp Pushback Queue'], tasks: [{ id: 'T3', title: 'Deploy Follow-Me Fog Van', done: false }, { id: 'T4', title: 'Pre-stage GPU at Gate B5', done: true }] },
+        { id: 'DEP-3', name: 'Passenger Services', lead: 'Meera Nair', status: 'Busy', staffOnDuty: 16, incidents: ['T2 Security Queue > 82%'], tasks: [{ id: 'T5', title: 'Issue meal & lounge vouchers', done: false }] },
+        { id: 'DEP-4', name: 'Baggage Management', lead: 'Karthik Varma', status: 'Warning', staffOnDuty: 14, incidents: ['T2 Carousel 4 Lag (+25m)'], tasks: [{ id: 'T6', title: 'Reroute transfer bags', done: false }] },
+        { id: 'DEP-5', name: 'Airport Administration', lead: 'Akash Borra', status: 'Monitoring', staffOnDuty: 8, incidents: ['RP-101 Recovery Sign-off'], tasks: [{ id: 'T7', title: 'Review safety & cost ledger', done: false }] }
+      ]);
+
+      const [congestionZones, setCongestionZones] = useState([
+        { id: 'CZ-1', name: 'T1 Check-In Hall', paxCount: 420, waitMins: 14, severity: 'Moderate', occupancy: 66, counters: '14/20', solution: 'Open 2 standby check-in counters.' },
+        { id: 'CZ-2', name: 'T2 Security & Immigration', paxCount: 640, waitMins: 29, severity: 'Critical', occupancy: 88, counters: '9/12', solution: 'Deploy 3 screening staff & Fast-Track Lane 4.' },
+        { id: 'CZ-3', name: 'T2 Gates B1–B7 Lounge', paxCount: 510, waitMins: 19, severity: 'High', occupancy: 79, counters: '6/7', solution: 'Disperse pax toward Gate B5 lounge.' },
+        { id: 'CZ-4', name: 'T3 Baggage Claim Belt 4', paxCount: 310, waitMins: 22, severity: 'High', occupancy: 76, counters: '4/6', solution: 'Dispatch Passenger Care to Carousel 4.' }
+      ]);
+
+      const [integrations, setIntegrations] = useState([
+        { id: 'INT-1', name: 'Flight Info (AODB / FIDS)', source: 'Simulated AODB Feed', status: 'Connected', mode: 'Simulated', lastSync: '4s ago', errors: 'None', history: ['Synced 50 flights', 'Synced gate updates'] },
+        { id: 'INT-2', name: 'Aviation Weather (METAR / Open-Meteo)', source: settings.liveWeatherMode ? 'Open-Meteo Live' : 'Simulated METAR', status: 'Connected', mode: settings.liveWeatherMode ? 'Live' : 'Simulated', lastSync: '1m ago', errors: 'None', history: ['Parsed visibility & wind'] },
+        { id: 'INT-3', name: 'Airline Schedules & Rebooking', source: 'Simulated GDS', status: 'Connected', mode: 'Simulated', lastSync: '12s ago', errors: 'None', history: ['Verified alt flight seats'] },
+        { id: 'INT-4', name: 'Notification Gateway (SMS/Email/App)', source: 'Simulated Queue', status: 'Connected', mode: 'Simulated', lastSync: '6s ago', errors: 'None', history: ['Queued multilingual alerts'] },
+        { id: 'INT-5', name: 'Baggage Tracking (RFID / BHS)', source: 'Simulated BHS', status: 'Degraded', mode: 'Outdated (3m lag)', lastSync: '3m ago', errors: 'Carousel 4 scanner latency', history: ['Retry scheduled'] },
+        { id: 'INT-6', name: 'Ground Resource & Stand Allocator', source: 'Simulated IoT', status: 'Connected', mode: 'Simulated', lastSync: '9s ago', errors: 'None', history: ['Updated 24 ground units'] }
+      ]);
+
+      const curWx = weatherRecords[7] || weatherRecords[0];
+      const delayedList = flights.filter(f => f.status === 'Delayed'), cancelledList = flights.filter(f => f.status === 'Cancelled'), activeDisList = disruptions.filter(d => d.status === 'Active');
+
+      const aiPredictions = useMemo(() => flights.slice(0, 6).map((f, idx) => {
+        const prob = Math.min(96, f.status === 'Delayed' ? 86 : f.status === 'Cancelled' ? 92 : 34 + idx * 7);
+        return { id: `PRD-${f.flightNumber}`, flight: f, severity: prob >= 75 ? 'Critical' : prob >= 55 ? 'High' : 'Moderate', probability: prob, estDuration: f.delayDuration > 0 ? f.delayDuration : Math.round(prob * 0.38), confidence: 82 + (idx % 12), factors: [`${curWx.condition} (Vis ${curWx.visibility}km)`, `Gate ${f.gate} congestion`, 'Inbound rotation lag'], preventiveActions: [`Pre-reserve Gate ${gates.find(g => g.status === 'Available')?.gateNumber || 'B5'}`, 'Pre-stage crew 15m prior', `Send advisory to ${f.passengerCount} pax`] };
+      }), [flights, curWx, gates]);
+
+      const financialData = useMemo(() => {
+        const dMins = flights.reduce((s, f) => s + f.delayDuration, 0), cCnt = cancelledList.length;
+        const fuel = dMins * 85, pax = stats.affectedPax * 28, cancel = cCnt * 4800, ground = resources.reduce((s, r) => s + r.assignedUnits * 140, 0), total = fuel + pax + cancel + ground;
+        return { total, savings: Math.round(total * 0.34), categories: [{ name: 'Delay Fuel & Crew', amount: fuel, formula: `${dMins}m × $85/min`, ops: `${stats.delayed} delayed`, savings: Math.round(fuel * 0.38) }, { name: 'Pax Care & Vouchers', amount: pax, formula: `${stats.affectedPax} pax × $28`, ops: 'Meals & rebooking', savings: Math.round(pax * 0.28) }, { name: 'Cancellations', amount: cancel, formula: `${cCnt} × $4,800`, ops: 'Slot recovery', savings: Math.round(cancel * 0.30) }, { name: 'Ground Overtime', amount: ground, formula: 'Active units × $140', ops: `${resources.length} pools`, savings: Math.round(ground * 0.25) }] };
+      }, [flights, cancelledList.length, stats, resources]);
+
+      const ModalGraphDetails = ({ item }) => {
+        const tc = darkMode ? '#cbd5e1' : '#334155';
+        const cfg = useMemo(() => {
+          if (item.type === 'kpi' && item.key === 'total') return { label: 'Flight Punctuality Mix', type: 'doughnut', data: { labels: ['On Time', 'Delayed', 'Cancelled'], datasets: [{ data: [stats.onTime, stats.delayed, stats.cancelled], backgroundColor: ['#22C55E', '#F59E0B', '#EF4444'] }] } };
+          if (item.type === 'kpi' && item.key === 'delayed') return { label: 'Delay Mins per Flight', type: 'bar', data: { labels: delayedList.slice(0, 6).map(f => f.flightNumber), datasets: [{ label: 'Delay (m)', data: delayedList.slice(0, 6).map(f => f.delayDuration), backgroundColor: '#F59E0B' }] } };
+          if (item.type === 'kpi' && item.key === 'cancelled') return { label: 'Impacted Pax (Cancelled)', type: 'bar', data: { labels: cancelledList.slice(0, 6).map(f => f.flightNumber), datasets: [{ label: 'Passengers', data: cancelledList.slice(0, 6).map(f => f.passengerCount), backgroundColor: '#EF4444' }] } };
+          if (item.type === 'kpi' && item.key === 'disruptions') return { label: 'Affected Flights by Disruption', type: 'bar', data: { labels: activeDisList.map(d => d.category), datasets: [{ label: 'Flights', data: activeDisList.map(d => d.affectedFlightsCount), backgroundColor: '#F97316' }] } };
+          if ((item.type === 'kpi' && item.key === 'recommendations') || item.type === 'plan') return { label: 'Before vs After AI Recovery (m)', type: 'bar', data: { labels: ['Avg Delay', 'Pax Wait', 'Recovery'], datasets: [{ label: 'Before', data: [stats.avgDelay || 45, 52, 130], backgroundColor: '#EF4444' }, { label: 'After AI', data: [Math.round((stats.avgDelay || 45) * 0.4), 22, 55], backgroundColor: '#22C55E' }] } };
+          if (item.type === 'prediction') return { label: 'Contributing Risk Factors (%)', type: 'bar', data: { labels: ['Weather', 'Gate Overlap', 'Inbound Lag'], datasets: [{ label: 'Impact %', data: [48, 30, 22], backgroundColor: ['#A855F7', '#38BDF8', '#F59E0B'] }] } };
+          if (item.type === 'cascade') return { label: 'Cascading Delay Spread (m)', type: 'line', data: { labels: ['Inbound', 'Flight', 'Ramp', 'Conn', 'Bag', 'Recovery'], datasets: [{ label: 'Delay (m)', data: [18, 35, 48, 62, 55, 20], borderColor: '#F59E0B', fill: true, backgroundColor: 'rgba(245,158,11,0.18)', tension: 0.35 }] } };
+          if (item.type === 'finance') return { label: 'Cost vs AI Savings ($)', type: 'bar', data: { labels: [item.data.name, 'Avg Category'], datasets: [{ label: 'Cost ($)', data: [item.data.amount, Math.round(financialData.total / 4)], backgroundColor: '#F59E0B' }, { label: 'Savings ($)', data: [item.data.savings, Math.round(financialData.savings / 4)], backgroundColor: '#22C55E' }] } };
+          if (item.type === 'weather') return { label: 'Hourly Rainfall & Wind', type: 'line', data: { labels: weatherRecords.slice(0, 8).map(w => w.time), datasets: [{ label: 'Rain (mm)', data: weatherRecords.slice(0, 8).map(w => w.rainfall), borderColor: '#38BDF8', tension: 0.35 }, { label: 'Wind (km/h)', data: weatherRecords.slice(0, 8).map(w => w.windSpeed), borderColor: '#F59E0B', tension: 0.35 }] } };
+          if (item.type === 'zone') return { label: 'Occupancy % & Wait Time', type: 'bar', data: { labels: ['Occupancy %', 'Wait (m)', 'Post-Counter (m)'], datasets: [{ label: 'Metric', data: [item.data.occupancy, item.data.waitMins, Math.max(5, item.data.waitMins - 8)], backgroundColor: ['#EF4444', '#F59E0B', '#22C55E'] }] } };
+          if (item.type === 'department') { const dDone = item.data.tasks.filter(t => t.done).length; return { label: 'Tasks & Staff On Duty', type: 'doughnut', data: { labels: ['Done', 'Pending', 'Staff'], datasets: [{ data: [dDone, item.data.tasks.length - dDone, item.data.staffOnDuty], backgroundColor: ['#22C55E', '#F59E0B', '#38BDF8'] }] } }; }
+          if (item.type === 'resource') return { label: 'Resource Pool Utilization', type: 'doughnut', data: { labels: ['Assigned', 'Free'], datasets: [{ data: [item.data.assignedUnits, item.data.totalUnits - item.data.assignedUnits], backgroundColor: ['#0EA5E9', '#22C55E'] }] } };
+          if (item.type === 'flight') return { label: 'Flight Progress & Risk (%)', type: 'bar', data: { labels: ['Prep', 'Route %', 'Delay Risk'], datasets: [{ label: '%', data: [65, item.data.routeProgress || 40, item.data.delayDuration > 0 ? 78 : 18], backgroundColor: ['#38BDF8', '#22C55E', '#F59E0B'] }] } };
+          if (item.type === 'gate') return { label: 'Terminal Gate Status Mix', type: 'doughnut', data: { labels: ['Available', 'Occupied', 'Reserved'], datasets: [{ data: [gates.filter(g => g.status === 'Available').length, gates.filter(g => g.status === 'Occupied').length, gates.filter(g => g.status === 'Reserved').length], backgroundColor: ['#22C55E', '#EF4444', '#FBBF24'] }] } };
+          return { label: 'Sync & Alert Telemetry', type: 'bar', data: { labels: ['Healthy Feeds', 'Unread Alerts', 'Resolved'], datasets: [{ label: 'Count', data: [integrations.filter(i => i.status === 'Connected').length, alerts.filter(a => !a.read).length, alerts.filter(a => a.resolved).length], backgroundColor: ['#22C55E', '#EF4444', '#38BDF8'] }] } };
+        }, [item]);
+        return (
+          <div className="p-3.5 rounded-2xl bg-slate-100/75 dark:bg-navy-900/85 border border-sky-400/20 space-y-2">
+            <div className="text-[11px] font-bold text-sky-400 uppercase">{cfg.label}</div>
+            <ChartCanvas type={cfg.type} data={cfg.data} animDuration={Math.min(350, chartAnimDur)} height={190} options={cfg.type === 'doughnut' ? {} : { scales: { x: { ticks: { color: tc, font: { size: 9 } } }, y: { ticks: { color: tc, font: { size: 9 } } } } }} />
+          </div>
+        );
+      };
+
+      const ClickableFinancialChart = () => {
+        const cRef = useRef(null), instRef = useRef(null), tc = darkMode ? '#cbd5e1' : '#334155';
+        useEffect(() => {
+          if (!cRef.current) return;
+          if (instRef.current) instRef.current.destroy();
+          instRef.current = new Chart(cRef.current, {
+            type: 'bar',
+            data: { labels: financialData.categories.map(c => c.name), datasets: [{ label: 'Est. Cost ($)', data: financialData.categories.map(c => c.amount), backgroundColor: '#F59E0B' }, { label: 'Est. Savings ($)', data: financialData.categories.map(c => c.savings), backgroundColor: '#22C55E' }] },
+            options: { responsive: true, maintainAspectRatio: false, animation: { duration: Math.min(350, chartAnimDur) }, onClick: (_, els) => { if (els?.length > 0) { const cat = financialData.categories[els[0].index]; if (cat) setModal({ type: 'finance', title: `Cost Breakdown: ${cat.name}`, data: cat }); } }, scales: { x: { ticks: { color: tc, font: { size: 10 } } }, y: { ticks: { color: tc, font: { size: 10 } } } } }
+          });
+          return () => { if (instRef.current) instRef.current.destroy(); };
+        }, [financialData, darkMode, chartAnimDur]);
+        return <div className="h-52 relative cursor-pointer"><canvas ref={cRef} /></div>;
+      };
+
+      const triggerRefresh = () => { setRefreshing(true); setTimeout(() => { setRefreshing(false); notify('StrengthWithin telemetry synchronized.'); }, 300); };
+      const approveOrRejectPlan = (plan, nextStatus) => { if (!canApproveOps) { notify(`Denied: "${user?.role}" cannot approve plans.`, 'error'); return; } setRecoveryPlans(p => p.map(x => x.id === plan.id ? { ...x, status: nextStatus, approvedBy: nextStatus === 'Approved' ? `${user.name} (${user.role})` : null } : x)); logActivity(`StrengthWithin: ${nextStatus} ${plan.id}`); notify(`Plan ${plan.id} ${nextStatus}.`); setModal(null); };
+      const toggleDeptTask = (depId, taskId) => { setDepartments(p => p.map(d => d.id !== depId ? d : { ...d, tasks: d.tasks.map(t => t.id === taskId ? { ...t, done: !t.done } : t) })); notify('Task updated.'); };
+      const deployHotspotCounters = (zId) => { setCongestionZones(p => p.map(z => z.id === zId ? { ...z, occupancy: Math.max(38, z.occupancy - 14), waitMins: Math.max(6, z.waitMins - 8), severity: 'Moderate' } : z)); logActivity(`Deployed counters at ${zId}`); notify('Standby counters deployed.'); setModal(null); };
+      const adjustRes = (rId, delta) => { setResources(p => p.map(r => { if (r.id !== rId) return r; const next = Math.max(0, Math.min(r.totalUnits, r.assignedUnits + delta)); return { ...r, assignedUnits: next, status: next / r.totalUnits > 0.85 ? 'Shortage Alert' : 'Available' }; })); notify('Resource updated.'); };
+      const syncIntegrations = () => { setIntegrations(p => p.map(i => ({ ...i, status: 'Connected', mode: i.id === 'INT-2' && settings.liveWeatherMode ? 'Live' : 'Simulated', lastSync: 'Just now', errors: 'None' }))); notify('All data feeds synced.'); };
+
+      const CASCADE_NODES = [
+        { id: 'N1', x: 85, y: 105, title: 'Inbound Hold', sub: curWx.condition, color: '#0284c7', impact: `Weather slowing approach (${curWx.visibility}km vis).`, rec: 'Activate CAT-III & standby tow.' },
+        { id: 'N2', x: 270, y: 50, title: flights[0]?.flightNumber || 'VY 102', sub: `${flights[0]?.status} (+${flights[0]?.delayDuration}m)`, color: '#d97706', impact: `${flights[0]?.passengerCount} pax; Gate ${flights[0]?.gate}.`, rec: 'Reserve Gate B5 & stagger pushback.' },
+        { id: 'N3', x: 270, y: 160, title: 'Gate & Ramp', sub: 'Turnaround Lag', color: '#7c3aed', impact: '35-min apron equipment bottleneck.', rec: 'Assign reserve ground crew #2.' },
+        { id: 'N4', x: 475, y: 50, title: 'Connecting Pax', sub: '28 Transfer Risk', color: '#dc2626', impact: 'Tight MCT window for outbound transfers.', rec: 'Hold connecting gate or auto-rebook.' },
+        { id: 'N5', x: 475, y: 160, title: 'Baggage Belt 4', sub: '+25m Sorter Lag', color: '#b45309', impact: 'Transfer ULD loading delayed.', rec: 'Dispatch priority baggage cart.' },
+        { id: 'N6', x: 675, y: 105, title: 'AI Recovery', sub: 'RP-101 Ready', color: '#16a34a', impact: 'Reduces delay cascade by 62%.', rec: 'Authorize in Recovery tab.' }
+      ];
+
+      return (
+        <div className="space-y-5 relative">
+          <div className="flex flex-wrap justify-between items-center gap-3">
+            <div className="glass-dark px-4 py-3 rounded-2xl text-white">
+              <div className="flex items-center gap-2"><h2 className="text-lg font-bold">StrengthWithin — AeroRecover AI Interactive Suite</h2><span className="px-2 py-0.5 rounded-full bg-sky-500/25 text-sky-300 text-[10px] font-bold">SIMULATED OPS</span></div>
+              <p className="text-[11px] text-sky-200">Click anything inside StrengthWithin to view centered operational details & live graphs</p>
+            </div>
+            <div className="flex items-center gap-2 text-xs">
+              <input value={searchQ} onChange={e => setSearchQ(e.target.value)} placeholder="Filter StrengthWithin..." className="px-3 py-2 rounded-xl glass-panel w-44" />
+              <button onClick={triggerRefresh} className="btn-smooth px-3 py-2 rounded-xl bg-sky-600 text-white font-semibold">{refreshing ? 'Syncing...' : 'Sync Telemetry'}</button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 text-xs">
+            {[
+              { key: 'total', label: 'Total Flights', val: stats.total, sub: 'Click schedule & chart', color: 'border-l-sky-500 text-sky-400' },
+              { key: 'delayed', label: 'Delayed Flights', val: stats.delayed, sub: `Avg +${stats.avgDelay}m • Click graph`, color: 'border-l-amber-500 text-amber-400' },
+              { key: 'cancelled', label: 'Cancelled Flights', val: stats.cancelled, sub: 'Click alts & graph', color: 'border-l-rose-500 text-rose-400' },
+              { key: 'disruptions', label: 'Active Disruptions', val: activeDisList.length, sub: 'Click severity & graph', color: 'border-l-orange-500 text-orange-400' },
+              { key: 'recommendations', label: 'AI Recommendations', val: recoveryPlans.length, sub: 'Click plans & graph', color: 'border-l-purple-500 text-purple-400' }
+            ].map(k => (
+              <button key={k.key} onClick={() => setModal({ type: 'kpi', key: k.key, title: k.label })} className={`glass-panel card-hover btn-smooth text-left rounded-2xl p-3.5 border-l-4 ${k.color}`}>
+                <div className="text-[11px] text-slate-400">{k.label}</div>
+                <div className="text-2xl font-extrabold mt-0.5"><AnimatedNumber value={k.val} /></div>
+                <div className="text-[10px] text-sky-400 mt-1">{k.sub} →</div>
+              </button>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            {[['overview', 'Interactive Airfield Map'], ['prediction', 'AI Prediction & Cascade Graph'], ['recovery', 'Recovery Plans & Financials'], ['weather', 'Weather & Congestion Heatmap'], ['coordination', 'Departments & Resources'], ['integrations', 'Notifications & Data Sync']].map(([id, lbl]) => (
+              <button key={id} onClick={() => setTab(id)} className={`btn-smooth px-3.5 py-2 rounded-xl text-xs font-semibold ${tab === id ? 'bg-sky-600 text-white shadow' : 'glass-panel'}`}>{lbl}</button>
+            ))}
+          </div>
+
+          {refreshing ? (
+            <div className="grid md:grid-cols-3 gap-4">{[1, 2, 3].map(n => <div key={n} className="glass-panel rounded-2xl p-6 space-y-3"><div className="h-4 w-1/2 rounded bg-slate-400/30 skeleton-bar" /><div className="h-16 rounded bg-slate-400/20 skeleton-bar" /></div>)}</div>
+          ) : (
+            <div className="space-y-5 animate-enter">
+              {tab === 'overview' && (
+                <div className="glass-panel rounded-2xl p-4 space-y-3">
+                  <div className="flex justify-between items-center"><span className="text-sm font-bold">Interactive Airport Operations Map</span><span className="text-[11px] text-sky-400">Click aircraft, terminals, gates, baggage carousel, or ground vehicles</span></div>
+                  <div className="rounded-2xl border border-sky-400/25 bg-navy-950 p-4 text-white space-y-4">
+                    <div className="h-14 rounded-xl bg-slate-800 border border-slate-600 flex items-center justify-between px-4 text-xs">
+                      <span className="font-mono text-slate-300">RWY 09R / 27L • {curWx.condition}</span>
+                      <div className="flex gap-2">{flights.slice(0, 2).map(fl => <button key={fl.id} onClick={() => setModal({ type: 'flight', title: `Aircraft ${fl.flightNumber}`, data: fl })} className="btn-smooth px-3 py-1 rounded-full bg-amber-500 text-navy-950 font-bold flex items-center gap-1.5"><Icon name="plane" className="w-3.5 h-3.5" /> {fl.flightNumber} ({fl.status})</button>)}</div>
+                    </div>
+                    <div className="grid sm:grid-cols-3 gap-3 text-xs">
+                      {['Terminal 1', 'Terminal 2', 'Terminal 3'].map(term => (
+                        <div key={term} className="p-3 rounded-xl bg-navy-900/90 border border-sky-400/20 space-y-2">
+                          <button onClick={() => setModal({ type: 'zone', title: `${term} Congestion & Pax`, data: congestionZones.find(z => z.name.includes(term.replace('Terminal ', 'T'))) || congestionZones[0] })} className="font-bold text-sky-300 hover:underline w-full text-left flex justify-between"><span>{term}</span><span>Inspect →</span></button>
+                          <div className="grid grid-cols-2 gap-1.5">{gates.filter(g => g.terminal === term).slice(0, 4).map(g => <button key={g.id} onClick={() => setModal({ type: 'gate', title: `Gate ${g.gateNumber} (${g.terminal})`, data: g })} className={`btn-smooth p-1.5 rounded-lg text-[10px] font-bold border ${g.status === 'Occupied' ? 'bg-rose-500/20 border-rose-500 text-rose-300' : g.status === 'Reserved' ? 'bg-amber-500/20 border-amber-400 text-amber-300' : 'bg-emerald-500/20 border-emerald-500 text-emerald-300'}`}>{g.gateNumber}: {g.assignedFlight || g.status}</button>)}</div>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="flex flex-wrap gap-2 text-[11px]">
+                      <button onClick={() => setModal({ type: 'department', title: 'Baggage Carousel 4 Operations', data: departments[3] })} className="btn-smooth px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-300 font-semibold">Baggage Area: Carousel 4 (+25m)</button>
+                      {resources.slice(0, 3).map(r => <button key={r.id} onClick={() => setModal({ type: 'resource', title: r.name, data: r })} className="btn-smooth px-3 py-1.5 rounded-xl bg-sky-500/20 border border-sky-400/40 text-sky-200 font-semibold">{r.name} ({r.assignedUnits}/{r.totalUnits})</button>)}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {tab === 'prediction' && (
+                <div className="space-y-4">
+                  <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+                    {aiPredictions.filter(p => p.flight.flightNumber.toLowerCase().includes(searchQ.toLowerCase())).map(p => (
+                      <button key={p.id} onClick={() => setModal({ type: 'prediction', title: `AI Delay Prediction: ${p.flight.flightNumber}`, data: p })} className="glass-panel card-hover btn-smooth text-left rounded-2xl p-4 space-y-2 border-l-4 border-l-purple-500">
+                        <div className="flex justify-between font-bold"><span className="text-sky-400">{p.flight.flightNumber} ({p.flight.source}→{p.flight.destination})</span><span className={p.severity === 'Critical' ? 'text-rose-400' : 'text-amber-400'}>{p.severity}</span></div>
+                        <div className="flex justify-between"><span>Delay Prob: <b>{p.probability}%</b></span><span>Est: <b>+{p.estDuration}m</b></span><span>Conf: <b>{p.confidence}%</b></span></div>
+                        <div className="text-[11px] text-slate-400 truncate">Factor: {p.factors[0]}</div>
+                      </button>
+                    ))}
+                  </div>
+                  <div className="glass-panel rounded-2xl p-4 space-y-2">
+                    <div className="flex justify-between items-center text-xs"><span className="font-bold text-sm">Cascading Disruption Dependency Graph (Click Any Node)</span><span className="text-sky-400">Animated Propagation Links</span></div>
+                    <div className="overflow-x-auto"><svg viewBox="0 0 760 215" className="w-full min-w-[620px] h-52">{[[85, 105, 270, 50, '#38bdf8'], [85, 105, 270, 160, '#f59e0b'], [270, 50, 475, 50, '#ef4444'], [270, 160, 475, 160, '#a855f7'], [475, 50, 675, 105, '#22c55e'], [475, 160, 675, 105, '#22c55e']].map(([x1, y1, x2, y2, c], i) => <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke={c} strokeWidth="2.5" strokeDasharray="6 6" className="animate-dash" />)}{CASCADE_NODES.map(n => <g key={n.id} onClick={() => setModal({ type: 'cascade', title: `Cascade Node: ${n.title}`, data: n })} className="cursor-pointer"><rect x={n.x - 65} y={n.y - 24} width="130" height="48" rx="12" fill={n.color} opacity="0.92" /><text x={n.x} y={n.y - 3} textAnchor="middle" fill="#fff" fontSize="11" fontWeight="bold">{n.title}</text><text x={n.x} y={n.y + 13} textAnchor="middle" fill="#e2e8f0" fontSize="9.5">{n.sub}</text></g>)}</svg></div>
+                  </div>
+                </div>
+              )}
+
+              {tab === 'recovery' && (
+                <div className="space-y-4">
+                  <div className="grid md:grid-cols-2 gap-4 text-xs">
+                    {recoveryPlans.map(p => (
+                      <div key={p.id} onClick={() => setModal({ type: 'plan', title: `Recovery Plan ${p.id}`, data: p })} className="glass-panel card-hover cursor-pointer rounded-2xl p-4 space-y-2 border-l-4 border-l-emerald-500">
+                        <div className="flex justify-between font-bold"><span className="text-sky-400">{p.id} • {p.disruptionType}</span><span className={p.status === 'Approved' ? 'text-emerald-400' : 'text-amber-400'}>{p.status}</span></div>
+                        <div className="text-sm font-bold">{p.title}</div>
+                        <p className="text-slate-400">{p.summary}</p>
+                        <div className="grid grid-cols-3 gap-2 text-center bg-slate-100/70 dark:bg-navy-900/70 p-2 rounded-xl"><div><div className="text-slate-400">Recovery</div><b>{p.estRecoveryTime}</b></div><div><div className="text-slate-400">Pax Wait</div><b>{p.estPaxWait}</b></div><div><div className="text-slate-400">Gate</div><b>{p.alternativeGate.split(' ')[0]}</b></div></div>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="grid lg:grid-cols-12 gap-4">
+                    <div className="lg:col-span-5 space-y-2.5 text-xs">
+                      <div className="glass-panel rounded-2xl p-4 flex justify-between items-center"><div><div className="text-slate-400">Est. Disruption Cost</div><div className="text-2xl font-extrabold text-amber-400">${financialData.total.toLocaleString()}</div></div><div className="text-right"><div className="text-slate-400">Est. AI Savings</div><div className="text-xl font-extrabold text-emerald-400">${financialData.savings.toLocaleString()}</div></div></div>
+                      {financialData.categories.map(c => <button key={c.name} onClick={() => setModal({ type: 'finance', title: `Financial Metric: ${c.name}`, data: c })} className="glass-panel card-hover btn-smooth w-full text-left rounded-xl p-3 flex justify-between items-center"><span><b>{c.name}</b><div className="text-[10px] text-slate-400">{c.formula}</div></span><span className="font-bold text-amber-400">${c.amount.toLocaleString()}</span></button>)}
+                    </div>
+                    <div className="lg:col-span-7 glass-panel rounded-2xl p-4"><div className="flex justify-between text-xs font-bold mb-2"><span>Financial Breakdown (Click Any Bar for Centered Graph & Details)</span><span className="text-emerald-400">Safety Prioritized</span></div><ClickableFinancialChart /></div>
+                  </div>
+                </div>
+              )}
+
+              {tab === 'weather' && (
+                <div className="grid lg:grid-cols-12 gap-4">
+                  <button onClick={() => setModal({ type: 'weather', title: `Weather Intelligence: ${curWx.condition}`, data: curWx })} className="lg:col-span-5 glass-panel card-hover btn-smooth text-left rounded-2xl p-4 space-y-3 text-xs">
+                    <div className="flex justify-between items-center"><span className="text-sm font-bold">Weather Intelligence (Click Details)</span><span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/20 text-sky-400">{settings.liveWeatherMode ? 'LIVE OPEN-METEO' : 'SIMULATED METAR'}</span></div>
+                    <div className="flex justify-between items-center"><div><div className="text-2xl font-extrabold">{curWx.temp}°C • {curWx.condition}</div><div className="text-slate-400">Vis {curWx.visibility}km • Wind {curWx.windSpeed}km/h • Rain {curWx.rainfall}mm/hr</div></div><Icon name="cloud" className="w-10 h-10 text-sky-400" /></div>
+                    <div className="p-2.5 rounded-xl bg-amber-500/15 text-amber-400 font-semibold">Capacity Impact: {curWx.thunderProb > 50 ? 'Reduced (-30%)' : 'Normal'} • {delayedList.length} Flights Affected</div>
+                  </button>
+                  <div className="lg:col-span-7 glass-panel rounded-2xl p-4 space-y-3 text-xs">
+                    <div className="flex justify-between font-bold text-sm"><span>Terminal Congestion Heatmap & Pax Flow</span><span className="text-[11px] text-sky-400">Click hotspot</span></div>
+                    <div className="grid sm:grid-cols-2 gap-3">{congestionZones.map(z => <button key={z.id} onClick={() => setModal({ type: 'zone', title: z.name, data: z })} className={`card-hover btn-smooth text-left p-3 rounded-xl border-l-4 bg-slate-100/70 dark:bg-navy-900/80 space-y-1.5 ${z.occupancy >= 80 ? 'border-l-rose-500' : 'border-l-amber-500'}`}><div className="flex justify-between font-bold"><span>{z.name}</span><span className={z.occupancy >= 80 ? 'text-rose-400' : 'text-amber-400'}>{z.occupancy}%</span></div><div className="flex items-center gap-2 text-[11px] text-slate-400"><span>{z.paxCount} pax • Wait {z.waitMins}m</span><span className="inline-block w-14 h-1.5 bg-slate-700 rounded-full relative overflow-hidden"><span className="absolute top-0 left-0 w-2 h-1.5 rounded-full bg-sky-400 pax-flow-dot" /></span></div></button>)}</div>
+                  </div>
+                </div>
+              )}
+
+              {tab === 'coordination' && (
+                <div className="grid lg:grid-cols-2 gap-4 text-xs">
+                  <div className="glass-panel rounded-2xl p-4 space-y-2.5"><div className="font-bold text-sm">Department Coordination</div>{departments.map(d => <button key={d.id} onClick={() => setModal({ type: 'department', title: `${d.name} Coordination`, data: d })} className="card-hover btn-smooth w-full text-left p-3 rounded-xl bg-slate-100/70 dark:bg-navy-900/80 flex justify-between items-center"><div><div className="font-bold">{d.name}</div><div className="text-slate-400">Lead: {d.lead} • Staff: {d.staffOnDuty}</div></div><span className="px-2.5 py-1 rounded-full bg-sky-500/20 text-sky-400 font-bold">{d.status}</span></button>)}</div>
+                  <div className="glass-panel rounded-2xl p-4 space-y-2.5"><div className="font-bold text-sm">Intelligent Resource Allocation</div>{resources.slice(0, 6).map(r => { const pct = Math.round((r.assignedUnits / r.totalUnits) * 100); return <button key={r.id} onClick={() => setModal({ type: 'resource', title: r.name, data: r })} className="card-hover btn-smooth w-full text-left p-3 rounded-xl bg-slate-100/70 dark:bg-navy-900/80 space-y-1.5"><div className="flex justify-between font-bold"><span>{r.name} ({r.terminal})</span><span className={pct > 85 ? 'text-rose-400' : 'text-emerald-400'}>{r.assignedUnits}/{r.totalUnits} ({pct}%)</span></div><div className="h-2 rounded-full bg-slate-300/40 dark:bg-navy-800 overflow-hidden"><div className={`h-full transition-all duration-300 ${pct > 85 ? 'bg-rose-500' : 'bg-sky-500'}`} style={{ width: `${pct}%` }} /></div></button>; })}</div>
+                </div>
+              )}
+
+              {tab === 'integrations' && (
+                <div className="grid lg:grid-cols-2 gap-4 text-xs">
+                  <div className="glass-panel rounded-2xl p-4 space-y-2.5"><div className="flex justify-between items-center"><span className="font-bold text-sm">Real-Time Notification Center</span><span className="text-rose-400 font-bold">{alerts.filter(a => !a.read).length} Unread</span></div>{alerts.map(a => <button key={a.id} onClick={() => setModal({ type: 'alert', title: a.title, data: a })} className={`card-hover btn-smooth w-full text-left p-3 rounded-xl bg-slate-100/70 dark:bg-navy-900/80 border-l-4 ${!a.read ? 'border-l-rose-500' : 'border-l-emerald-500'}`}><div className="flex justify-between font-bold"><span>{a.category} • {a.severity}</span><span className="text-slate-400">{a.time}</span></div><div className="font-semibold mt-0.5">{a.title}</div></button>)}</div>
+                  <div className="glass-panel rounded-2xl p-4 space-y-2.5"><div className="flex justify-between items-center"><span className="font-bold text-sm">Centralized Data Integration</span><button onClick={syncIntegrations} className="px-2.5 py-1 rounded-lg bg-sky-600 text-white font-semibold">Sync All</button></div>{integrations.map(i => <button key={i.id} onClick={() => setModal({ type: 'integration', title: i.name, data: i })} className="card-hover btn-smooth w-full text-left p-3 rounded-xl bg-slate-100/70 dark:bg-navy-900/80 flex justify-between items-center"><div><div className="font-bold">{i.name}</div><div className="text-slate-400">{i.source} • {i.lastSync}</div></div><span className={`px-2 py-0.5 rounded-full font-bold ${i.mode.includes('Live') ? 'bg-emerald-500/20 text-emerald-400' : i.mode.includes('Outdated') ? 'bg-rose-500/20 text-rose-400' : 'bg-sky-500/20 text-sky-400'}`}>{i.mode}</span></button>)}</div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* CENTERED MODAL WITH DETAILS + LIVE GRAPH */}
+          {modal && (
+            <div onClick={() => setModal(null)} className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+              <div onClick={e => e.stopPropagation()} className="w-full max-w-3xl max-h-[88vh] glass-panel rounded-2xl p-6 overflow-y-auto space-y-4 text-xs animate-modal shadow-2xl border border-sky-400/30">
+                <div className="flex justify-between items-center border-b border-slate-300/30 dark:border-slate-700 pb-3">
+                  <div><div className="text-[10px] uppercase tracking-wider text-sky-400 font-bold">StrengthWithin Center Inspector & Analytics</div><h3 className="text-base font-bold">{modal.title}</h3></div>
+                  <button onClick={() => setModal(null)} className="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-navy-800"><Icon name="x" /></button>
+                </div>
+
+                <div className="grid md:grid-cols-2 gap-4 items-start">
+                  <div className="space-y-2.5 max-h-[56vh] overflow-y-auto pr-1">
+                    {modal.type === 'kpi' && modal.key === 'total' && flights.slice(0, 10).map(f => <div key={f.id} className="p-2.5 rounded-xl bg-slate-100/70 dark:bg-navy-900/80 flex justify-between"><div><b className="text-sky-400">{f.flightNumber}</b> ({f.airline})<div>{f.source}→{f.destination} • {f.scheduledDeparture}/{f.estimatedDeparture} • Gate {f.gate}</div></div><span className="font-bold">{f.status}</span></div>)}
+                    {modal.type === 'kpi' && modal.key === 'delayed' && delayedList.map(f => <div key={f.id} className="p-3 rounded-xl bg-amber-500/15 space-y-1"><div className="flex justify-between font-bold"><span>{f.flightNumber} (+{f.delayDuration}m)</span><span>{f.passengerCount} pax</span></div><div>Reason: {f.disruptionReason} • Est Dep: {f.estimatedDeparture}</div><div className="text-emerald-400">AI Rec: Gate B5 Reallocation & Pax Notify</div></div>)}
+                    {modal.type === 'kpi' && modal.key === 'cancelled' && cancelledList.map(f => <div key={f.id} className="p-3 rounded-xl bg-rose-500/15 space-y-1"><div className="flex justify-between font-bold"><span>{f.flightNumber}</span><span>Est Cost: $4,800</span></div><div>Reason: {f.disruptionReason} • Pax: {f.passengerCount} • Alt: {flights.find(x => x.status === 'On Time')?.flightNumber}</div></div>)}
+                    {modal.type === 'kpi' && modal.key === 'disruptions' && activeDisList.map(d => <div key={d.id} className="p-3 rounded-xl bg-slate-100/70 dark:bg-navy-900/80 space-y-1"><div className="flex justify-between font-bold"><span>{d.id} • {d.category}</span><span className="text-rose-400">{d.severity}</span></div><div>Area: {d.location} • {d.detectedAt} • {d.status}</div><div>{d.description}</div></div>)}
+                    {modal.type === 'kpi' && modal.key === 'recommendations' && recoveryPlans.map(p => <div key={p.id} className="p-3 rounded-xl bg-purple-500/15 space-y-2"><div className="font-bold">{p.id}: {p.title} ({p.status})</div><div>{p.summary}</div><div className="flex gap-2"><button onClick={() => approveOrRejectPlan(p, 'Approved')} className="px-3 py-1 rounded bg-emerald-600 text-white font-semibold">Approve</button><button onClick={() => approveOrRejectPlan(p, 'Rejected')} className="px-3 py-1 rounded bg-rose-600 text-white font-semibold">Reject</button></div></div>)}
+
+                    {modal.type === 'prediction' && <div className="space-y-3"><div className="p-3 rounded-xl bg-purple-500/15">Probability: <b>{modal.data.probability}%</b> • Confidence: <b>{modal.data.confidence}%</b> • Est Delay: <b>+{modal.data.estDuration}m</b></div><div><b>Contributing Factors:</b>{modal.data.factors.map((x, i) => <div key={i}>• {x}</div>)}</div><div><b>Preventive Actions:</b>{modal.data.preventiveActions.map((x, i) => <div key={i} className="text-emerald-400">✓ {x}</div>)}</div><button onClick={() => { setModal(null); setActivePage('recovery'); }} className="w-full py-2 rounded-xl bg-purple-600 text-white font-semibold">Open AI Recovery Planner</button></div>}
+                    {modal.type === 'cascade' && <div className="space-y-3"><div className="p-3 rounded-xl bg-amber-500/15"><b>Impact:</b> {modal.data.impact}</div><div className="p-3 rounded-xl bg-emerald-500/15"><b>Recovery Action:</b> {modal.data.rec}</div></div>}
+                    {modal.type === 'plan' && <div className="space-y-3"><p>{modal.data.summary}</p><div><b>Constraint:</b> {modal.data.limitations}</div><div className="space-y-1">{modal.data.steps.map((s, i) => <div key={i} className="p-2 rounded bg-slate-100/70 dark:bg-navy-900/80">{i + 1}. {s}</div>)}</div><div className="flex gap-2"><button onClick={() => approveOrRejectPlan(modal.data, 'Approved')} className="flex-1 py-2 rounded-xl bg-emerald-600 text-white font-semibold">Approve Plan</button><button onClick={() => approveOrRejectPlan(modal.data, 'Rejected')} className="flex-1 py-2 rounded-xl bg-rose-600 text-white font-semibold">Reject</button></div></div>}
+                    {modal.type === 'finance' && <div className="space-y-2.5"><div className="p-3 rounded-xl bg-amber-500/15">Amount: <b>${modal.data.amount.toLocaleString()}</b></div><div>Calculation: <b>{modal.data.formula}</b></div><div>Affected Ops: <b>{modal.data.ops}</b></div><div className="text-emerald-400 font-bold">Potential AI Savings: ${modal.data.savings.toLocaleString()}</div></div>}
+                    {modal.type === 'weather' && <div className="space-y-2.5"><div>Condition: <b>{modal.data.condition}</b> ({modal.data.temp}°C)</div><div>Visibility: <b>{modal.data.visibility} km</b> • Wind: <b>{modal.data.windSpeed} km/h</b> • Rain: <b>{modal.data.rainfall} mm/hr</b></div><div>Impacted Flights: <b>{delayedList.slice(0, 4).map(f => f.flightNumber).join(', ')}</b></div><div className="p-2.5 rounded-xl bg-emerald-500/15">Rec: Shift arriving flights to CAT-III covered gates & deploy Follow-Me guidance.</div></div>}
+                    {modal.type === 'zone' && <div className="space-y-3"><div>Occupancy: <b>{modal.data.occupancy}%</b> ({modal.data.paxCount} pax) • Wait: <b>{modal.data.waitMins} mins</b> • Counters: {modal.data.counters}</div><div className="p-2.5 rounded-xl bg-sky-500/15">Rec: {modal.data.solution}</div><button onClick={() => deployHotspotCounters(modal.data.id)} className="w-full py-2 rounded-xl bg-emerald-600 text-white font-semibold">Deploy Standby Counters & Staff</button></div>}
+                    {modal.type === 'department' && <div className="space-y-3"><div>Lead: <b>{modal.data.lead}</b> • Staff: <b>{modal.data.staffOnDuty}</b> • Status: <b>{modal.data.status}</b></div><div><b>Incidents:</b> {modal.data.incidents.join(', ')}</div><div className="space-y-1.5"><b>Responsibilities (Click to Complete):</b>{departments.find(x => x.id === modal.data.id)?.tasks.map(t => <button key={t.id} onClick={() => toggleDeptTask(modal.data.id, t.id)} className="w-full text-left p-2 rounded-lg bg-slate-100/70 dark:bg-navy-900/80 flex justify-between"><span>{t.title}</span><span className={t.done ? 'text-emerald-400 font-bold' : 'text-amber-400'}>{t.done ? 'Done ✓' : 'Pending'}</span></button>)}</div></div>}
+                    {modal.type === 'resource' && <div className="space-y-3"><div>Category: <b>{modal.data.category}</b> • Terminal: <b>{modal.data.terminal}</b></div><div>Utilization: <b>{modal.data.assignedUnits}/{modal.data.totalUnits}</b> ({modal.data.status})</div><div className="flex gap-2"><button onClick={() => adjustRes(modal.data.id, -1)} className="flex-1 py-2 rounded-xl bg-slate-200 dark:bg-navy-800 font-bold">- Release Unit</button><button onClick={() => adjustRes(modal.data.id, 1)} className="flex-1 py-2 rounded-xl bg-sky-600 text-white font-bold">+ Dispatch Unit</button></div></div>}
+                    {modal.type === 'flight' && <div className="space-y-2"><div>Route: <b>{modal.data.source} → {modal.data.destination}</b></div><div>Status: <b>{modal.data.status}</b> (+{modal.data.delayDuration}m)</div><div>Gate: <b>{modal.data.gate}</b> ({modal.data.terminal}) • Pax: <b>{modal.data.passengerCount}</b></div><div>Reason: {modal.data.disruptionReason}</div></div>}
+                    {modal.type === 'gate' && <div className="space-y-2"><div>Terminal: <b>{modal.data.terminal}</b> • Capacity: <b>{modal.data.capacity} pax</b></div><div>Compatibility: {modal.data.compatibility} • Status: <b>{modal.data.status}</b></div><div>Assigned Aircraft: <b>{modal.data.assignedFlight || 'None'}</b></div></div>}
+                    {modal.type === 'alert' && <div className="space-y-3"><div>{modal.data.message}</div><div>Severity: <b>{modal.data.severity}</b> • Channel: SMS / Email / AOCC App</div><button onClick={() => { setAlerts(p => p.map(x => x.id === modal.data.id ? { ...x, read: true, resolved: true } : x)); notify('Alert acknowledged & resolved.'); setModal(null); }} className="w-full py-2 rounded-xl bg-emerald-600 text-white font-semibold">Acknowledge & Resolve</button></div>}
+                    {modal.type === 'integration' && <div className="space-y-2"><div>Source: <b>{modal.data.source}</b> • Mode: <b>{modal.data.mode}</b></div><div>Status: <b>{modal.data.status}</b> • Last Sync: <b>{modal.data.lastSync}</b></div><div>Errors: <b>{modal.data.errors}</b></div><div><b>Sync History:</b>{modal.data.history.map((h, i) => <div key={i}>• {h}</div>)}</div></div>}
+                  </div>
+
+                  {/* Right: Live Graph Details */}
+                  <ModalGraphDetails item={modal} />
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
+```

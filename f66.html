@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AeroNexus | SkyElite — Private Jets</title>
+
+    <!-- Google Fonts: Orbitron & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- React 18 & ReactDOM 18 -->
+    <script
+      crossorigin
+      src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"
+    ></script>
+    <script
+      crossorigin
+      src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"
+    ></script>
+    <script>
+      window.react = window.React;
+    </script>
+
+    <!-- Lucide React UMD -->
+    <script src="https://cdn.jsdelivr.net/npm/lucide-react@0.468.0/dist/umd/lucide-react.min.js"></script>
+
+    <!-- Babel Standalone -->
+    <script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.26.2/babel.min.js"></script>
+
+    <style>
+      body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        margin: 0;
+        overflow-x: hidden;
+      }
+
+      /* ==================================
+         RED CURTAIN INTRO
+      ================================== */
+
+      #opening {
+        position: fixed;
+        inset: 0;
+        z-index: 99999;
+        overflow: hidden;
+        background: transparent;
+      }
+
+      .curtain {
+        position: absolute;
+        top: 0;
+        width: 50.5%;
+        height: 100%;
+        background: repeating-linear-gradient(
+          90deg,
+          #350009 0%,
+          #79001c 5%,
+          #e52b54 10%,
+          #fa6684 13%,
+          #9c092c 18%,
+          #42000c 24%,
+          #260006 29%
+        );
+        box-shadow: inset 0 0 80px #120004;
+      }
+
+      .curtain::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          to bottom,
+          #15000566,
+          transparent 30%,
+          transparent 75%,
+          #15000599
+        );
+      }
+
+      .curtain-left {
+        left: 0;
+        border-right: 3px solid #ff4269;
+        animation: leftOpen 2.8s cubic-bezier(.76, 0, .24, 1) forwards;
+        animation-delay: 1s;
+      }
+
+      .curtain-right {
+        right: 0;
+        border-left: 3px solid #ff4269;
+        animation: rightOpen 2.8s cubic-bezier(.76, 0, .24, 1) forwards;
+        animation-delay: 1s;
+      }
+
+      @keyframes leftOpen {
+        0%, 15% { transform: translateX(0); }
+        100% { transform: translateX(-100%); }
+      }
+
+      @keyframes rightOpen {
+        0%, 15% { transform: translateX(0); }
+        100% { transform: translateX(100%); }
+      }
+
+      .intro-logo {
+        position: absolute;
+        z-index: 5;
+        width: 100%;
+        top: 43%;
+        text-align: center;
+        color: #f2f8ff;
+        font-family: 'Orbitron', sans-serif;
+        font-size: clamp(25px, 6vw, 65px);
+        font-weight: 800;
+        letter-spacing: 5px;
+        text-shadow: 0 0 25px red;
+        animation: introFade 3.5s forwards;
+      }
+
+      .intro-logo span {
+        color: #ff4169;
+      }
+
+      .intro-logo p {
+        font-family: 'Inter', sans-serif;
+        font-size: 10px;
+        font-weight: 500;
+        letter-spacing: 4px;
+        margin-top: 18px;
+        color: #ffd0db;
+      }
+
+      @keyframes introFade {
+        0%, 55% { opacity: 1; }
+        100% { opacity: 0; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .curtain-left,
+        .curtain-right,
+        .intro-logo {
+          animation-duration: 1ms;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- RED CURTAINS INTRO -->
+    <div id="opening">
+      <div class="curtain curtain-left"></div>
+      <div class="curtain curtain-right"></div>
+
+      <div class="intro-logo">
+        AERO<span>NEXUS</span>
+        <p>INTELLIGENT AIRPORT OPERATIONS</p>
+      </div>
+    </div>
+
+    <!-- SKYELITE WEBSITE ROOT -->
+    <div id="root"></div>
+
+    <!-- HIDE CURTAIN OVERLAY AFTER OPENING -->
+    <script>
+      (function () {
+        const opening = document.getElementById('opening');
+        const rightCurtain = document.querySelector('.curtain-right');
+
+        if (opening && rightCurtain) {
+          rightCurtain.addEventListener('animationend', function () {
+            opening.style.display = 'none';
+          });
+
+          setTimeout(function () {
+            opening.style.display = 'none';
+          }, 4000);
+        }
+      })();
+    </script>
+
+    <!-- SKYELITE REACT APP -->
+    <script type="text/babel" data-presets="env,react">
+      const { useState } = React;
+
+      const lucideLib = window.LucideReact || window.lucideReact || {};
+
+      const MenuIcon =
+        lucideLib.Menu ||
+        ((props) => (
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            {...props}
+          >
+            <line x1="4" x2="20" y1="12" y2="12" />
+            <line x1="4" x2="20" y1="6" y2="6" />
+            <line x1="4" x2="20" y1="18" y2="18" />
+          </svg>
+        ));
+
+      const XIcon =
+        lucideLib.X ||
+        ((props) => (
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            {...props}
+          >
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        ));
+
+      const VIDEO_URL =
+        'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260328_091828_e240eb17-6edc-4129-ad9d-98678e3fd238.mp4';
+
+      const NAV_ITEMS = ['Start', 'Story', 'Rates', 'Benefits', 'FAQ'];
+
+      function App() {
+        const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+        return (
+          <div className="min-h-screen bg-gray-50">
+            {/* Hero Section */}
+            <section className="relative h-screen overflow-hidden">
+              {/* Video Background */}
+              <video
+                className="absolute inset-0 h-full w-full object-cover"
+                src={VIDEO_URL}
+                autoPlay
+                muted
+                loop
+                playsInline
+              />
+
+              {/* Content Wrapper */}
+              <div className="relative z-10 flex h-full flex-col">
+                {/* Navigation Bar */}
+                <header className="relative w-full">
+                  <nav
+                    aria-label="Primary"
+                    className="mx-auto flex max-w-7xl items-center justify-between px-8 py-6"
+                  >
+                    {/* Brand Name */}
+                    <a
+                      href="#start"
+                      className="text-2xl font-semibold text-gray-900 transition-colors hover:text-gray-700"
+                    >
+                      SkyElite
+                    </a>
+
+                    {/* Desktop Menu Items */}
+                    <ul className="hidden items-center gap-8 md:flex">
+                      {NAV_ITEMS.map((item) => (
+                        <li key={item}>
+                          <a
+                            href={`#${item.toLowerCase()}`}
+                            className="text-sm font-medium text-gray-900 transition-colors hover:text-gray-700"
+                          >
+                            {item}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+
+                    {/* Mobile Hamburger Button */}
+                    <button
+                      type="button"
+                      aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+                      aria-expanded={mobileMenuOpen}
+                      onClick={() => setMobileMenuOpen((prev) => !prev)}
+                      className="inline-flex items-center justify-center rounded-lg p-2 text-gray-900 transition-colors hover:text-gray-700 md:hidden"
+                    >
+                      {mobileMenuOpen ? (
+                        <XIcon className="h-6 w-6" />
+                      ) : (
+                        <MenuIcon className="h-6 w-6" />
+                      )}
+                    </button>
+                  </nav>
+
+                  {/* Mobile Dropdown Menu */}
+                  {mobileMenuOpen && (
+                    <div className="absolute left-4 right-4 top-full z-20 rounded-2xl bg-white/95 p-4 shadow-lg backdrop-blur-md md:hidden">
+                      <ul className="flex flex-col space-y-2">
+                        {NAV_ITEMS.map((item) => (
+                          <li key={item}>
+                            <a
+                              href={`#${item.toLowerCase()}`}
+                              onClick={() => setMobileMenuOpen(false)}
+                              className="block rounded-lg px-4 py-2.5 text-base font-medium text-gray-900 transition-colors hover:bg-gray-100 hover:text-gray-700"
+                            >
+                              {item}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </header>
+
+                {/* Main Content Area */}
+                <main className="flex flex-1 items-center justify-center px-6">
+                  <div className="-mt-80 flex flex-col items-center text-center">
+                    {/* Small Uppercase Label */}
+                    <span className="mb-4 text-sm font-semibold uppercase tracking-wider text-gray-600">
+                      PRIVATE JETS
+                    </span>
+
+                    {/* Overlapping Two-Line Heading */}
+                    <h1 className="flex flex-col items-center">
+                      <span className="text-6xl font-normal leading-none tracking-tighter text-gray-500 md:text-7xl lg:text-8xl">
+                        Premium.
+                      </span>
+                      <span className="-mt-[12px] text-6xl font-normal leading-none tracking-tighter text-[#202A36] md:text-7xl lg:text-8xl">
+                        Accessible.
+                      </span>
+                    </h1>
+
+                    {/* Subtitle */}
+                    <p className="mt-4 mb-6 max-w-2xl text-lg text-gray-600 md:text-xl">
+                      Your dedication deserves recognition.
+                    </p>
+
+                    {/* CTA Buttons */}
+                    <div className="flex items-center justify-center gap-4">
+                      <button
+                        type="button"
+                        className="rounded-full bg-gray-300 px-4 py-2 font-medium text-gray-800 transition-colors hover:bg-gray-400"
+                      >
+                        Discover
+                      </button>
+                      <button
+                        type="button"
+                        className="rounded-full bg-[#202A36] px-4 py-2 font-medium text-white transition-colors hover:bg-[#1a2229]"
+                      >
+                        Book Now
+                      </button>
+                    </div>
+                  </div>
+                </main>
+              </div>
+            </section>
+          </div>
+        );
+      }
+
+      const root = ReactDOM.createRoot(document.getElementById('root'));
+      root.render(<App />);
+    </script>
+  </body>
+</html>

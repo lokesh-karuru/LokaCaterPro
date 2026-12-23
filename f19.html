@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VELNORA | Aquila Studio</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Manrope:wght@300;500&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --ink:#f6efe0;
+  --gold:#f2b84b;
+  --bg:#05070f;
+}
+
+* { box-sizing:border-box; }
+
+html,body {
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:Manrope,Arial,sans-serif;
+}
+
+body.locked {
+  overflow:hidden;
+}
+
+/* VELNORA WELCOME PAGE */
+
+#welcomePage {
+  position:fixed;
+  inset:0;
+  z-index:99999;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  overflow:hidden;
+  background:
+    radial-gradient(circle at 50% 40%,#173d56,transparent 45%),
+    radial-gradient(circle at 15% 85%,#22203b,transparent 40%),
+    linear-gradient(135deg,#080d19,#101827,#080d19);
+  transition:opacity 1s ease,visibility 1s ease;
+}
+
+#welcomePage.hide {
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+}
+
+.welcome-glow {
+  position:absolute;
+  width:300px;
+  height:300px;
+  background:#d5a928;
+  filter:blur(150px);
+  opacity:.2;
+  animation:welcomeMove 6s infinite alternate;
+}
+
+@keyframes welcomeMove {
+  from { transform:translate(-60px,-30px); }
+  to { transform:translate(70px,60px); }
+}
+
+.welcomeContent {
+  position:relative;
+  z-index:2;
+  padding:20px;
+  animation:welcomeFade 1.4s ease;
+}
+
+.welcomeStar {
+  font-size:75px;
+  color:#e9c44c;
+  text-shadow:0 0 30px #e9c44c;
+  animation:welcomeRotate 12s linear infinite;
+  margin-bottom:25px;
+}
+
+@keyframes welcomeRotate {
+  to { transform:rotate(360deg); }
+}
+
+.welcomeContent small {
+  color:#e9c44c;
+  letter-spacing:6px;
+  font-size:11px;
+}
+
+.welcomeContent h1 {
+  font-family:Georgia,serif;
+  font-size:clamp(55px,10vw,100px);
+  font-weight:normal;
+  line-height:1.05;
+  margin:25px 0;
+}
+
+.welcomeContent h1 em {
+  color:#e9c44c;
+}
+
+.welcomeContent p {
+  color:#c1c6d0;
+  letter-spacing:3px;
+  font-size:12px;
+  line-height:2;
+}
+
+.welcomeButton {
+  margin-top:40px;
+  padding:19px 45px;
+  background:#e9c44c;
+  color:#101827;
+  border:1px solid #e9c44c;
+  letter-spacing:4px;
+  font-weight:bold;
+  cursor:pointer;
+  transition:.4s;
+}
+
+.welcomeButton:hover {
+  background:transparent;
+  color:#e9c44c;
+  box-shadow:0 0 30px #e9c44c44;
+  transform:translateY(-4px);
+}
+
+@keyframes welcomeFade {
+  from { opacity:0;transform:translateY(25px); }
+  to { opacity:1;transform:translateY(0); }
+}
+
+/* AQUILA WEBSITE */
+
+#gl {
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  display:block;
+}
+
+#scroll { height:900vh; }
+
+#glow {
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  opacity:0;
+  background:radial-gradient(120% 70% at 50% 105%,rgba(255,170,60,.65),rgba(255,120,40,.18) 50%,transparent 75%);
+}
+
+.chap {
+  position:fixed;
+  left:6vw;
+  right:6vw;
+  top:50%;
+  transform:translateY(-50%);
+  opacity:0;
+  pointer-events:none;
+  max-width:44rem;
+}
+
+.chap small {
+  display:block;
+  letter-spacing:.35em;
+  text-transform:uppercase;
+  font-size:.72rem;
+  color:var(--gold);
+  margin-bottom:1.2rem;
+}
+
+.chap h1,.chap h2 {
+  font-family:"Cormorant Garamond",Georgia,serif;
+  font-weight:400;
+  font-size:clamp(2.4rem,7vw,5.6rem);
+  line-height:1;
+  margin:0;
+}
+
+.chap h1 em,.chap h2 em {
+  color:var(--gold);
+}
+
+.chap p {
+  font-weight:300;
+  font-size:clamp(1rem,1.6vw,1.2rem);
+  max-width:30rem;
+  line-height:1.6;
+  opacity:.85;
+}
+
+#hud {
+  position:fixed;
+  left:6vw;
+  bottom:8vh;
+  opacity:0;
+  pointer-events:none;
+}
+
+#hud .n {
+  color:var(--gold);
+  font-size:1rem;
+  letter-spacing:.3em;
+}
+
+#hud .t {
+  font-family:"Cormorant Garamond",Georgia,serif;
+  font-size:clamp(2.2rem,6vw,4.4rem);
+}
+
+#hud .d {
+  opacity:.8;
+  max-width:24rem;
+  margin-top:.4rem;
+}
+
+#iris {
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  opacity:0;
+  background:radial-gradient(circle at 50% 50%,#000 0 7%,#2b1400 8.5%,#b5760a 16%,#ffd166 28%,#ffb81f 44%,#e08a00 60%,#8a4f00 82%,#3a1c00 100%);
+}
+
+#iris::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,240,180,.16) 0 2deg,transparent 2deg 5deg);
+}
+
+#end {
+  position:fixed;
+  left:0;
+  right:0;
+  bottom:12vh;
+  text-align:center;
+  opacity:0;
+  pointer-events:none;
+}
+
+#end h2 {
+  font-family:"Cormorant Garamond",Georgia,serif;
+  font-size:clamp(2.2rem,6vw,4.6rem);
+  font-weight:400;
+  margin:0;
+}
+
+#end p {
+  letter-spacing:.3em;
+  text-transform:uppercase;
+  font-size:.75rem;
+}
+
+#bar {
+  position:fixed;
+  right:14px;
+  top:12vh;
+  bottom:12vh;
+  width:2px;
+  background:rgba(255,255,255,.15);
+}
+
+#bar i {
+  display:block;
+  width:100%;
+  height:0;
+  background:var(--gold);
+}
+
+#cue {
+  position:fixed;
+  left:50%;
+  bottom:4vh;
+  transform:translateX(-50%);
+  font-size:.7rem;
+  letter-spacing:.4em;
+  text-transform:uppercase;
+}
+
+@media(max-width:600px) {
+  .welcomeContent h1 { font-size:58px; }
+  .welcomeContent p { font-size:10px;letter-spacing:2px; }
+  .welcomeButton { padding:17px 28px;font-size:10px; }
+  .chap { left:7vw;right:7vw; }
+  #hud { left:7vw;bottom:10vh; }
+  #end { padding:0 15px; }
+}
+</style>
+</head>
+
+<body class="locked">
+
+<!-- WELCOME PAGE -->
+
+<div id="welcomePage">
+  <div class="welcome-glow"></div>
+
+  <div class="welcomeContent">
+    <div class="welcomeStar">✦</div>
+
+    <small>WELCOME TO VELNORA</small>
+
+    <h1>
+      Beyond<br>
+      <em>Ordinary.</em>
+    </h1>
+
+    <p>DISCOVER YOUR STYLE. DEFINE YOUR WORLD.</p>
+
+    <button class="welcomeButton" onclick="enterAquila()">
+      ENTER VELNORA ↗
+    </button>
+  </div>
+</div>
+
+<!-- AQUILA WEBSITE CONTENT -->
+
+<canvas id="gl"></canvas>
+
+<div id="glow"></div>
+<div id="iris"></div>
+
+<section class="chap" data-r="0,.13">
+  <small>Aquila Studio · Manifesto</small>
+  <h1>Rise above<br>the <em>noise.</em></h1>
+  <p>We are a small studio that works from altitude: clear air, long sight lines, nothing extra.</p>
+</section>
+
+<section class="chap" data-r=".15,.29">
+  <small>I · Golden hour</small>
+  <h2>We build slowly,<br>in <em>good light.</em></h2>
+  <p>Craft takes the hours others skip. We stay for the light that makes things honest.</p>
+</section>
+
+<section class="chap" data-r=".33,.47">
+  <small>II · Night</small>
+  <h2>Quiet is where the work gets <em>true.</em></h2>
+  <p>Past the noise, the signal. Past the signal, the idea.</p>
+</section>
+
+<section class="chap" data-r=".495,.61">
+  <small>III · The nest</small>
+  <h2>Every piece is <em>woven,</em><br>twig by twig.</h2>
+  <p>No templates. We gather, bend, and fit each part by hand.</p>
+</section>
+
+<div id="hud">
+  <div class="n"></div>
+  <div class="t"></div>
+  <div class="d"></div>
+</div>
+
+<div id="end">
+  <h2>See what <em>we</em> see.</h2>
+  <p>hello@aquila.studio</p>
+</div>
+
+<div id="bar"><i></i></div>
+<div id="cue">Scroll</div>
+<div id="scroll"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<script>
+const $=s=>document.querySelector(s);
+const Y0=70,A0=14.9;
+
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+
+const sm=(a,b,x)=>{
+ x=clamp((x-a)/(b-a));
+ return x*x*(3-2*x);
+};
+
+const lerp=(a,b,t)=>a+(b-a)*t;
+
+/* WELCOME BUTTON */
+
+function enterAquila() {
+ const welcome=document.getElementById("welcomePage");
+ welcome.classList.add("hide");
+ document.body.classList.remove("locked");
+
+ window.scrollTo(0,0);
+ target=0;
+ P=0;
+}
+
+/* THREE JS */
+
+const renderer=new THREE.WebGLRenderer({
+ canvas:$('#gl'),
+ antialias:true
+});
+
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0xb9d4e6);
+scene.fog=new THREE.Fog(0xb9d4e6,15,150);
+
+const cam=new THREE.PerspectiveCamera(55,1,.05,900);
+
+const amb=new THREE.AmbientLight(0xffffff,.7);
+const sun=new THREE.DirectionalLight(0xffffff,1.2);
+
+sun.position.set(-30,40,20);
+scene.add(amb,sun);
+
+/* CRYSTAL EAGLE */
+
+const eagle=new THREE.Group();
+const rig=new THREE.Group();
+
+eagle.add(rig);
+eagle.scale.setScalar(1.15);
+scene.add(eagle);
+
+const crystal=new THREE.MeshPhysicalMaterial({
+ color:0xaedcff,
+ roughness:.08,
+ metalness:.15,
+ transparent:true,
+ opacity:.8,
+ flatShading:true,
+ emissive:0x16324d,
+ clearcoat:1
+});
+
+const white=crystal.clone();
+white.color.set(0xffffff);
+white.emissive.set(0x44546a);
+white.opacity=.92;
+
+const goldM=new THREE.MeshStandardMaterial({
+ color:0xf2b84b,
+ emissive:0xd98a10,
+ emissiveIntensity:.9,
+ roughness:.3,
+ metalness:.6,
+ flatShading:true
+});
+
+const edge=new THREE.LineBasicMaterial({
+ color:0xfff1c9,
+ transparent:true,
+ opacity:.55
+});
+
+const ec=new Map();
+
+function part(geo,mat,parent,pos,scl,rot) {
+ const m=new THREE.Mesh(geo,mat);
+ m.position.set(...pos);
+ m.scale.set(...scl);
+
+ if(rot)m.rotation.set(...rot);
+
+ if(!ec.has(geo))
+ ec.set(geo,new THREE.EdgesGeometry(geo));
+
+ m.add(new THREE.LineSegments(ec.get(geo),edge));
+ parent.add(m);
+ return m;
+}
+
+const ico1=new THREE.IcosahedronGeometry(1,1);
+const ico0=new THREE.IcosahedronGeometry(1,0);
+const octa=new THREE.OctahedronGeometry(1);
+const cone=new THREE.ConeGeometry(1,2,5);
+
+part(ico1,crystal,rig,[0,0,0],[.75,.7,1.7]);
+part(ico0,white,rig,[0,.45,1.1],[.4,.45,.5]);
+part(ico1,white,rig,[0,.7,1.55],[.5,.48,.52]);
+
+part(
+ cone,goldM,rig,
+ [0,.6,2.3],
+ [.2,.3,.2],
+ [Math.PI/2+.35,0,0]
+);
+
+const eyeM=new THREE.MeshBasicMaterial({color:0xffc233});
+const pupM=new THREE.MeshBasicMaterial({color:0x120700});
+
+const eyeL=new THREE.Mesh(
+ new THREE.SphereGeometry(.1,16,12),eyeM
+);
+
+eyeL.position.set(.42,.78,1.78);
+rig.add(eyeL);
+
+const pupL=new THREE.Mesh(
+ new THREE.SphereGeometry(.05,12,8),pupM
+);
+
+pupL.position.set(.07,0,.02);
+eyeL.add(pupL);
+
+const eyeR=eyeL.clone();
+eyeR.position.x=-.42;
+eyeR.children[0].position.x=-.07;
+rig.add(eyeR);
+
+for(let i=-2;i<=2;i++) {
+ part(
+  octa,crystal,rig,
+  [i*.28,0,-2.3],
+  [.22,.04,1.1],
+  [0,i*.12,0]
+ );
+}
+
+function wing(side) {
+ const g=new THREE.Group();
+ g.position.set(side*.55,.25,.2);
+ rig.add(g);
+
+ for(let i=0;i<5;i++) {
+  part(
+   octa,crystal,g,
+   [side*(.25+i*.44),0,-.3-i*.12],
+   [.24,.04,(1.5+i*.12)/2]
+  );
+ }
+
+ part(octa,white,g,[side*1.3,.05,-.1],[1.4,.07,.5]);
+
+ const o=new THREE.Group();
+ o.position.set(side*2.4,0,-.9);
+ g.add(o);
+
+ for(let j=0;j<6;j++) {
+  part(
+   octa,crystal,o,
+   [side*(.25+j*.42),0,-.1-j*.15],
+   [.22,.035,(2.2-j*.08)/2],
+   [0,-side*(.05+j*.05),0]
+  );
+ }
+
+ return {g,o};
+}
+
+const wL=wing(1);
+const wR=wing(-1);
+
+const eLight=new THREE.PointLight(0xffc866,1.2,14);
+eLight.position.set(0,.3,.5);
+rig.add(eLight);
+
+/* CLOUDS */
+
+const cMat=new THREE.MeshLambertMaterial({
+ color:0xffffff,
+ flatShading:true,
+ transparent:true,
+ opacity:.93
+});
+
+const clouds=new THREE.InstancedMesh(
+ new THREE.IcosahedronGeometry(1,1),
+ cMat,
+ 260
+);
+
+const dm=new THREE.Object3D();
+
+for(let i=0;i<260;i++) {
+ const a=Math.random()*6.283;
+ const r=Math.sqrt(Math.random())*115;
+
+ dm.position.set(
+  Math.sin(a)*r,
+  -5.5+Math.random()*2.2,
+  Math.cos(a)*r
+ );
+
+ dm.scale.set(
+  6+Math.random()*9,
+  2+Math.random()*2,
+  6+Math.random()*9
+ );
+
+ dm.rotation.y=Math.random()*6;
+ dm.updateMatrix();
+
+ clouds.setMatrixAt(i,dm.matrix);
+}
+
+scene.add(clouds);
+
+/* STARS */
+
+const sp=new Float32Array(3600);
+
+for(let i=0;i<1200;i++) {
+ const u=Math.random()*2-1;
+ const a=Math.random()*6.283;
+ const s=Math.sqrt(1-u*u);
+
+ sp.set([
+  Math.cos(a)*s*400,
+  Math.abs(u)*400-40,
+  Math.sin(a)*s*400
+ ],i*3);
+}
+
+const sg=new THREE.BufferGeometry();
+
+sg.setAttribute(
+ 'position',
+ new THREE.BufferAttribute(sp,3)
+);
+
+const starM=new THREE.PointsMaterial({
+ color:0xfff2d0,
+ size:1.6,
+ sizeAttenuation:false,
+ transparent:true,
+ opacity:0,
+ fog:false
+});
+
+const stars=new THREE.Points(sg,starM);
+scene.add(stars);
+
+/* NEST */
+
+const nest=new THREE.Group();
+nest.position.set(0,Y0-.5,0);
+scene.add(nest);
+
+const twM=new THREE.LineBasicMaterial({
+ color:0xffb23d,
+ transparent:true,
+ opacity:.95,
+ blending:THREE.AdditiveBlending,
+ depthWrite:false
+});
+
+const twigs=[];
+
+for(let i=0;i<80;i++) {
+ const N=64;
+ const arr=new Float32Array(N*3);
+
+ const a0=Math.random()*6.283;
+ const arc=(1.2+Math.random()*2.2)*(Math.random()<.5?1:-1);
+ const rr=2.2+Math.random()*1.8;
+ const ph=Math.random()*6;
+
+ for(let j=0;j<N;j++) {
+  const t=j/(N-1);
+  const a=a0+t*arc;
+  const r=rr+Math.sin(t*5+ph)*.25;
+
+  arr.set([
+   Math.sin(a)*r,
+   (r-2)*.45+Math.sin(t*7+ph)*.18,
+   Math.cos(a)*r
+  ],j*3);
+ }
+
+ const g=new THREE.BufferGeometry();
+
+ g.setAttribute(
+  'position',
+  new THREE.BufferAttribute(arr,3)
+ );
+
+ g.setDrawRange(0,0);
+
+ nest.add(new THREE.Line(g,twM));
+ twigs.push({g,s:i/80*.7});
+}
+
+const core=new THREE.Mesh(
+ new THREE.SphereGeometry(.6,16,12),
+ new THREE.MeshBasicMaterial({
+  color:0xffb23d,
+  transparent:true,
+  opacity:.8,
+  blending:THREE.AdditiveBlending,
+  depthWrite:false
+ })
+);
+
+nest.add(core);
+
+const nLight=new THREE.PointLight(0xffb23d,0,30);
+nest.add(nLight);
+
+/* PROJECT SUMMITS */
+
+const projects=[
+ ["Halcyon","Identity for a tidal-energy start-up"],
+ ["Meridian","Spatial interface for flight planning"],
+ ["Corvid Works","Editorial system for a science quarterly"],
+ ["Tidemark","Wayfinding for a coastal museum"],
+ ["Ostara","Packaging for a seed cooperative"],
+ ["Aerie","Our own studio, built in the open"]
+];
+
+const summits=[];
+
+for(let k=0;k<6;k++) {
+ const th=A0+(k+.5)*Math.PI/3;
+ const g=new THREE.Group();
+
+ g.position.set(
+  Math.sin(th)*9,
+  Y0-5,
+  Math.cos(th)*9
+ );
+
+ scene.add(g);
+
+ const R0=3.6+Math.random()*1.6;
+ const H=8+Math.random()*5;
+ const ph=Math.random()*6;
+
+ const mat=new THREE.LineBasicMaterial({
+  color:0xd9a441,
+  transparent:true,
+  opacity:0,
+  depthWrite:false
+ });
+
+ for(let i=0;i<18;i++) {
+  const s=i/18;
+  const pts=[];
+
+  for(let j=0;j<72;j++) {
+   const a=j/72*6.283;
+   const n=1+.25*Math.sin(3*a+ph)+.15*Math.sin(5*a+ph*2);
+   const r=R0*Math.pow(1-s,.85)*n;
+
+   pts.push(
+    new THREE.Vector3(
+     Math.sin(a)*r,
+     H*(1-Math.pow(1-s,1.7)),
+     Math.cos(a)*r
+    )
+   );
+  }
+
+  g.add(
+   new THREE.LineLoop(
+    new THREE.BufferGeometry().setFromPoints(pts),
+    mat
+   )
+  );
+ }
+
+ const tip=new THREE.Mesh(
+  new THREE.OctahedronGeometry(.35),
+  new THREE.MeshBasicMaterial({
+   color:0xffd773,
+   transparent:true,
+   opacity:0
+  })
+ );
+
+ tip.position.y=H+.4;
+ g.add(tip);
+
+ summits.push({g,mat,tip,cur:0});
+}
+
+/* TIMELINE */
+
+const skyKeys=[
+ [0,0xb9d4e6],
+ [.2,0xf4c27a],
+ [.34,0xe8854a],
+ [.46,0x2a2150],
+ [.56,0x070a18],
+ [1,0x05070f]
+];
+
+const sky=new THREE.Color();
+const c2=new THREE.Color();
+const WHITE=new THREE.Color(1,1,1);
+
+function skyAt(p) {
+ for(let i=0;i<skyKeys.length-1;i++) {
+  const a=skyKeys[i];
+  const b=skyKeys[i+1];
+
+  if(p<=b[0]) {
+   sky.set(a[1]).lerp(
+    c2.set(b[1]),
+    sm(a[0],b[0],p)
+   );
+   return;
+  }
+ }
+
+ sky.set(0x05070f);
+}
+
+function path(p,o) {
+ p=clamp(p,0,.883);
+
+ const t=p/.5;
+ const e=lerp(t,sm(0,1,t),.4);
+
+ const A=p<.5
+  ?5.5*t
+  :p<.62
+   ?5.5+(p-.5)/.12*9.4
+   :A0+(p-.62)/.26*6.2832;
+
+ const r=p<.5
+  ?lerp(3,4.5,t)
+  :lerp(4.5,16,sm(.56,.63,p));
+
+ const y=p<.5
+  ?lerp(-1,Y0+2.5,e)
+  :Y0+2.5+sm(.6,.7,p)*2.5+Math.sin(p*40)*.3;
+
+ return o.set(
+  Math.sin(A)*r,
+  y,
+  Math.cos(A)*r
+ );
+}
+
+let target=0,P=0;
+
+function onScroll() {
+ target=clamp(
+  scrollY/
+  (document.documentElement.scrollHeight-innerHeight)
+ );
+}
+
+addEventListener('scroll',onScroll,{passive:true});
+
+function resize() {
+ renderer.setSize(innerWidth,innerHeight,false);
+ cam.aspect=innerWidth/innerHeight;
+ cam.updateProjectionMatrix();
+}
+
+addEventListener('resize',resize);
+resize();
+onScroll();
+P=target;
+
+const chaps=[
+ ...document.querySelectorAll('.chap')
+].map(e=>({
+ e,
+ r:e.dataset.r.split(',').map(Number)
+}));
+
+const hud=$('#hud');
+const hn=hud.querySelector('.n');
+const ht=hud.querySelector('.t');
+const hd=hud.querySelector('.d');
+
+let lastIdx=-1;
+
+const pos=new THREE.Vector3();
+const pos2=new THREE.Vector3();
+const dir=new THREE.Vector3();
+const des=new THREE.Vector3();
+const tgt=new THREE.Vector3();
+const ex=new THREE.Vector3();
+const side=new THREE.Vector3();
+const ctr=new THREE.Vector3(0,Y0-2,0);
+const dummy=new THREE.Object3D();
+const camT=new THREE.Vector3();
+
+cam.position.set(0,2,-10);
+camT.set(0,0,0);
+
+const clock=new THREE.Clock();
+
+/* ANIMATION */
+
+function frame() {
+ const T=clock.getElapsedTime();
+
+ P+=(target-P)*.06;
+ const p=P;
+
+ skyAt(p);
+ scene.background.copy(sky);
+ scene.fog.color.copy(sky);
+
+ const night=sm(.3,.5,p);
+
+ amb.color.copy(sky).lerp(WHITE,.4);
+ amb.intensity=lerp(.75,.3,night);
+
+ sun.color.copy(sky).lerp(WHITE,.3);
+ sun.intensity=lerp(1.3,.35,night);
+
+ cMat.color.copy(sky).lerp(WHITE,.6*(1-night));
+
+ starM.opacity=sm(.4,.55,p);
+
+ /* EAGLE */
+
+ const q=Math.min(p,.88);
+
+ path(q,pos);
+ path(q+.003,pos2);
+
+ dir.subVectors(pos2,pos).normalize();
+
+ eagle.position.copy(pos);
+ dummy.position.copy(pos);
+ dummy.lookAt(pos2);
+
+ eagle.quaternion.slerp(dummy.quaternion,.12);
+
+ rig.rotation.z=-.35*sm(0,.05,p)*(1-sm(.86,.9,p));
+
+ const amp=lerp(.55,.12,sm(.45,.62,p));
+ const sp=lerp(3.4,1.6,sm(.45,.62,p));
+ const f=Math.sin(T*sp);
+
+ wL.g.rotation.z=f*amp;
+ wR.g.rotation.z=-f*amp;
+
+ wL.o.rotation.z=Math.sin(T*sp-.9)*amp*.8;
+ wR.o.rotation.z=-Math.sin(T*sp-.9)*amp*.8;
+
+ eagle.updateMatrixWorld(true);
+
+ /* CAMERA */
+
+ const gl=sm(.6,.7,p);
+
+ des.copy(pos)
+ .addScaledVector(dir,-9)
+ .add(new THREE.Vector3(0,3.2+gl*3,0));
+
+ tgt.copy(pos)
+ .addScaledVector(dir,3)
+ .lerp(ctr,.3*sm(.6,.66,p));
+
+ const w=sm(.86,.92,p);
+
+ if(w>0) {
+  eyeL.getWorldPosition(ex);
+
+  side.set(1,0,0).applyQuaternion(eagle.quaternion);
+
+  const d=lerp(9,.12,sm(.9,.995,p));
+
+  const ec2=ex.clone().addScaledVector(side,d);
+  ec2.y+=d*.15;
+
+  des.lerp(ec2,w);
+  tgt.lerp(ex,w);
+ }
+
+ cam.position.lerp(des,.1);
+ camT.lerp(tgt,.12);
+ cam.lookAt(camT);
+
+ cam.fov=lerp(55,68,sm(.93,1,p));
+ cam.updateProjectionMatrix();
+
+ stars.position.copy(cam.position);
+ clouds.rotation.y=T*.004;
+
+ /* NEST */
+
+ const np=sm(.49,.6,p);
+
+ twigs.forEach(t=>{
+  t.g.setDrawRange(
+   0,
+   Math.floor(clamp((np-t.s)/.3)*64)
+  );
+ });
+
+ core.scale.setScalar(
+  .4+np*(1+.15*Math.sin(T*2))
+ );
+
+ core.material.opacity=.15+np*.6;
+ nLight.intensity=np*2.4;
+
+ /* SUMMITS */
+
+ const ap=sm(.52,.64,p);
+
+ const idx=Math.floor(
+  clamp((p-.62)/.26,0,.9999)*6
+ );
+
+ const inS=p>.62&&p<.88;
+
+ summits.forEach((s,k)=>{
+  const tg=ap*(.28+.67*(inS&&k===idx?1:0));
+
+  s.cur+=(tg-s.cur)*.08;
+  s.mat.opacity=s.cur;
+  s.tip.material.opacity=s.cur;
+  s.tip.rotation.y=T;
+  s.tip.scale.setScalar(1+.25*Math.sin(T*3+k));
+ });
+
+ if(inS&&idx!==lastIdx) {
+  lastIdx=idx;
+  hn.textContent='0'+(idx+1)+' / 06';
+  ht.textContent=projects[idx][0];
+  hd.textContent=projects[idx][1];
+ }
+
+ /* TEXT OVERLAYS */
+
+ chaps.forEach(c=>{
+  const [a,b]=c.r;
+
+  const o=sm(a,a+.025,p)*(1-sm(b-.025,b,p));
+
+  c.e.style.opacity=o;
+
+  c.e.style.transform=
+   `translateY(calc(-50% + ${(1-o)*20}px))`;
+ });
+
+ hud.style.opacity=sm(.62,.66,p)*(1-sm(.85,.88,p));
+
+ $('#glow').style.opacity=
+  sm(.1,.2,p)*(1-sm(.38,.48,p));
+
+ const ir=sm(.955,.995,p);
+
+ $('#iris').style.opacity=ir;
+ $('#iris').style.transform=`scale(${lerp(1.5,1,ir)})`;
+
+ $('#end').style.opacity=sm(.975,1,p);
+
+ $('#bar i').style.height=p*100+'%';
+
+ $('#cue').style.opacity=.7*(1-sm(0,.03,p));
+
+ renderer.render(scene,cam);
+
+ requestAnimationFrame(frame);
+}
+
+frame();
+
+</script>
+</body>
+</html>

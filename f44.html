@@ -1,0 +1,2083 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LOKA Cater Pro — Menu, 16 Kitchen Branches & Live Chef Cooking</title>
+  <style>
+    :root {
+      --maroon: #641220;
+      --maroon-dark: #3b0710;
+      --gold: #d4af37;
+      --gold-light: #f6e7bd;
+      --cream: #fffaf2;
+      --text: #221819;
+      --muted: #6c5d5f;
+      --chat-bg: #101214;
+      --chat-card: #1c2024;
+      --green: #16a34a;
+      --blue: #1d4ed8;
+      --swiggy: #fc8019;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--cream); color: var(--text); line-height: 1.5; overflow-x: hidden;
+    }
+    .cursor-bubble {
+      position: fixed; width: 18px; height: 18px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(212,175,55,0.45), rgba(100,18,32,0.08));
+      pointer-events: none; transform: translate(-50%, -50%); z-index: 9999;
+    }
+
+    /* CUSTOM WOODEN SPOON & HAND CURSOR (ACTIVATES ONCE LOGGED IN) */
+    body.spoon-cursor-active,
+    body.spoon-cursor-active * {
+      cursor: none !important;
+    }
+    .spoon-cursor {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 54px;
+      height: 64px;
+      pointer-events: none;
+      z-index: 999999;
+      display: none;
+      transform: translate3d(-100px, -100px, 0);
+      filter: drop-shadow(2px 4px 3px rgba(0, 0, 0, 0.34));
+    }
+    .spoon-cursor.visible {
+      display: block;
+    }
+    .spoon-cursor svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      transform-origin: 4px 4px;
+      transition: transform 0.08s ease;
+    }
+    .spoon-cursor.clicking svg {
+      transform: rotate(-12deg) scale(0.92);
+    }
+
+    /* STARTING INTRO ANIMATION */
+    .intro-splash {
+      position: fixed; inset: 0; z-index: 10000;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 24px; text-align: center;
+      background: radial-gradient(circle at center, #5e0d1b 0%, #3b0710 56%, #140205 100%);
+      transition: opacity 0.65s ease, transform 0.65s ease, visibility 0.65s ease;
+    }
+    .intro-splash.hide {
+      opacity: 0; transform: scale(1.04); visibility: hidden; pointer-events: none;
+    }
+    .intro-stage {
+      position: relative; display: flex; flex-direction: column; align-items: center; gap: 14px;
+    }
+    .intro-ring-wrap {
+      position: relative; width: 170px; height: 170px; display: grid; place-items: center;
+    }
+    .intro-ring {
+      position: absolute; inset: 0; border-radius: 50%;
+      border: 3px solid rgba(212, 175, 55, 0.25);
+      border-top-color: var(--gold); border-right-color: var(--gold-light);
+      animation: introSpin 1.6s linear infinite;
+      box-shadow: 0 0 36px rgba(212, 175, 55, 0.45);
+    }
+    .intro-logo-box {
+      width: 136px; height: 136px; border-radius: 50%; overflow: hidden;
+      border: 3px solid var(--gold); background: #2b040a;
+      display: grid; place-items: center;
+      box-shadow: 0 14px 38px rgba(0, 0, 0, 0.6);
+      animation: introPopIn 0.85s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+    .intro-logo-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .intro-title {
+      font-size: clamp(2rem, 5vw, 3.1rem); font-weight: 900; letter-spacing: 1px;
+      color: var(--gold-light); text-shadow: 0 4px 18px rgba(0, 0, 0, 0.65);
+      opacity: 0; animation: introFadeUp 0.7s ease 0.35s forwards;
+    }
+    .intro-line {
+      width: 0; height: 3px; border-radius: 999px;
+      background: linear-gradient(90deg, transparent, var(--gold), var(--gold-light), var(--gold), transparent);
+      animation: introExpandLine 0.85s ease 0.55s forwards;
+    }
+    .intro-sub {
+      font-size: 1.08rem; font-weight: 700; letter-spacing: 2.5px; text-transform: uppercase;
+      color: var(--gold); opacity: 0; animation: introFadeUp 0.7s ease 0.75s forwards;
+    }
+    .intro-progress-track {
+      width: min(260px, 75vw); height: 6px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14); overflow: hidden; margin-top: 8px;
+      opacity: 0; animation: introFadeUp 0.5s ease 0.85s forwards;
+    }
+    .intro-progress-fill {
+      width: 0%; height: 100%;
+      background: linear-gradient(90deg, var(--gold), #fff4d2, var(--gold));
+      animation: introSweep 2.1s ease-in-out 0.6s forwards;
+    }
+    .intro-skip {
+      margin-top: 14px; background: rgba(255,255,255,0.1); color: var(--gold-light);
+      border: 1px solid rgba(212,175,55,0.45); border-radius: 999px;
+      padding: 5px 14px; font-size: 0.78rem; font-weight: 600; cursor: pointer;
+    }
+    .intro-skip:hover { background: var(--gold); color: var(--maroon-dark); }
+    @keyframes introSpin { to { transform: rotate(360deg); } }
+    @keyframes introPopIn {
+      0% { opacity: 0; transform: scale(0.45) rotate(-8deg); }
+      100% { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+    @keyframes introFadeUp {
+      0% { opacity: 0; transform: translateY(18px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes introExpandLine {
+      0% { width: 0; }
+      100% { width: 220px; }
+    }
+    @keyframes introSweep {
+      0% { width: 0%; }
+      100% { width: 100%; }
+    }
+
+    /* LOGIN */
+    .login-screen {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
+      background: linear-gradient(135deg, rgba(59,7,16,0.82), rgba(100,18,32,0.75)),
+                  url("logo.jpeg") center/cover no-repeat;
+      background-color: #2b040a;
+    }
+    .login-card {
+      width: min(440px, 100%); background: rgba(255, 250, 242, 0.98);
+      border: 2px solid var(--gold); border-radius: 20px; padding: 26px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.48);
+    }
+    .login-logo { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .brand-badge {
+      background: linear-gradient(135deg, var(--gold), #b58c1b); color: var(--maroon-dark);
+      width: 42px; height: 42px; border-radius: 10px; display: grid; place-items: center;
+      font-weight: 900; font-size: 1.2rem; overflow: hidden; border: 1.5px solid var(--gold); flex-shrink: 0;
+    }
+    .brand-badge img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .tab-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .tab-btn { padding: 9px; border-radius: 8px; border: 1px solid #d7c7b2; background: #fff; font-weight: 700; cursor: pointer; }
+    .tab-btn.active { background: var(--maroon); color: var(--gold-light); border-color: var(--maroon); }
+    .demo-creds { margin-top: 14px; padding: 10px; border-radius: 10px; background: #f6ede0; font-size: 0.8rem; }
+    .demo-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .demo-pills button { background: #fff; border: 1px solid #cbb69c; border-radius: 999px; padding: 4px 10px; font-size: 0.76rem; cursor: pointer; font-weight: 600; }
+
+    /* HEADER & SHELL */
+    .app-shell { display: none; }
+    .app-shell.visible { display: block; }
+    header {
+      position: sticky; top: 0; z-index: 100; background: rgba(59, 7, 16, 0.96);
+      backdrop-filter: blur(8px); color: #fff; padding: 10px 16px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; border-bottom: 2px solid var(--gold);
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-size: 1.12rem; font-weight: 800; color: var(--gold); }
+    nav { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; }
+    nav a, .nav-btn { color: #f8f0e3; text-decoration: none; font-size: 0.81rem; background: none; border: none; cursor: pointer; font-family: inherit; }
+    nav a:hover, .nav-btn:hover { color: var(--gold); }
+    .sym-btn { background: rgba(255,255,255,0.12); color: var(--gold-light); border: 1px solid rgba(212,175,55,0.45); border-radius: 999px; padding: 4px 10px; font-size: 0.76rem; cursor: pointer; }
+    .cart-pill { background: var(--gold); color: var(--maroon-dark); border: none; padding: 6px 13px; border-radius: 999px; font-weight: 700; cursor: pointer; transition: transform 0.25s, box-shadow 0.25s; }
+    .cart-pill.bounce { transform: scale(1.26); box-shadow: 0 0 24px rgba(212,175,55,0.95); }
+    .settings-btn {
+      background: rgba(212,175,55,0.16); border: 1px solid var(--gold); color: var(--gold-light);
+      padding: 5px 11px; border-radius: 999px; cursor: pointer; font-size: 0.78rem; font-weight: 600;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .settings-btn:hover { background: var(--gold); color: var(--maroon-dark); }
+
+    .btn { padding: 9px 16px; border-radius: 10px; border: none; font-weight: 600; cursor: pointer; transition: transform 0.16s; text-decoration: none; display: inline-block; text-align: center; }
+    .btn:active { transform: scale(0.95); }
+    .btn-gold { background: var(--gold); color: var(--maroon-dark); }
+    .btn-maroon { background: var(--maroon); color: var(--gold-light); }
+    .btn-swiggy { background: var(--swiggy); color: #fff; font-weight: 800; }
+    .btn-gmap { background: #1a73e8; color: #fff; font-weight: 700; }
+    .btn-outline { background: rgba(35,3,8,0.55); color: #fff; border: 1.5px solid var(--gold); }
+
+    section { max-width: 1200px; margin: 0 auto; padding: 34px 18px; }
+    h2.section-title { font-size: 1.65rem; color: var(--maroon); margin-bottom: 6px; }
+    .section-sub { color: var(--muted); margin-bottom: 16px; font-size: 0.94rem; }
+    .stage-box { background: #fff; border: 1px solid #eadbc8; border-radius: 18px; padding: 20px; box-shadow: 0 8px 24px rgba(59,7,16,0.06); }
+
+    /* HERO WITH LOGO.JPEG BACKGROUND */
+    .hero-banner {
+      background: linear-gradient(180deg, rgba(35,3,8,0.16) 0%, rgba(35,3,8,0.48) 54%, rgba(35,3,8,0.93) 100%),
+                  url("logo.jpeg") center center / cover no-repeat;
+      background-color: #2b040a;
+      color: #fff;
+      min-height: 440px;
+      padding: 200px 22px 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      text-align: center;
+      border-bottom: 2px solid var(--gold);
+    }
+    .hero-banner h1 { font-size: clamp(1.9rem, 4vw, 2.9rem); color: var(--gold-light); margin-bottom: 10px; text-shadow: 0 3px 12px rgba(0,0,0,0.8); }
+    .hero-banner p { max-width: 760px; margin: 0 auto 20px; color: #f4e8da; text-shadow: 0 2px 8px rgba(0,0,0,0.85); }
+    .hero-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+
+    /* LARGE FOOD ADDING TO CART ANIMATION */
+    .large-fly-card {
+      position: fixed; z-index: 9998; width: 195px; background: #fff;
+      border: 3px solid var(--gold); border-radius: 20px; overflow: hidden;
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.42); pointer-events: none;
+      transform: translate(-50%, -50%) scale(0.45); opacity: 0;
+      transition: transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease, left 0.72s cubic-bezier(0.22, 1, 0.36, 1), top 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .large-fly-card.pop { transform: translate(-50%, -50%) scale(1.06); opacity: 1; }
+    .large-fly-card.fly { transform: translate(-50%, -50%) scale(0.16) rotate(10deg); opacity: 0.15; }
+    .large-fly-card img { width: 100%; height: 150px; object-fit: cover; display: block; }
+    .large-fly-badge { background: var(--maroon); color: var(--gold-light); text-align: center; font-size: 0.78rem; font-weight: 800; padding: 6px 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* MENU */
+    .cat-circles { display: flex; gap: 14px; overflow-x: auto; padding: 8px 4px 12px; }
+    .cat-circle-item { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 86px; cursor: pointer; border: none; background: none; font-family: inherit; }
+    .cat-circle-item img { width: 62px; height: 62px; border-radius: 50%; object-fit: cover; border: 2.5px solid transparent; }
+    .cat-circle-item.active img { border-color: var(--maroon); transform: scale(1.08); }
+    .cat-circle-item span { font-size: 0.75rem; font-weight: 700; }
+
+    .menu-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip { padding: 6px 13px; border-radius: 999px; border: 1px solid #d7c7b2; background: #fff; cursor: pointer; font-size: 0.83rem; font-weight: 600; }
+    .chip.active { background: var(--maroon); color: #fff; border-color: var(--maroon); }
+    .menu-search { max-width: 280px; }
+
+    .menu-list-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; }
+    .dish-row-card { background: #fff; border: 1px solid #eadbc8; border-radius: 16px; padding: 12px; display: flex; gap: 12px; align-items: center; box-shadow: 0 4px 14px rgba(66,9,19,0.05); }
+    .dish-thumb-box { width: 102px; height: 102px; flex-shrink: 0; }
+    .dish-thumb-box img { width: 100%; height: 100%; object-fit: cover; border-radius: 12px; background: #f6e7bd; }
+    .dish-info { flex: 1; display: flex; flex-direction: column; gap: 3px; }
+    .veg-square { display: inline-flex; align-items: center; justify-content: center; width: 15px; height: 15px; border-radius: 4px; font-size: 9px; border: 1.5px solid #15803d; color: #15803d; margin-right: 5px; }
+    .nonveg-square { border-color: #b91c1c; color: #b91c1c; }
+    .dish-actions { display: flex; align-items: center; justify-content: space-between; margin-top: 4px; }
+    .qty-box { display: flex; align-items: center; gap: 6px; border: 1px solid #dfd1be; border-radius: 999px; padding: 2px 8px; }
+    .qty-box button { border: none; background: none; font-weight: 700; cursor: pointer; color: var(--maroon); }
+    .add-btn { background: #fff; color: var(--green); border: 1.5px solid var(--green); padding: 5px 12px; border-radius: 10px; font-weight: 800; cursor: pointer; }
+    .add-btn:hover { background: var(--green); color: #fff; }
+
+    /* BRANCHES (Placed right after LOKA Menu) */
+    .branches-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+    .branch-card { background: #fff; border: 2px solid #eadbc8; border-radius: 14px; overflow: hidden; cursor: pointer; transition: transform 0.22s, border-color 0.22s, box-shadow 0.22s; }
+    .branch-card:hover, .branch-card.active { transform: translateY(-4px); border-color: var(--maroon); box-shadow: 0 10px 22px rgba(66,9,19,0.12); }
+    .branch-img-wrap { position: relative; height: 145px; overflow: hidden; }
+    .branch-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .state-pill { position: absolute; top: 8px; left: 8px; background: rgba(59,7,16,0.92); color: var(--gold-light); font-size: 0.72rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--gold); }
+    .branch-card-body { padding: 11px; font-size: 0.84rem; }
+    .branch-menu-drawer { margin-top: 16px; padding: 18px; border-radius: 16px; background: #fcf7ef; border: 1.5px solid var(--gold); }
+
+    /* MASTER CHEF LIVE COOKING (SIZZLE + LADLE STIR + SPICE POP + LARGE PLATED DISH) */
+    .chef-theater { background: linear-gradient(135deg, #24070c, #4a0d17); color: #fff; border-radius: 20px; border: 2px solid var(--gold); padding: 22px; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; align-items: stretch; }
+    .chef-walk-stage { background: rgba(0,0,0,0.32); border: 1px solid rgba(212,175,55,0.45); border-radius: 16px; padding: 16px; text-align: center; position: relative; overflow: hidden; min-height: 300px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; }
+    .chef-actor-wrap { display: flex; align-items: center; justify-content: center; gap: 14px; width: 100%; transition: transform 0.75s cubic-bezier(0.22,1,0.36,1), opacity 0.5s; transform: translateX(-110px); opacity: 0.35; }
+    .chef-actor-wrap.arrived { transform: translateX(0); opacity: 1; }
+    .chef-character { width: 102px; height: 102px; border-radius: 50%; object-fit: cover; border: 3px solid var(--gold); }
+    .deg-station { position: relative; width: 155px; height: 135px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+    .deg-dish-img {
+      width: 104px; height: 104px; border-radius: 50%; object-fit: cover;
+      border: 4px solid #94a3b8; box-shadow: 0 0 28px rgba(251, 146, 60, 0.7); z-index: 2;
+    }
+    .deg-dish-img.cooking { animation: wokToss 0.55s ease-in-out infinite alternate; }
+    @keyframes wokToss {
+      0% { transform: scale(1) translateY(0) rotate(-4deg); }
+      100% { transform: scale(1.08) translateY(-6px) rotate(4deg); }
+    }
+    .cooking-ladle {
+      position: absolute; top: 8px; right: 16px; font-size: 1.85rem; z-index: 4; opacity: 0;
+      transform-origin: bottom left;
+    }
+    .cooking-ladle.stirring { opacity: 1; animation: ladleStir 0.65s ease-in-out infinite alternate; }
+    @keyframes ladleStir {
+      0% { transform: rotate(-28deg) translateX(-10px); }
+      100% { transform: rotate(18deg) translateX(8px); }
+    }
+    .spice-sparks {
+      position: absolute; top: 10px; left: 20px; font-size: 1.2rem; z-index: 4; opacity: 0; pointer-events: none;
+    }
+    .spice-sparks.popping { opacity: 1; animation: spicePop 0.75s ease-out infinite; }
+    @keyframes spicePop {
+      0% { transform: translateY(14px) scale(0.7); opacity: 1; }
+      100% { transform: translateY(-22px) scale(1.25); opacity: 0; }
+    }
+    .steam-cloud { position: absolute; top: -12px; font-size: 1.5rem; opacity: 0; pointer-events: none; z-index: 3; }
+    .steam-cloud.rising { animation: steamRise 1s ease-out infinite; }
+    @keyframes steamRise { 0% { opacity: 0.9; transform: translateY(10px) scale(0.8); } 100% { opacity: 0; transform: translateY(-30px) scale(1.35); } }
+    .wood-fire-bar { font-size: 1.45rem; letter-spacing: 2px; margin-top: -10px; z-index: 3; animation: flameDance 0.4s infinite alternate; }
+    @keyframes flameDance { from { transform: scale(1); } to { transform: scale(1.15); } }
+
+    .plated-showcase { background: linear-gradient(180deg, #fffaf2, #f2e5d2); color: var(--text); border-radius: 16px; border: 2px solid var(--gold); padding: 16px; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: space-between; min-height: 300px; }
+    .porcelain-plate { position: relative; width: 215px; height: 215px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ffffff 0%, #f1f5f9 62%, #cbd5e1 100%); border: 4px solid #e2e8f0; box-shadow: 0 16px 36px rgba(0,0,0,0.28), inset 0 0 18px rgba(148,163,184,0.35); display: grid; place-items: center; margin: 6px auto; }
+    .porcelain-plate.serve-pop { animation: plateServePop 0.65s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    @keyframes plateServePop { 0% { transform: scale(0.65) translateY(25px); opacity: 0.4; } 65% { transform: scale(1.06) translateY(-4px); opacity: 1; } 100% { transform: scale(1) translateY(0); opacity: 1; } }
+    .porcelain-plate::before { content: ""; position: absolute; inset: 12px; border-radius: 50%; border: 1.5px dashed rgba(212, 175, 55, 0.6); pointer-events: none; }
+    .plated-food-large { width: 158px; height: 158px; border-radius: 50%; object-fit: cover; border: 3px solid #fff; box-shadow: 0 8px 18px rgba(0,0,0,0.22); }
+    .plated-food-large.drop-in { animation: dishDropOnPlate 0.55s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    @keyframes dishDropOnPlate { 0% { transform: scale(1.45) translateY(-30px); opacity: 0; } 100% { transform: scale(1) translateY(0); opacity: 1; } }
+    .garnish-float { position: absolute; top: 10px; right: 10px; background: var(--green); color: #fff; font-size: 0.72rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; }
+
+    .chef-ticket-box { background: #fffdf9; color: var(--text); border-radius: 16px; padding: 14px; border: 2px solid var(--gold); display: flex; flex-direction: column; justify-content: space-between; }
+    .chef-ticket-list { max-height: 205px; overflow-y: auto; display: grid; gap: 8px; margin: 10px 0; }
+    .ticket-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 10px; border-radius: 10px; background: #f8f1e6; font-size: 0.84rem; }
+    .ticket-row.cooking-now { background: #fef3c7; border: 1.5px solid #d97706; }
+    .ticket-row.cooked { background: #dcfce7; border: 1px solid #16a34a; }
+    .ticket-row img { width: 38px; height: 38px; border-radius: 8px; object-fit: cover; }
+
+    .plated-banquet-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 14px; margin-top: 14px; }
+    .mini-plated-card { background: #fff; border: 1px solid #eadbc8; border-radius: 16px; padding: 12px; text-align: center; animation: plateServePop 0.5s ease; }
+    .mini-plate-circle { width: 118px; height: 118px; margin: 0 auto 8px; border-radius: 50%; background: radial-gradient(circle, #ffffff 58%, #cbd5e1 100%); border: 2px solid #e2e8f0; display: grid; place-items: center; box-shadow: 0 6px 14px rgba(0,0,0,0.12); }
+    .mini-plate-circle img { width: 88px; height: 88px; border-radius: 50%; object-fit: cover; }
+
+    .qa-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; margin-top: 14px; }
+    .qa-card { background: #fffdf9; border: 1.5px solid #d9c4a8; border-radius: 16px; padding: 16px; box-shadow: 0 6px 18px rgba(59,7,16,0.06); display: flex; flex-direction: column; gap: 10px; }
+    .qa-top { display: flex; gap: 12px; align-items: center; }
+    .qa-top img { width: 76px; height: 76px; border-radius: 12px; object-fit: cover; border: 2px solid var(--gold); }
+    .time-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .time-pill { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; padding: 3px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
+    .recipe-box { background: #f9f3ea; border-radius: 12px; padding: 10px 12px; font-size: 0.83rem; border-left: 3.5px solid var(--maroon); }
+    .qa-pass-bar { display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; background: #dcfce7; color: #166534; padding: 6px 10px; border-radius: 8px; font-weight: 700; }
+
+    .sanitized-stage { background: linear-gradient(180deg, #e2e8f0 0%, #f8fafc 60%, #cbd5e1 60%, #94a3b8 100%); border: 2px solid #64748b; border-radius: 20px; padding: 22px; overflow: hidden; }
+    .sanitized-header-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+    .sparkle-badge { background: #0284c7; color: #fff; font-size: 0.82rem; font-weight: 700; padding: 6px 14px; border-radius: 999px; display: inline-block; }
+    .clean-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .clean-station-card { position: relative; background: rgba(255,255,255,0.95); border: 2px solid #cbd5e1; border-radius: 16px; padding: 14px; text-align: center; overflow: hidden; cursor: pointer; transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s; }
+    .clean-station-card.active-wash { border-color: #0284c7; box-shadow: 0 0 24px rgba(56, 189, 248, 0.45); transform: translateY(-4px); }
+    .clean-station-card.sterilized { border-color: #16a34a; box-shadow: 0 8px 22px rgba(22, 163, 74, 0.25); }
+    .shine-beam { position: absolute; top: 0; left: -120%; width: 65%; height: 100%; z-index: 3; background: linear-gradient(120deg, transparent, rgba(255,255,255,0.88), rgba(186,230,253,0.48), transparent); pointer-events: none; }
+    .clean-station-card.sterilized .shine-beam, .clean-station-card.active-wash .shine-beam { animation: shineSweep 1.25s ease-in-out infinite; }
+    @keyframes shineSweep { 0% { left: -120%; } 100% { left: 160%; } }
+    .real-clean-img-wrap { position: relative; height: 165px; border-radius: 12px; overflow: hidden; margin-bottom: 10px; background: #e2e8f0; }
+    .real-clean-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.4s, filter 0.4s; }
+    .sterilized .real-clean-img-wrap img { filter: brightness(1.08) contrast(1.05); transform: scale(1.03); }
+    .spray-overlay { position: absolute; inset: 0; opacity: 0; pointer-events: none; background: repeating-linear-gradient(180deg, rgba(56,189,248,0.28) 0 8px, transparent 8px 18px); }
+    .active-wash .spray-overlay { opacity: 1; animation: sprayDown 0.4s linear infinite; }
+    @keyframes sprayDown { from { background-position: 0 0; } to { background-position: 0 18px; } }
+    .clean-tag { display: inline-block; margin-top: 8px; padding: 3px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; background: #e2e8f0; color: #334155; }
+    .active-wash .clean-tag { background: #e0f2fe; color: #0369a1; }
+    .sterilized .clean-tag { background: #dcfce7; color: #166534; }
+
+    /* PACKING & SLOW WALK */
+    .packing-theater { background: linear-gradient(180deg, #f3ece1 0%, #e4d6c3 68%, #9ca3af 68%, #d1d5db 100%); border: 2px solid var(--gold); border-radius: 16px; padding: 16px; margin: 12px 0 18px; }
+    .theater-stage { display: flex; align-items: flex-end; justify-content: space-around; gap: 14px; min-height: 135px; }
+    .packer-actor { display: flex; flex-direction: column; align-items: center; transition: transform 0.6s ease, opacity 0.5s; transform: translateX(-90px); opacity: 0.35; }
+    .packer-actor.active { transform: translateX(0); opacity: 1; }
+    .packer-photo { width: 74px; height: 74px; border-radius: 50%; object-fit: cover; border: 3px solid var(--maroon); }
+    .packing-station { position: relative; width: 195px; height: 118px; background: #cbd5e1; border: 2px solid #64748b; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .station-dish-img { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; border: 2px solid #fff; }
+    .tray-lid { position: absolute; top: -30px; width: 118px; height: 16px; background: #94a3b8; border-radius: 6px; opacity: 0; transition: top 0.45s, opacity 0.35s; }
+    .tray-lid.closed { top: 12px; opacity: 1; }
+    .seal-stamp { position: absolute; bottom: 6px; background: var(--green); color: #fff; font-size: 0.68rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; transform: scale(0); transition: transform 0.3s; }
+    .seal-stamp.show { transform: scale(1); }
+    .packing-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 12px; margin-top: 12px; }
+    .pack-item { border: 1px solid #e4d3bc; border-radius: 12px; overflow: hidden; background: #fffdf9; }
+    .pack-item img { width: 100%; height: 110px; object-fit: cover; }
+
+    .van-loading-arena { position: relative; height: 270px; background: linear-gradient(180deg, #f8f1e6 0%, #eadbc5 68%, #64748b 68%, #94a3b8 100%); border: 2px solid var(--gold); border-radius: 18px; overflow: hidden; padding: 14px; }
+    .kitchen-counter-zone { position: absolute; left: 14px; bottom: 56px; width: 130px; background: #fff; border: 2px solid var(--maroon); border-radius: 12px; padding: 8px; text-align: center; box-shadow: 0 8px 18px rgba(0,0,0,0.16); z-index: 2; }
+    .tiffin-carrier-mini { width: 46px; margin: 4px auto; display: flex; flex-direction: column; gap: 2px; }
+    .tiffin-tier { height: 9px; background: linear-gradient(90deg, #94a3b8, #f8fafc, #94a3b8); border: 1px solid #475569; border-radius: 3px; }
+    .real-van-zone { position: absolute; right: 14px; bottom: 44px; width: 225px; border-radius: 14px; overflow: hidden; border: 2.5px solid var(--maroon); background: #1e293b; color: #fff; box-shadow: 0 12px 26px rgba(0,0,0,0.28); z-index: 2; }
+    .real-van-zone img { width: 100%; height: 118px; object-fit: cover; display: block; }
+    .van-cargo-strip { display: flex; gap: 4px; padding: 6px 8px; background: #0f172a; min-height: 36px; align-items: center; overflow-x: auto; }
+    .van-cargo-strip img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--gold); animation: plateServePop 0.35s ease; }
+
+    .slow-walker { position: absolute; left: 16%; bottom: 44px; z-index: 5; display: flex; flex-direction: column; align-items: center; transition: left 2.4s ease-in-out; }
+    .slow-walker.at-van { left: 57%; }
+    .slow-walker.walking .walker-body { animation: walkingStride 0.42s ease-in-out infinite alternate; }
+    @keyframes walkingStride { 0% { transform: translateY(0px) rotate(-2deg); } 100% { transform: translateY(-6px) rotate(2deg); } }
+    .walker-body { display: flex; flex-direction: column; align-items: center; }
+    .walker-photo { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 3px solid var(--maroon); box-shadow: 0 8px 18px rgba(0,0,0,0.3); background: #fff; }
+    .held-cooked-box { display: flex; align-items: center; gap: 6px; background: var(--maroon); color: var(--gold-light); padding: 4px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; margin-top: -8px; border: 1.5px solid var(--gold); transition: opacity 0.25s, transform 0.25s; }
+    .held-cooked-box.empty { opacity: 0; transform: scale(0.7); }
+    .held-cooked-box img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; border: 1.5px solid #fff; }
+
+    @media (max-width: 720px) {
+      .kitchen-counter-zone { width: 92px; font-size: 0.72rem; left: 6px; }
+      .real-van-zone { width: 150px; right: 6px; }
+      .slow-walker { left: 18%; }
+      .slow-walker.at-van { left: 50%; }
+    }
+
+    .progress-track { width: 100%; height: 14px; background: #e5d8c5; border-radius: 999px; overflow: hidden; margin: 12px 0; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--maroon), var(--green)); transition: width 0.6s ease; }
+
+    /* REALISTIC GOOGLE MAPS + REAL VAN LIVE TRACKING */
+    .gmap-style-box { background: #dbeafe; border: 2px solid #93c5fd; border-radius: 18px; padding: 14px; position: relative; overflow: hidden; }
+    .gmap-split { display: grid; grid-template-columns: 2.2fr 1fr; gap: 14px; align-items: stretch; }
+    @media (max-width: 820px) { .gmap-split { grid-template-columns: 1fr; } }
+    .map-svg { width: 100%; height: 280px; display: block; border-radius: 12px; background: #eef2e6; border: 1px solid #cbd5e1; }
+    .van-live-card { background: #fff; border-radius: 14px; border: 1.5px solid #cbd5e1; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; }
+    .van-live-card img { width: 100%; height: 150px; object-fit: cover; display: block; }
+    .gmap-hud { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 10px 14px; margin-top: 10px; }
+    .pin-pulse { animation: pulsePin 1.6s infinite; transform-origin: center; }
+    @keyframes pulsePin { 0%, 100% { transform: scale(1); opacity: 0.35; } 50% { transform: scale(1.35); opacity: 0.12; } }
+
+    .swiggy-checkout-panel { display: none; margin-top: 14px; background: #fff; border: 2px solid var(--swiggy); border-radius: 16px; padding: 16px; animation: plateServePop 0.45s ease; }
+    .swiggy-checkout-panel.show { display: block; }
+    .swiggy-item-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px; }
+    .swiggy-chip-link { background: #fff7ed; border: 1px solid var(--swiggy); color: #c2410c; padding: 5px 11px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; text-decoration: none; }
+    .swiggy-chip-link:hover { background: var(--swiggy); color: #fff; }
+
+    /* SETTINGS MODAL OPTIONS */
+    .settings-grid { display: grid; gap: 14px; }
+    .settings-card { background: #fff; border: 1px solid #e5d5c0; border-radius: 14px; padding: 14px; }
+    .settings-card h4 { color: var(--maroon); margin-bottom: 10px; font-size: 0.96rem; border-bottom: 1px solid #f0e6d8; padding-bottom: 6px; }
+    .settings-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; font-size: 0.88rem; }
+    .settings-row:last-child { margin-bottom: 0; }
+    .settings-row label { font-weight: 600; color: var(--text); }
+    .settings-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--maroon); cursor: pointer; }
+    .settings-field { display: grid; gap: 4px; margin-bottom: 10px; font-size: 0.86rem; }
+    .settings-field:last-child { margin-bottom: 0; }
+    .settings-field label { font-weight: 600; color: var(--maroon-dark); }
+
+    /* MODALS, CART & CHATBOT */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(20,8,10,0.75); backdrop-filter: blur(4px); z-index: 1200; display: none; align-items: center; justify-content: center; padding: 16px; }
+    .modal-backdrop.open { display: flex; }
+    .modal-card { width: min(1080px, 100%); max-height: 90vh; background: var(--cream); border: 2px solid var(--gold); border-radius: 20px; display: flex; flex-direction: column; overflow: hidden; }
+    .modal-hdr { background: var(--maroon); color: #fff; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .modal-body { padding: 18px; overflow-y: auto; }
+
+    .cart-modal { position: fixed; top: 0; right: -400px; width: min(360px, 100vw); height: 100vh; background: #fff; z-index: 1300; box-shadow: -8px 0 30px rgba(0,0,0,0.24); padding: 20px; display: flex; flex-direction: column; transition: right 0.25s ease; }
+    .cart-modal.open { right: 0; }
+    .cart-items { flex: 1; overflow-y: auto; margin: 12px 0; }
+    .cart-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #eee; gap: 8px; }
+    .cart-row-img { width: 42px; height: 42px; border-radius: 8px; object-fit: cover; }
+
+    .chat-launcher { position: fixed; bottom: 20px; right: 20px; z-index: 1000; background: var(--maroon); color: var(--gold-light); border: 2px solid var(--gold); border-radius: 999px; padding: 12px 18px; font-weight: 700; cursor: pointer; }
+    .chatbot-window { position: fixed; bottom: 78px; right: 20px; width: min(400px, calc(100vw - 24px)); height: 575px; background: var(--chat-bg); color: #fff; border-radius: 18px; border: 1px solid #2b3036; box-shadow: 0 20px 50px rgba(0,0,0,0.5); display: none; flex-direction: column; overflow: hidden; z-index: 1000; }
+    .chatbot-window.open { display: flex; }
+    .chat-header { padding: 12px 15px; background: #16191d; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #262b31; }
+    .bot-id { display: flex; align-items: center; gap: 10px; }
+    .bot-avatar { width: 36px; height: 36px; border-radius: 10px; background: #15803d; display: grid; place-items: center; }
+    .bot-status { font-size: 0.76rem; color: #22c55e; }
+    .hdr-btn { background: #23272c; border: none; color: #d1d5db; border-radius: 8px; padding: 5px 8px; cursor: pointer; }
+    .chat-messages { flex: 1; padding: 13px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+    .msg { max-width: 86%; padding: 9px 12px; border-radius: 12px; font-size: 0.88rem; white-space: pre-line; }
+    .msg.bot { align-self: flex-start; background: #23272c; color: #f3f4f6; }
+    .msg.user { align-self: flex-end; background: var(--blue); color: #fff; }
+    .chat-food-card { background: var(--chat-card); border: 1px solid #2f353d; border-radius: 12px; padding: 9px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .chat-food-thumb { width: 46px; height: 46px; border-radius: 8px; object-fit: cover; }
+    .quick-actions { display: flex; gap: 6px; padding: 8px 10px; overflow-x: auto; border-top: 1px solid #23272c; background: #14171a; }
+    .qa-btn { white-space: nowrap; background: #23272c; color: #e5e7eb; border: 1px solid #323840; border-radius: 999px; padding: 5px 10px; font-size: 0.74rem; cursor: pointer; }
+    .chat-input-bar { padding: 10px; background: #16191d; display: flex; align-items: center; gap: 8px; border-top: 1px solid #262b31; }
+    .chat-input-bar input[type="text"] { flex: 1; background: #23272c; border: 1px solid #323840; color: #fff; border-radius: 999px; padding: 8px 14px; }
+    .icon-btn { width: 34px; height: 34px; border-radius: 50%; border: none; background: #2a2f36; color: #fff; cursor: pointer; display: grid; place-items: center; }
+    .send-btn { background: #15803d; }
+    .mic-btn.listening { background: #dc2626; }
+    input, select, textarea { width: 100%; padding: 9px 12px; border-radius: 8px; border: 1px solid #d7c7b2; font-family: inherit; }
+  </style>
+</head>
+<body>
+  <div class="cursor-bubble" id="cursorBubble"></div>
+
+  <!-- WOODEN SPOON & HAND CURSOR (ACTIVE ONCE USER LOGS IN) -->
+  <div class="spoon-cursor" id="spoonCursor" aria-hidden="true">
+    <svg viewBox="0 0 110 130" xmlns="http://www.w3.org/2000/svg">
+      <!-- White sticker outline backing -->
+      <g stroke="#ffffff" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" fill="#ffffff">
+        <polygon points="5,5 28,11 11,28"/>
+        <ellipse cx="32" cy="36" rx="16" ry="20" transform="rotate(-34 32 36)"/>
+        <path d="M40,48 L77,98 C80,102 74,107 70,102 L34,53 Z"/>
+        <path d="M52,65 C55,58 63,58 69,63 C77,65 88,73 94,85 L102,99 L80,115 L64,99 C57,96 51,88 50,80 C47,75 48,69 52,65 Z"/>
+      </g>
+
+      <!-- Top-left Triangle Pointer Tip (Exact Click Hotspot at 5,5) -->
+      <polygon points="5,5 28,11 11,28" fill="#ffffff" stroke="#1b120e" stroke-width="3.2" stroke-linejoin="round"/>
+
+      <!-- Speed / Motion Arcs -->
+      <path d="M46,16 C54,23 58,31 58,38" fill="none" stroke="#1b120e" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M53,24 L76,24" fill="none" stroke="#1b120e" stroke-width="2" stroke-linecap="round"/>
+      <path d="M56,31 L71,31" fill="none" stroke="#1b120e" stroke-width="2" stroke-linecap="round"/>
+
+      <!-- Wooden Spoon Bowl & Handle -->
+      <g transform="rotate(-34 32 36)">
+        <path d="M27,54 L37,54 L41,114 C41,118 23,118 23,114 Z" fill="#d9924c" stroke="#1b120e" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M29,56 L30,110" fill="none" stroke="#9e5a22" stroke-width="1.5" stroke-linecap="round"/>
+        <ellipse cx="32" cy="36" rx="16" ry="20" fill="#e09a56" stroke="#1b120e" stroke-width="3.2"/>
+        <ellipse cx="32" cy="35" rx="11.5" ry="15" fill="#b46b2c" stroke="#783f12" stroke-width="1.6"/>
+        <path d="M27,26 C24,33 25,41 29,46" fill="none" stroke="#854818" stroke-width="1.4" stroke-linecap="round"/>
+        <path d="M33,23 C36,31 36,41 32,48" fill="none" stroke="#854818" stroke-width="1.4" stroke-linecap="round"/>
+        <path d="M38,28 C40,34 39,40 36,44" fill="none" stroke="#854818" stroke-width="1.2" stroke-linecap="round"/>
+      </g>
+
+      <!-- Cartoon Hand Gripping the Spoon Handle -->
+      <g>
+        <path d="M68,62 C78,63 90,71 96,86 L104,99 L81,115 L64,97 Z" fill="#fbd2b6" stroke="#1b120e" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M55,66 C56,57 66,57 73,65 C76,68 75,74 70,75 C64,76 56,72 55,66 Z" fill="#fde0cc" stroke="#1b120e" stroke-width="2.8" stroke-linejoin="round"/>
+        <path d="M47,70 C47,64 56,64 62,69 C65,72 64,78 58,78 C52,78 47,75 47,70 Z" fill="#fbd2b6" stroke="#1b120e" stroke-width="2.8"/>
+        <path d="M48,78 C48,73 57,73 63,77 C66,80 65,85 59,86 C53,86 48,83 48,78 Z" fill="#f9c7a6" stroke="#1b120e" stroke-width="2.8"/>
+        <path d="M51,86 C51,81 59,81 65,85 C68,88 67,93 61,93 C55,93 51,90 51,86 Z" fill="#f7be99" stroke="#1b120e" stroke-width="2.8"/>
+        <path d="M55,93 C55,89 62,89 67,92 C69,95 68,99 63,99 C58,99 55,96 55,93 Z" fill="#f4b58d" stroke="#1b120e" stroke-width="2.8"/>
+        <path d="M74,77 C79,82 81,88 79,95" fill="none" stroke="#c88a68" stroke-width="1.8" stroke-linecap="round"/>
+      </g>
+    </svg>
+  </div>
+
+  <!-- STARTING INTRO ANIMATION -->
+  <div class="intro-splash" id="lokaIntroSplash">
+    <div class="intro-stage">
+      <div class="intro-ring-wrap">
+        <div class="intro-ring"></div>
+        <div class="intro-logo-box">
+          <img src="logo.jpeg" alt="LOKA Cater Pro" onerror="this.outerHTML='<span style=&quot;font-size:3rem;font-weight:900;color:#d4af37;&quot;>L</span>'" />
+        </div>
+      </div>
+      <div class="intro-title">LOKA Cater Pro</div>
+      <div class="intro-line"></div>
+      <div class="intro-sub">Smart AI Catering</div>
+      <div class="intro-progress-track"><div class="intro-progress-fill"></div></div>
+      <button class="intro-skip" onclick="skipStartingAnimation()">Skip Intro ✕</button>
+    </div>
+  </div>
+
+  <!-- LOGIN -->
+  <div class="login-screen" id="loginScreen">
+    <div class="login-card">
+      <div class="login-logo">
+        <div class="brand-badge"><img src="logo.jpeg" alt="LOKA" onerror="this.outerHTML='L'"></div>
+        <div><h2 style="color:var(--maroon);">LOKA Cater Pro</h2><small style="color:var(--muted);">264 Dishes • 16 State Kitchens • AI Assistant</small></div>
+      </div>
+      <div class="tab-row">
+        <button class="tab-btn active" id="tabLogin" onclick="switchAuthTab('login')">Sign In</button>
+        <button class="tab-btn" id="tabRegister" onclick="switchAuthTab('register')">Create Account</button>
+      </div>
+      <form onsubmit="handleAuth(event)" style="display:grid;gap:10px;">
+        <input type="text" id="authUser" placeholder="Username" required />
+        <input type="password" id="authPass" placeholder="Password" required />
+        <select id="authRole" style="display:none;">
+          <option value="Customer">Customer</option><option value="Admin">Admin</option>
+          <option value="Manager">Catering Manager</option><option value="Chef">Master Chef</option>
+          <option value="Staff">Staff</option><option value="Delivery">Delivery Team</option>
+        </select>
+        <button type="submit" class="btn btn-maroon" id="authSubmitBtn">Login to LOKA Cater Pro</button>
+      </form>
+      <div id="authMsg" style="margin-top:8px;font-size:0.84rem;color:#b91c1c;font-weight:600;"></div>
+      <div class="demo-creds">
+        <strong>Instant Role Sign-In:</strong>
+        <div class="demo-pills">
+          <button type="button" onclick="quickLogin('loka_guest','loka123','Customer')">Customer</button>
+          <button type="button" onclick="quickLogin('admin','admin123','Admin')">Admin</button>
+          <button type="button" onclick="quickLogin('manager','mgr123','Manager')">Manager</button>
+          <button type="button" onclick="quickLogin('masterchef','chef123','Chef')">Chef</button>
+          <button type="button" onclick="quickLogin('staff','staff123','Staff')">Staff</button>
+          <button type="button" onclick="quickLogin('driver','van123','Delivery')">Delivery</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div class="app-shell" id="appShell">
+    <header>
+      <div class="brand"><div class="brand-badge"><img src="logo.jpeg" alt="LOKA" onerror="this.outerHTML='L'"></div><span>LOKA Cater Pro</span></div>
+      <nav>
+        <button class="nav-btn" onclick="openMenuModal('All')">Menu (264)</button>
+        <a href="#branches" style="font-weight:700;color:var(--gold-light);">LOKA Kitchen Branches (16)</a>
+        <a href="#masterchef" onclick="startMasterChefPrep()">Master Chef</a>
+        <a href="#qaStation" onclick="openQAStation()">Planning & QA</a>
+        <a href="#sanitized" onclick="runSanitizeCycle()">Sanitized Stainless</a>
+        <a href="#profile">Profile</a>
+        <a href="#livemap">Google Map Track</a>
+        <button class="sym-btn" onclick="openInfoModal('help')">❓ Help</button>
+        <button class="sym-btn" onclick="openInfoModal('contact')">📞 Contact</button>
+        <button class="cart-pill" id="cartHeaderBtn" onclick="toggleCart()">Cart (<span id="cartCount">0</span>) • ₹<span id="cartTotal">0</span></button>
+        <button class="settings-btn" onclick="openSettingsModal()">⚙️ Settings</button>
+      </nav>
+    </header>
+
+    <!-- HERO WITH LOGO.JPEG BACKGROUND -->
+    <section class="hero-banner" style="max-width:none;">
+      <h1>LOKA Cater Pro — Smart AI Catering</h1>
+      <p>50 Veg, 50 Non-Veg, 50 Breakfast, 50 Snacks, 50 Desserts & 14 unique Cool Drinks, 16 LOKA Kitchen Branches across India, Master Chef sizzling cooking & plating, Sanitized Stainless dishware, and slow Van Loading with realistic live Google Maps tracking.</p>
+      <div class="hero-actions">
+        <a href="#menu"><button class="btn btn-gold">Browse 264 Dishes</button></a>
+        <a href="#branches"><button class="btn btn-outline">Explore 16 Kitchen Branches</button></a>
+        <button class="btn btn-outline" onclick="placeQuickOrder()">Confirm Order & Load Van 🚐</button>
+        <button class="btn btn-outline" onclick="toggleChat(true)">LOKA Chat Assistant</button>
+      </div>
+    </section>
+
+    <!-- MENU (50 PER CATEGORY + 14 UNIQUE DRINKS) -->
+    <section id="menu">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <h2 class="section-title" style="margin:0;">LOKA Menu (<span id="menuCountLabel">50</span> Shown)</h2>
+        <button class="btn btn-maroon" onclick="openMenuModal('All')">Open Fullscreen Menu Popup</button>
+      </div>
+      <p class="section-sub">Every dish & cool drink has its own realistic image. Click <strong>+ ADD</strong> to fly the large dish photo into Cart!</p>
+
+      <div class="cat-circles" id="catCircles"></div>
+
+      <div class="menu-controls">
+        <div class="filters" id="pageMenuFilters">
+          <button class="chip active" onclick="filterMenu('Veg', this)">🟢 Veg (50)</button>
+          <button class="chip" onclick="filterMenu('Non-Veg', this)">🔴 Non-Veg (50)</button>
+          <button class="chip" onclick="filterMenu('Breakfast', this)">Breakfast (50)</button>
+          <button class="chip" onclick="filterMenu('Snacks', this)">Snacks (50)</button>
+          <button class="chip" onclick="filterMenu('Desserts', this)">Desserts (50)</button>
+          <button class="chip" onclick="filterMenu('Beverages', this)">🥤 Cool Drinks (14)</button>
+          <button class="chip" onclick="filterMenu('All', this)">All (264)</button>
+        </div>
+        <input type="text" id="menuSearchInput" class="menu-search" placeholder="Search 264 dishes & drinks..." oninput="renderMenu(currentFilter)" />
+      </div>
+
+      <div class="menu-list-grid" id="menuGrid"></div>
+    </section>
+
+    <!-- LOKA KITCHEN BRANCHES (PLACED DIRECTLY AFTER LOKA MENU) -->
+    <section id="branches">
+      <h2 class="section-title">LOKA Kitchen Branches Across India (16 Branches • 14 States)</h2>
+      <p class="section-sub">Filter by region and click any LOKA Kitchen Branch to inspect its commercial kitchen and open its signature food menu.</p>
+      <div class="filters" id="regionFilters" style="margin-bottom:16px;">
+        <button class="chip active" onclick="filterBranches('All', this)">All States (16)</button>
+        <button class="chip" onclick="filterBranches('South', this)">South India (6)</button>
+        <button class="chip" onclick="filterBranches('West', this)">West India (4)</button>
+        <button class="chip" onclick="filterBranches('North', this)">North India (4)</button>
+        <button class="chip" onclick="filterBranches('East', this)">East India (2)</button>
+      </div>
+      <div class="branches-grid" id="branchesGrid"></div>
+      <div class="branch-menu-drawer" id="branchMenuDrawer"></div>
+    </section>
+
+    <!-- MASTER CHEF CULINARY PREP + SIZZLE/LADLE STIRRING ANIMATION + LARGE PLATED DISH -->
+    <section id="masterchef">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+        <div>
+          <h2 class="section-title" style="margin:0;">Master Chef — Live Cart Cooking & Large Plated Dish</h2>
+          <p class="section-sub" style="margin:0;">Master Chef Arjun stirs & sears every cart dish with its real image over wood-fire flames, then serves it on a large porcelain plate.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-gold" onclick="startMasterChefPrep()">👨‍🍳 Start Master Chef Prep</button>
+          <button class="btn btn-maroon" onclick="loadSampleCartAndCook()">Load Sample Cart & Cook</button>
+        </div>
+      </div>
+
+      <div class="chef-theater">
+        <div class="chef-walk-stage">
+          <div class="chef-actor-wrap" id="chefActorWrap">
+            <div>
+              <img class="chef-character" src="https://images.unsplash.com/photo-1514986888952-8cd320577b68?w=500&auto=format&fit=crop&q=80" onerror="imgFallback(this,'Master Chef')" alt="Master Chef Arjun" />
+              <div style="font-weight:700;color:var(--gold-light);margin-top:4px;font-size:0.86rem;">Master Chef Arjun</div>
+            </div>
+            <div class="deg-station">
+              <div class="steam-cloud" id="steamCloud">♨️💨</div>
+              <div class="spice-sparks" id="spiceSparks">✨🌶️✨</div>
+              <div class="cooking-ladle" id="cookingLadle">🥄</div>
+              <img class="deg-dish-img" id="degDishImg" src="https://upload.wikimedia.org/wikipedia/commons/b/b9/Mutton_biryani.JPG" onerror="imgFallback(this,'Deg')" alt="Cooking Dish" />
+              <div class="wood-fire-bar">🔥🔥🔥</div>
+            </div>
+          </div>
+          <div id="chefPrepStatus" style="width:100%;background:rgba(0,0,0,0.45);color:var(--gold-light);padding:8px 12px;border-radius:10px;font-size:0.84rem;font-weight:600;">
+            Click "Start Master Chef Prep" to cook your added cart items with ladle-stirring & flame animations!
+          </div>
+        </div>
+
+        <div class="plated-showcase">
+          <strong style="color:var(--maroon);font-size:0.95rem;">🍽️ Freshly Cooked & Plated Dish</strong>
+          <div class="porcelain-plate" id="largePlate">
+            <span class="garnish-float" id="platedBadge">🌿 Ready to Plate</span>
+            <img class="plated-food-large" id="largePlatedImg" src="https://upload.wikimedia.org/wikipedia/commons/1/15/Veg_Thali.jpg" onerror="imgFallback(this,'Plated Dish')" alt="Large Plated Dish" />
+          </div>
+          <div id="largePlatedTitle" style="font-weight:800;color:var(--maroon-dark);font-size:0.95rem;">Waiting for Master Chef...</div>
+        </div>
+
+        <div class="chef-ticket-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="color:var(--maroon);">📋 Added Cart Ticket</strong>
+            <span id="chefTicketCount" style="font-size:0.78rem;font-weight:700;color:var(--green);">0 items</span>
+          </div>
+          <div class="chef-ticket-list" id="chefTicketList"></div>
+          <button class="btn btn-gold" style="width:100%;" onclick="startMasterChefPrep()">Cook & Plate All Cart Items</button>
+        </div>
+      </div>
+
+      <div class="stage-box" style="margin-top:16px;">
+        <h3 style="color:var(--maroon);">Plated Banquet Table (Cooked Cart Dishes)</h3>
+        <div class="plated-banquet-grid" id="platedBanquetGrid">
+          <p style="color:var(--muted);grid-column:1/-1;font-size:0.88rem;">Cooked items from your cart will appear plated on ceramic dishes here once Master Chef Arjun finishes cooking them.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- MASTER PLANNING & QA STATION -->
+    <section id="qaStation">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+        <div>
+          <h2 class="section-title" style="margin:0;">Master Planning & QA Station — Prep Time & Recipes</h2>
+          <p class="section-sub" style="margin:0;">Inspect exact preparation time, required recipe ingredients, cooking steps, and FSSAI QA temperature checks for every selected dish.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-maroon" onclick="openQAStation()">Refresh Selected Items QA 📋</button>
+          <button class="btn btn-gold" onclick="loadSampleForQA()">Load Sample Selection</button>
+        </div>
+      </div>
+      <div class="stage-box">
+        <div id="qaSummaryBar" style="font-weight:700;color:var(--maroon);margin-bottom:8px;"></div>
+        <div class="qa-grid" id="qaGrid"></div>
+      </div>
+    </section>
+
+    <!-- SANITIZED STAINLESS STATION -->
+    <section id="sanitized">
+      <h2 class="section-title">Sanitized Stainless Kitchen — Utensils, Glasses & Plates</h2>
+      <div class="sanitized-stage">
+        <div class="sanitized-header-bar">
+          <span class="sparkle-badge" id="sanitizeStatus">✨ 82°C Commercial Stainless Sanitizer Ready</span>
+          <button class="btn btn-maroon" onclick="runSanitizeCycle()">Run Sanitized Stainless Animation ✨</button>
+        </div>
+        <div class="clean-grid">
+          <div class="clean-station-card" id="cleanUtensils" onclick="runSingleClean('cleanUtensils', 'Stainless Utensils')">
+            <div class="shine-beam"></div>
+            <div class="real-clean-img-wrap">
+              <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/SpoonCollection.jpg/1280px-SpoonCollection.jpg" onerror="imgFallback(this,'Stainless Utensils')" alt="Stainless Steel Utensils" />
+              <div class="spray-overlay"></div>
+            </div>
+            <strong>Stainless Utensils & Serving Spoons</strong>
+            <p style="font-size:0.8rem;color:var(--muted);margin-top:4px;">Mirror-finish ladles, tongs & cutlery sanitized in 82°C hot-water baths.</p>
+            <span class="clean-tag" id="tag-cleanUtensils">Click to Sanitize</span>
+          </div>
+          <div class="clean-station-card" id="cleanGlasses" onclick="runSingleClean('cleanGlasses', 'Crystal Glasses')">
+            <div class="shine-beam"></div>
+            <div class="real-clean-img-wrap">
+              <img src="https://images.unsplash.com/photo-1547822281-487064830366?w=900&auto=format&fit=crop&q=80" onerror="imgFallback(this,'Crystal Glasses')" alt="Clean Drinking Glasses" />
+              <div class="spray-overlay"></div>
+            </div>
+            <strong>Spot-Free Crystal Glasses</strong>
+            <p style="font-size:0.8rem;color:var(--muted);margin-top:4px;">High-pressure glass rack mist rinse & hot-air spot-free polish.</p>
+            <span class="clean-tag" id="tag-cleanGlasses">Click to Sanitize</span>
+          </div>
+          <div class="clean-station-card" id="cleanPlates" onclick="runSingleClean('cleanPlates', 'Porcelain Plates & Bowls')">
+            <div class="shine-beam"></div>
+            <div class="real-clean-img-wrap">
+              <img src="https://upload.wikimedia.org/wikipedia/commons/3/3b/Dinner_plates.jpg" onerror="imgFallback(this,'Porcelain Plates')" alt="Stacked White Dinner Plates" />
+              <div class="spray-overlay"></div>
+            </div>
+            <strong>Gleaming Porcelain Plates & Bowls</strong>
+            <p style="font-size:0.8rem;color:var(--muted);margin-top:4px;">Pre-rinsed by gloved staff & steam sterilized at 82°C before plating.</p>
+            <span class="clean-tag" id="tag-cleanPlates">Click to Sanitize</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PACKING & TRUCK LOADING -->
+    <section id="packing">
+      <h2 class="section-title">Live Food Packing & Catering Truck Loading</h2>
+      <div class="stage-box">
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:center;">
+          <div><strong>Plates Packed: <span id="packedDishCount">0</span></strong> • <strong>Steel Carriers: <span id="packedTrayCount">0</span></strong></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-maroon" onclick="replayPackingAnimation()">Replay Person Packing</button>
+            <button class="btn btn-gold" onclick="placeQuickOrder()">Confirm Order & Load Van 🚐</button>
+          </div>
+        </div>
+        <div class="packing-theater">
+          <div class="theater-stage">
+            <div class="packer-actor" id="packerActor">
+              <img class="packer-photo" src="https://images.unsplash.com/photo-1514986888952-8cd320577b68?w=400&auto=format&fit=crop&q=80" onerror="imgFallback(this,'Staff')" alt="Packer" />
+              <span style="background:var(--maroon);color:var(--gold-light);font-size:0.7rem;padding:2px 8px;border-radius:999px;">Packer: Ravi</span>
+            </div>
+            <div class="packing-station">
+              <div class="tray-lid" id="trayLid"></div>
+              <img class="station-dish-img" id="stationDishImg" src="https://upload.wikimedia.org/wikipedia/commons/1/15/Veg_Thali.jpg" onerror="imgFallback(this,'Dish')" alt="Dish" />
+              <span class="seal-stamp" id="sealStamp">✓ CARRIER SEALED</span>
+            </div>
+          </div>
+          <div id="theaterStatus" style="background:rgba(59,7,16,0.9);color:var(--gold-light);padding:7px 12px;border-radius:8px;font-size:0.84rem;text-align:center;">
+            Add dishes to watch Ravi pack them into stainless steel tiffin carriers!
+          </div>
+        </div>
+        <div class="packing-grid" id="packingGrid"></div>
+      </div>
+    </section>
+
+    <!-- REALISTIC GOOGLE MAPS + SMOOTH 60FPS REALISTIC VAN MOVEMENT -->
+    <section id="livemap">
+      <h2 class="section-title">Live Google Maps Van Tracking & Customer Location</h2>
+      <p class="section-sub">Watch our realistic Mercedes-Benz Sprinter Catering Van smoothly drive along the road route to the Customer Location—or open the live route directly in Google Maps.</p>
+      <div class="stage-box">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:12px;">
+          <div style="flex:1;min-width:240px;">
+            <label style="font-size:0.82rem;font-weight:700;color:var(--maroon);">Customer Delivery Location:</label>
+            <input type="text" id="customerLocationInput" value="Banjara Hills Road No 12, Hyderabad, Telangana" oninput="updateGoogleMapLinks()" />
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;">
+            <button class="btn btn-gold" onclick="startVehicleDelivery()">Start Realistic Van Drive 🚐</button>
+            <a id="gmapDirectionsBtn" href="#" target="_blank" rel="noopener" class="btn btn-gmap">Open Route in Google Maps 🗺️</a>
+            <a id="gmapPinBtn" href="#" target="_blank" rel="noopener" class="btn btn-maroon">Customer Pin on Maps 📍</a>
+          </div>
+        </div>
+
+        <div class="gmap-style-box">
+          <div class="gmap-split">
+            <svg class="map-svg" viewBox="0 0 820 280">
+              <rect x="0" y="0" width="820" height="280" fill="#eef2e6"/>
+              <path d="M 0 240 Q 220 220 420 255 T 820 235 L 820 280 L 0 280 Z" fill="#bfdbfe"/>
+              <rect x="35" y="22" width="150" height="82" rx="8" fill="#d9ead3"/>
+              <rect x="240" y="20" width="175" height="76" rx="8" fill="#e2e8f0"/>
+              <rect x="490" y="145" width="190" height="78" rx="8" fill="#d9ead3"/>
+              <rect x="520" y="22" width="145" height="68" rx="8" fill="#e2e8f0"/>
+              <line x1="0" y1="125" x2="820" y2="125" stroke="#ffffff" stroke-width="10"/>
+              <line x1="215" y1="0" x2="215" y2="280" stroke="#ffffff" stroke-width="10"/>
+              <line x1="455" y1="0" x2="455" y2="280" stroke="#ffffff" stroke-width="10"/>
+              <line x1="690" y1="0" x2="690" y2="280" stroke="#ffffff" stroke-width="10"/>
+
+              <path id="deliveryRoutePath" d="M 85 200 C 165 200, 195 190, 225 140 C 255 95, 345 125, 445 120 C 535 115, 585 72, 725 72" fill="none" stroke="#1e40af" stroke-width="12" stroke-linecap="round"/>
+              <path d="M 85 200 C 165 200, 195 190, 225 140 C 255 95, 345 125, 445 120 C 535 115, 585 72, 725 72" fill="none" stroke="#60a5fa" stroke-width="5" stroke-linecap="round"/>
+
+              <circle cx="85" cy="200" r="14" fill="#641220" stroke="#fff" stroke-width="3"/>
+              <text x="85" y="232" text-anchor="middle" font-size="11" font-weight="bold" fill="#641220">🍳 <tspan id="svgOriginLabel">LOKA Kitchen</tspan></text>
+
+              <circle class="pin-pulse" cx="725" cy="72" r="22" fill="rgba(220,38,38,0.25)"/>
+              <circle cx="725" cy="72" r="12" fill="#dc2626" stroke="#fff" stroke-width="3"/>
+              <text x="725" y="106" text-anchor="middle" font-size="11" font-weight="bold" fill="#991b1b">📍 Customer Location</text>
+
+              <g id="mapVanGroup" transform="translate(85, 200)">
+                <ellipse cx="0" cy="11" rx="28" ry="6" fill="rgba(0,0,0,0.28)"/>
+                <polygon points="24,-4 62,-16 62,10 24,4" fill="rgba(253,224,71,0.42)"/>
+                <path d="M -26 -14 L 12 -14 L 22 -4 L 26 8 L -26 8 Z" fill="#fffdf9" stroke="#3b0710" stroke-width="1.8"/>
+                <rect x="-25" y="-5" width="44" height="5" fill="#641220"/>
+                <rect x="-25" y="0" width="44" height="2.5" fill="#d4af37"/>
+                <polygon points="10,-12 19,-4 10,-4" fill="#38bdf8" stroke="#1e293b" stroke-width="1"/>
+                <rect x="-14" y="-17" width="14" height="3.5" rx="1.5" fill="#94a3b8"/>
+                <circle cx="25" cy="3" r="2.2" fill="#fef08a"/>
+                <rect x="-27" y="-2" width="2" height="5" fill="#ef4444"/>
+                <circle cx="-14" cy="9" r="5.5" fill="#1e293b" stroke="#0f172a" stroke-width="1"/>
+                <circle cx="-14" cy="9" r="2.3" fill="#cbd5e1"/>
+                <circle cx="14" cy="9" r="5.5" fill="#1e293b" stroke="#0f172a" stroke-width="1"/>
+                <circle cx="14" cy="9" r="2.3" fill="#cbd5e1"/>
+                <text x="-6" y="-8" text-anchor="middle" font-size="6.5" font-weight="bold" fill="#641220">LOKA</text>
+              </g>
+            </svg>
+
+            <div class="van-live-card">
+              <img src="https://upload.wikimedia.org/wikipedia/commons/0/0d/Mercedes-Benz_Sprinter.JPG" onerror="imgFallback(this,'LOKA Sprinter Van')" alt="LOKA Mercedes Sprinter Catering Van" />
+              <div style="padding:12px;font-size:0.84rem;">
+                <strong style="color:var(--maroon);font-size:0.95rem;">🚐 Van #KA-05-LOKA</strong>
+                <div style="color:var(--muted);margin:3px 0;">Insulated Mercedes-Benz Sprinter • 68°C Hold</div>
+                <div id="vanLiveTelemetry" style="background:#f8f1e6;padding:6px 10px;border-radius:8px;font-weight:700;color:var(--maroon-dark);margin-top:6px;">
+                  Speed: 0 km/h • Distance: 6.4 km
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="gmap-hud">
+            <div id="mapProgressText" style="font-weight:700;color:var(--maroon);">Status: Van loaded & ready at LOKA Kitchen (ETA: 18 mins • 6.4 km)</div>
+            <div id="mapCustomerBadge" style="font-size:0.84rem;font-weight:700;color:#1d4ed8;">📍 Destination: Banjara Hills Road No 12, Hyderabad</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CUSTOMER PROFILE -->
+    <section id="profile">
+      <h2 class="section-title">Customer Profile & Orders</h2>
+      <div class="stage-box" id="customerProfileBox"></div>
+    </section>
+
+    <!-- SLOW REALISTIC VAN LOADING + GOOGLE MAPS + SWIGGY CHECKOUT MODAL -->
+    <div class="modal-backdrop" id="vanModal">
+      <div class="modal-card" style="width:min(920px,100%);">
+        <div class="modal-hdr">
+          <div>
+            <h3 style="color:var(--gold-light);">🚐 LOKA Order Confirmation & Slow Van Loading</h3>
+            <small id="vanOrderSubtitle">Order #LOKA — Taking Cooked Dishes & Loading Into Van</small>
+          </div>
+          <button class="btn btn-gold" onclick="closeVanModal()">Close ✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="van-loading-arena">
+            <div class="kitchen-counter-zone">
+              <strong style="color:var(--maroon);font-size:0.78rem;">Cooked Kitchen Bay</strong>
+              <div class="tiffin-carrier-mini">
+                <div class="tiffin-tier"></div><div class="tiffin-tier"></div><div class="tiffin-tier"></div>
+              </div>
+              <small id="vanDockItems" style="font-size:0.72rem;color:var(--muted);">Waiting</small>
+            </div>
+
+            <div class="slow-walker" id="slowWalker">
+              <div class="walker-body">
+                <img class="walker-photo" src="https://images.unsplash.com/photo-1784039534976-ab4846ae04f0?w=400&auto=format&fit=crop&q=80" onerror="imgFallback(this,'LOKA Staff')" alt="LOKA Delivery Staff" />
+                <div class="held-cooked-box empty" id="heldCookedBox">
+                  <img id="vanCarryDishImg" src="https://upload.wikimedia.org/wikipedia/commons/1/15/Veg_Thali.jpg" alt="Cooked Dish" />
+                  <span id="vanCarryLabel">Taking dish...</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="real-van-zone">
+              <img src="https://upload.wikimedia.org/wikipedia/commons/0/0d/Mercedes-Benz_Sprinter.JPG" onerror="imgFallback(this,'LOKA Van')" alt="LOKA Catering Van" />
+              <div style="padding:4px 8px;background:var(--maroon);font-size:0.74rem;display:flex;justify-content:space-between;">
+                <span><strong>Van #KA-05-LOKA</strong></span>
+                <span id="vanLoadedCounter" style="color:var(--gold-light);">0 / 0 Loaded</span>
+              </div>
+              <div class="van-cargo-strip" id="vanCargoStrip"><small style="color:#94a3b8;font-size:0.7rem;">Cargo bay...</small></div>
+            </div>
+          </div>
+
+          <div class="progress-track"><div class="progress-fill" id="vanLoadBar"></div></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <div id="vanStageMsg" style="font-weight:700;color:var(--maroon);">Starting slow loading sequence...</div>
+            <button class="chip" id="skipWalkBtn" onclick="finishVanLoadingNow()">Finish Loading & Show Customer Map + Payment ⏭</button>
+          </div>
+
+          <div class="swiggy-checkout-panel" id="swiggyCheckoutPanel">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-bottom:1px solid #fed7aa;padding-bottom:10px;">
+              <div>
+                <h3 style="color:var(--maroon);">✓ Van Fully Loaded & Dispatched to Customer!</h3>
+                <small id="swiggyOrderMeta" style="color:var(--muted);"></small><br/>
+                <small id="modalCustLocText" style="color:#1d4ed8;font-weight:700;"></small>
+              </div>
+              <div style="text-align:right;">
+                <small style="color:var(--muted);">Total Payable Amount</small>
+                <div style="font-size:1.75rem;font-weight:900;color:var(--maroon);">₹<span id="finalPayableAmount">0</span></div>
+              </div>
+            </div>
+
+            <p style="margin-top:10px;font-size:0.88rem;font-weight:600;">Related Items on Swiggy (click any item or button to pay on Swiggy):</p>
+            <div class="swiggy-item-links" id="swiggyItemLinks"></div>
+
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <a id="swiggyMainPayBtn" href="https://www.swiggy.com/search?query=Indian%20Food" target="_blank" rel="noopener" class="btn btn-swiggy" style="flex:1;">
+                Pay ₹<span id="swiggyBtnAmt">0</span> & Open on Swiggy 🟠
+              </a>
+              <a id="modalGmapLink" href="#" target="_blank" rel="noopener" class="btn btn-gmap">
+                Google Maps Live Route 🗺️
+              </a>
+              <button class="btn btn-gold" onclick="closeVanModal();location.href='#livemap';startVehicleDelivery();">
+                Watch Van Drive on Map 🚐
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MENU MODAL -->
+    <div class="modal-backdrop" id="menuModal">
+      <div class="modal-card">
+        <div class="modal-hdr">
+          <h3 style="color:var(--gold-light);">LOKA Complete 264-Dish Menu</h3>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="chip" onclick="renderModalMenu('Veg')">🟢 Veg (50)</button>
+            <button class="chip" onclick="renderModalMenu('Non-Veg')">🔴 Non-Veg (50)</button>
+            <button class="chip" onclick="renderModalMenu('Breakfast')">Breakfast (50)</button>
+            <button class="chip" onclick="renderModalMenu('Snacks')">Snacks (50)</button>
+            <button class="chip" onclick="renderModalMenu('Desserts')">Desserts (50)</button>
+            <button class="chip" onclick="renderModalMenu('Beverages')">🥤 Drinks (14)</button>
+            <button class="btn btn-gold" onclick="closeMenuModal()">Close ✕</button>
+          </div>
+        </div>
+        <div class="modal-body"><div class="menu-list-grid" id="modalMenuGrid"></div></div>
+      </div>
+    </div>
+
+    <!-- SETTINGS MODAL (REPLACES LOGOUT WITH RELATED OPTIONS) -->
+    <div class="modal-backdrop" id="settingsModal">
+      <div class="modal-card" style="width:min(640px,100%);">
+        <div class="modal-hdr">
+          <div>
+            <h3 style="color:var(--gold-light);">⚙️ LOKA Cater Pro — Settings</h3>
+            <small>Manage your account, kitchen branch, menu, delivery & assistant options</small>
+          </div>
+          <button class="btn btn-gold" onclick="closeSettingsModal()">Close ✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="settings-grid">
+            <div class="settings-card">
+              <h4>👤 Account & Role</h4>
+              <div class="settings-row">
+                <span>Signed in as: <strong id="setAccountLabel">loka_guest (Customer)</strong></span>
+                <button class="btn btn-maroon" style="padding:6px 12px;font-size:0.8rem;" onclick="switchAccount()">Switch Account / Role</button>
+              </div>
+              <div class="settings-field">
+                <label for="setRoleQuick">Quick Role View</label>
+                <select id="setRoleQuick">
+                  <option value="Customer">Customer</option>
+                  <option value="Admin">Admin</option>
+                  <option value="Manager">Catering Manager</option>
+                  <option value="Chef">Master Chef</option>
+                  <option value="Staff">Staff</option>
+                  <option value="Delivery">Delivery Team</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="settings-card">
+              <h4>📍 Kitchen Branch & Delivery Address</h4>
+              <div class="settings-field">
+                <label for="setBranchSelect">Active LOKA Kitchen Branch (16 Locations)</label>
+                <select id="setBranchSelect"></select>
+              </div>
+              <div class="settings-field">
+                <label for="setDeliveryAddress">Customer Delivery Location</label>
+                <input type="text" id="setDeliveryAddress" placeholder="Enter delivery street, city, state" />
+              </div>
+            </div>
+
+            <div class="settings-card">
+              <h4>🍽️ Menu, Animation & Display Preferences</h4>
+              <div class="settings-field">
+                <label for="setDefaultMenu">Default Menu Category</label>
+                <select id="setDefaultMenu">
+                  <option value="Veg">Veg (50)</option>
+                  <option value="Non-Veg">Non-Veg (50)</option>
+                  <option value="Breakfast">Breakfast (50)</option>
+                  <option value="Snacks">Snacks (50)</option>
+                  <option value="Desserts">Desserts (50)</option>
+                  <option value="Beverages">Cool Drinks (14)</option>
+                  <option value="All">All (264)</option>
+                </select>
+              </div>
+              <div class="settings-field">
+                <label for="setVanSpeed">Van Loading Walk Speed</label>
+                <select id="setVanSpeed">
+                  <option value="slow">Slow & Realistic (Default)</option>
+                  <option value="fast">Fast Express Loading</option>
+                </select>
+              </div>
+              <div class="settings-row">
+                <label for="setCursorToggle">Show Wooden Spoon Hand Cursor (After Login)</label>
+                <input type="checkbox" id="setCursorToggle" checked />
+              </div>
+              <div class="settings-row">
+                <label for="setChatOpenToggle">Keep LOKA Chat Assistant Open</label>
+                <input type="checkbox" id="setChatOpenToggle" checked />
+              </div>
+            </div>
+
+            <div class="settings-card">
+              <h4>🤖 AI Assistant & Order Data</h4>
+              <div class="settings-field">
+                <label for="setAiKey">OpenAI-Compatible API Key (Optional)</label>
+                <input type="password" id="setAiKey" placeholder="sk-... (optional for live AI replies)" />
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+                <button class="chip" onclick="clearCartFromSettings()">🗑️ Clear Cart</button>
+                <button class="chip" onclick="resetOrdersFromSettings()">🔄 Reset Demo Orders</button>
+                <button class="chip" onclick="closeSettingsModal();location.href='#profile';">👤 View Profile</button>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:10px;justify-content:flex-end;">
+              <button class="btn chip" onclick="closeSettingsModal()">Cancel</button>
+              <button class="btn btn-gold" onclick="saveSettings()">✓ Save & Apply Settings</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HELP / CONTACT MODAL -->
+    <div class="modal-backdrop" id="infoModal">
+      <div class="modal-card" style="width:min(520px,100%);">
+        <div class="modal-hdr">
+          <h3 id="infoModalTitle" style="color:var(--gold-light);">Help</h3>
+          <button class="btn btn-gold" onclick="document.getElementById('infoModal').classList.remove('open')">Close ✕</button>
+        </div>
+        <div class="modal-body" id="infoModalBody"></div>
+      </div>
+    </div>
+
+    <!-- CART DRAWER -->
+    <div class="cart-modal" id="cartModal">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="color:var(--maroon);">LOKA Cart</h3>
+        <button onclick="toggleCart()" style="background:none;border:none;font-size:1.4rem;cursor:pointer;">×</button>
+      </div>
+      <div class="cart-items" id="cartItems"></div>
+      <div style="border-top:1px solid #ddd;padding-top:12px;">
+        <div style="display:flex;justify-content:space-between;font-weight:700;margin-bottom:10px;">
+          <span>Total Amount</span><span>₹<span id="drawerTotal">0</span></span>
+        </div>
+        <button class="btn btn-maroon" style="width:100%;margin-bottom:8px;" onclick="toggleCart();location.href='#qaStation';openQAStation();">View Prep Time & Recipes (QA) 📋</button>
+        <button class="btn btn-maroon" style="width:100%;margin-bottom:8px;" onclick="toggleCart();location.href='#masterchef';startMasterChefPrep();">Send to Master Chef Prep 👨‍🍳</button>
+        <button class="btn btn-gold" style="width:100%;" onclick="placeQuickOrder()">Confirm Order & Load Van 🚐</button>
+      </div>
+    </div>
+
+    <!-- CHATBOT -->
+    <button class="chat-launcher" onclick="toggleChat()">💬 LOKA Chat Assistant</button>
+    <div class="chatbot-window open" id="chatbotWindow">
+      <div class="chat-header">
+        <div class="bot-id">
+          <div class="bot-avatar">🤖</div>
+          <div><div style="font-weight:700;">LOKA Chat Assistant</div><div class="bot-status">● Online • 16 State Kitchens</div></div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="hdr-btn" title="Settings" onclick="openSettingsModal()">⚙️</button>
+          <button class="hdr-btn" onclick="toggleChat(false)">×</button>
+        </div>
+      </div>
+      <div class="chat-messages" id="chatMessages">
+        <div class="msg bot">Hello! Welcome to <strong>LOKA Cater Pro</strong>. Explore our 264 dishes, <strong>16 LOKA Kitchen Branches</strong> right below the menu, watch Master Chef sear & plate your cart items, and track our real Sprinter Van on Google Maps!</div>
+      </div>
+      <div class="quick-actions">
+        <button class="qa-btn" onclick="location.href='#branches'">16 Kitchen Branches</button>
+        <button class="qa-btn" onclick="openMenuModal('Beverages')">Cool Drinks (14)</button>
+        <button class="qa-btn" onclick="openMenuModal('Veg')">Veg (50)</button>
+        <button class="qa-btn" onclick="quickAsk('Confirm order and load van')">Load Van & Map</button>
+        <button class="qa-btn" onclick="quickAsk('Master chef prep')">Chef Prep</button>
+      </div>
+      <div class="chat-input-bar">
+        <input type="file" id="chatFile" style="display:none;" accept="image/*,.pdf" onchange="handleAttachment(this)" />
+        <button class="icon-btn" onclick="document.getElementById('chatFile').click()">+</button>
+        <input type="text" id="chatInput" placeholder="Ask LOKA Assistant anything..." onkeydown="if(event.key==='Enter') sendMessage()" />
+        <button class="icon-btn" id="micBtn" onclick="startVoice()">🎤</button>
+        <button class="icon-btn send-btn" onclick="sendMessage()">➤</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let introTimer = null;
+    function skipStartingAnimation() {
+      clearTimeout(introTimer);
+      const splash = document.getElementById("lokaIntroSplash");
+      if (!splash) return;
+      splash.classList.add("hide");
+      setTimeout(() => { splash.style.display = "none"; }, 650);
+    }
+    function runStartingAnimation() {
+      introTimer = setTimeout(skipStartingAnimation, 2900);
+    }
+
+    function imgFallback(img, label) {
+      if (img.dataset.fb) return; img.dataset.fb = "1";
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="260"><rect width="100%" height="100%" fill="#f4e4b5"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#641220" font-family="sans-serif" font-size="18" font-weight="bold">${label}</text></svg>`;
+      img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    }
+
+    // AUTH & LOGIN-GATED SPOON CURSOR STATE
+    let isLoggedIn = false;
+    let lastMouseX = -100, lastMouseY = -100;
+    let authMode = "login", currentUser = { user: "loka_guest", role: "Customer", address: "Banjara Hills Road No 12, Hyderabad" };
+    const DEFAULT_USERS = [
+      { user: "loka_guest", pass: "loka123", role: "Customer" },
+      { user: "admin", pass: "admin123", role: "Admin" },
+      { user: "manager", pass: "mgr123", role: "Manager" },
+      { user: "masterchef", pass: "chef123", role: "Chef" },
+      { user: "staff", pass: "staff123", role: "Staff" },
+      { user: "driver", pass: "van123", role: "Delivery" }
+    ];
+    function getUsers() {
+      const s = JSON.parse(localStorage.getItem("loka_users") || "null");
+      if (!s) { localStorage.setItem("loka_users", JSON.stringify(DEFAULT_USERS)); return DEFAULT_USERS; }
+      return s;
+    }
+    function switchAuthTab(m) {
+      authMode = m;
+      document.getElementById("tabLogin").classList.toggle("active", m === "login");
+      document.getElementById("tabRegister").classList.toggle("active", m === "register");
+      document.getElementById("authRole").style.display = m === "register" ? "block" : "none";
+      document.getElementById("authSubmitBtn").textContent = m === "register" ? "Create Account & Enter" : "Login to LOKA Cater Pro";
+    }
+    function handleAuth(e) {
+      e.preventDefault();
+      const user = document.getElementById("authUser").value.trim(), pass = document.getElementById("authPass").value.trim(), role = document.getElementById("authRole").value;
+      const users = getUsers();
+      if (authMode === "register") {
+        if (users.some(u => u.user.toLowerCase() === user.toLowerCase())) { document.getElementById("authMsg").textContent = "Username exists."; return; }
+        users.push({ user, pass, role }); localStorage.setItem("loka_users", JSON.stringify(users)); enterApp(user, role);
+      } else {
+        const f = users.find(u => u.user === user && u.pass === pass);
+        if (!f) { document.getElementById("authMsg").textContent = "Invalid username or password."; return; }
+        enterApp(f.user, f.role);
+      }
+    }
+    function quickLogin(u, p, r) { enterApp(u, r); }
+    function enterApp(user, role) {
+      isLoggedIn = true;
+      currentUser = { user, role, address: "Banjara Hills Road No 12, Hyderabad" };
+      document.getElementById("loginScreen").style.display = "none";
+      document.getElementById("appShell").classList.add("visible");
+      applyCursorMode();
+      renderProfile();
+    }
+    function switchAccount() {
+      isLoggedIn = false;
+      closeSettingsModal();
+      document.getElementById("appShell").classList.remove("visible");
+      document.getElementById("loginScreen").style.display = "flex";
+      applyCursorMode();
+    }
+
+    const P = {
+      veg: [
+        "https://upload.wikimedia.org/wikipedia/commons/1/15/Veg_Thali.jpg",
+        "https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?w=600&auto=format&fit=crop&q=80",
+        "https://images.unsplash.com/photo-1631452180519-c014fe946bc7?w=600&auto=format&fit=crop&q=80",
+        "https://upload.wikimedia.org/wikipedia/commons/f/f2/Paneer_tikka.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/3/3e/Dal_Makhani..JPG",
+        "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/Palak_Paneer_%28Cottage_cheese_in_spinach_gravy%29.jpg/500px-Palak_Paneer_%28Cottage_cheese_in_spinach_gravy%29.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/4/43/Rajma_Chawal.JPG",
+        "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=600&auto=format&fit=crop&q=80"
+      ],
+      nonveg: [
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Hyderabadi_Chicken_Biryani.jpg/1024px-Hyderabadi_Chicken_Biryani.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/b/b9/Mutton_biryani.JPG",
+        "https://upload.wikimedia.org/wikipedia/commons/e/e9/Mutton_Biryani_at_Idris.JPG",
+        "https://upload.wikimedia.org/wikipedia/commons/5/5d/Butter_Chicken%2C_Goa.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/d/d2/Grilled_Tandoori_chicken.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/f/f3/Food-Tandoori-Chicken.jpg",
+        "https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?w=600&auto=format&fit=crop&q=80",
+        "https://images.unsplash.com/photo-1606491956689-2ea866880c84?w=600&auto=format&fit=crop&q=80",
+        "https://upload.wikimedia.org/wikipedia/commons/9/9c/Mutton_curry-Provident_Welworth_City-Karnataka.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/2/2c/FISH_CURRY.jpg"
+      ],
+      breakfast: [
+        "https://upload.wikimedia.org/wikipedia/commons/1/11/Idli_Sambar.JPG",
+        "https://upload.wikimedia.org/wikipedia/commons/1/17/Vegetable_Idli_-_Version_of_Idli.JPG",
+        "https://upload.wikimedia.org/wikipedia/commons/4/4a/Masala_Dosa_%28Bengaluru%29.JPG",
+        "https://upload.wikimedia.org/wikipedia/commons/4/48/Uttapam.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/6/69/Podi_Uttapam.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/a/a9/Uttapam_with_Coconut_Chutney.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/1/16/Upma.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/8/84/Poori_Upma_Tarkari.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/1/1d/Aloo_Poha.JPG",
+        "https://upload.wikimedia.org/wikipedia/commons/6/6f/Aloo_paratha_%40neenz3ssur.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/0/00/CHOLE_BHATURE.JPG",
+        "https://images.unsplash.com/photo-1522322420883-600684d7f9f1?w=600&auto=format&fit=crop&q=80"
+      ],
+      snacks: [
+        "https://upload.wikimedia.org/wikipedia/commons/e/e1/Indian_samosa.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/1/15/VaDa_PaV.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/1/1b/Pani_Puri%2C_Indian.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/1/1a/Pav_bhaji.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/0/02/Dhokla_Picture.JPG",
+        "https://upload.wikimedia.org/wikipedia/commons/1/1c/Dhokla_as_a_whole.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/d/d6/Pakora.JPG",
+        "https://upload.wikimedia.org/wikipedia/commons/0/0b/Raj_Kachori_Haldiram.jpg",
+        "https://images.unsplash.com/photo-1601050690597-df0568f70950?w=600&auto=format&fit=crop&q=80"
+      ],
+      desserts: [
+        "https://upload.wikimedia.org/wikipedia/commons/6/61/Gulab_Jamun-Delhi.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/a/a5/Rasmalai_Indian_Sweet.JPG",
+        "https://upload.wikimedia.org/wikipedia/commons/e/ee/Jalebi-_an_indian_dessert.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/4/46/Kheer.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/9/9a/Kheer_with_dates_added%2C_Indian_Sweets_Mithai_Desserts.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/a/a1/Kheer_with_condensed_milk_%28cropped%29.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/d/d9/Barfi.JPG",
+        "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600&auto=format&fit=crop&q=80"
+      ]
+    };
+
+    const VEG_NAMES = [
+      "Veg Special Thali","LOKA Royal Maharaja Thali","Paneer Butter Masala","Smoky Tandoori Paneer Tikka","Amritsari Dal Makhani",
+      "Palak Paneer & Butter Roti","Punjabi Rajma Chawal Bowl","Veg Dum Biryani Handi","Kadai Paneer & Jeera Rice","Shahi Malai Kofta",
+      "Jain Satvik Special Thali","Shahi Paneer Korma","Matar Paneer Masala","Paneer Lababdar","Paneer Bhurji & Tawa Roti",
+      "Aloo Gobi Adraki","Bhindi Do Pyaza","Baingan Bharta","Chana Masala & Kulcha","Navratan Korma",
+      "Kashmiri Dum Aloo","Veg Kolhapuri","Gutti Vankaya Masala","Baghara Baingan & Biryani","Sarson Ka Saag & Makki Roti",
+      "Mix Veg Jalfrezi","Mushroom Matar Masala","Methi Malai Matar","Corn Palak Curry","Jeera Aloo & Dal Fry",
+      "Panchmel Dal & Bati","Hyderabadi Veg Tahari","Subz Handi Biryani","Veg Pulao & Boondi Raita","Peas Pulao & Kadhi Pakora",
+      "Kaju Masala Curry","Aloo Matar Tamatar","Stuffed Capsicum Masala","Bharwa Karela Special","Lauki Chana Dal",
+      "Veg Manchurian Gravy & Fried Rice","Gobi Manchurian Semi-Gravy","Chilli Paneer Dry & Noodles","Veg Schezwan Hakka Noodles","Tawa Veg Pulao",
+      "Dal Tadka & Tandoori Roti","Gujarati Undhiyu Feast","Rajasthani Gatte Ki Sabzi","South Indian Mini Meals","Curd Rice & Mango Avakai"
+    ];
+    const NONVEG_NAMES = [
+      "Hyderabadi Chicken Dum Biryani","Royal Zafrani Mutton Biryani","Old Delhi Butter Chicken & Naan","Tandoori Chicken Platter","Andhra Chicken 65",
+      "Spicy Mutton Rogan Josh","Malabar Coastal Fish Curry","Chicken Tikka Masala","Apollo Boneless Chicken","Nizam Pepper Chicken Drumsticks",
+      "Egg Dum Biryani & Salan","Kadai Chicken Masala","Chicken Chettinad Roast","Gongura Mutton Curry","Natu Kodi Pulusu",
+      "Lucknowi Mutton Galouti Kebab","Chicken Seekh Kebab Platter","Mutton Kheema Masala & Paratha","Chicken Malai Tikka","Peshawari Chicken Afghani",
+      "Mutton Haleem Special","Goan Prawn Balchao Curry","Amritsari Fish Amritsari Fry","Chicken Korma Royal","Murgh Musallam Feast",
+      "Mutton Bhuna Gosht","Keema Biryani Handi","Prawn Masala Dum Biryani","Fish Fry Pepper Masala","Chicken Lollipop Drums (6 Pcs)",
+      "Chilli Chicken Boneless","Pepper Chicken Dry Roast","Chicken Tangdi Kebab (4 Pcs)","Mutton Nalli Nihari","Chicken Do Pyaza",
+      "Rara Mutton Curry","Punjabi Chicken Curry","Methi Chicken Masala","Garlic Butter Prawns","Egg Bhurji & Lachha Paratha",
+      "Egg Curry & Jeera Rice","Chicken Reshmi Kebab","Mutton Seekh Roll","Chicken Shawarma Plate","Tandoori Pomfret Whole",
+      "Hyderabadi Pathar Ka Gosht","Banjara Chicken Tikka","Chicken Mughlai Paratha","Kolkata Chicken Chaap","Coastal Crab Masala"
+    ];
+    const BREAKFAST_NAMES = [
+      "Steamed Idli & Hot Sambar","Vegetable Mini Idli Platter","Bengaluru Ghee Masala Dosa","Indori Kanda Aloo Poha","Tandoori Aloo Paratha & Curd",
+      "Delhi Chole Bhature","Morning Executive Breakfast Box","Mysore Rava Masala Dosa","Onion & Tomato Uttapam","Ghee Podi Uttapam",
+      "Medu Vada (3 Pcs) & Chutney","Ven Pongal & Medu Vada","Rava Upma & Coconut Chutney","Poori Bhaji & Tarkari","Set Dosa (3 Pcs) & Kurma",
+      "Pesarattu & Ginger Chutney","Ghee Karam Dosa","Neer Dosa & Veg Stew","Appam & Coconut Milk","Idiyappam & Veg Kurma",
+      "Akki Roti & Chutney","Ragi Mudde & Sambar","Bread Omelette Masala","Egg Bhurji & Pav","Gobhi Paratha & Butter",
+      "Paneer Stuffed Paratha","Methi Thepla & Curd","Sabudana Khichdi","Misal Pav Spicy","Kanda Bhajji & Poha",
+      "Moong Dal Chilla","Besan Puda & Mint Dip","Vegetable Sandwich Grill","Cheese Corn Toast","Aloo Poori Festival Combo",
+      "Bhatura & Pindi Chole","Kharabath & Kesari Bath","Chow Chow Bath Combo","Sponge Dosa & Sagu","Ragi Dosa & Peanut Dip",
+      "Oats & Veg Masala Upma","Semiya Vermicelli Upma","Pongal & Coconut Chutney","Puttu & Kadala Curry","Kothu Parotta Veg",
+      "Luchi & Aloo Dum","Daliya Vegetable Khichdi","Steamed Thatte Idli","Podi Idli Tossed in Ghee","Banana Pancakes & Honey"
+    ];
+    const SNACKS_NAMES = [
+      "Crispy Punjabi Samosa (4 Pcs)","Mumbai Special Pav Bhaji","Mumbai Classic Vada Pav (2 Pcs)","Street-Style Pani Puri (18 Pcs)","Banquet Chaat & Pakora Box",
+      "Paneer Tikka Cocktail Skewers","Chicken 65 Party Starters","Dahi Papdi Chaat Platter","Hyderabadi Lukhmi Bites (6 Pcs)","Khaman Dhokla Platter",
+      "Rajasthani Pyaaz Kachori","Raj Kachori Royal Chaat","Aloo Tikki Chole Chaat","Crispy Onion Pakora","Mirchi Bajji Stuffed",
+      "Punugulu & Ginger Chutney","Mysore Bonda (4 Pcs)","Dahi Vada (2 Pcs)","Bhel Puri Crunch Bowl","Sev Puri (8 Pcs)",
+      "Samosa Chaat Masala","Hara Bhara Kebab (6 Pcs)","Veg Spring Rolls (6 Pcs)","Crispy Corn Salt & Pepper","Chilli Baby Corn",
+      "Honey Chilli Potato","Veg Cutlet & Tomato Dip","Paneer Pakora Golden","Bread Pakora Stuffed","Aloo Bonda (4 Pcs)",
+      "Kothimbir Vadi Crispy","Sabudana Vada & Curd","Maddur Vada Crunchy","Gobi 65 Crispy","Mushroom Pepper Fry",
+      "Cheese Balls Crispy (8 Pcs)","Veg Momos Steamed (8 Pcs)","Tandoori Veg Momos","Chicken Momos Steamed (8 Pcs)","Chicken Pakora Crunchy",
+      "Fish Finger Tartar Dip","Egg Roll Kolkata Style","Paneer Kathi Roll","Chicken Tikka Kathi Roll","Dabeli Kutchi (2 Pcs)",
+      "Chana Jor Garam Bowl","Masala Peanuts Kongu","Corn Cheese Toastie","Crispy Lotus Stem","Masala Papad & Peanut Chaat"
+    ];
+    const DESSERTS_NAMES = [
+      "Warm Saffron Gulab Jamun","Chilled Kesar Rasmalai","Crispy Hot Desi Ghee Jalebi","Shahi Malai Rabdi Bowl","Custard Fruit & Dry-Fruit Salad",
+      "Moong Dal Halwa","Double Ka Meetha","Gajar Ka Halwa","Saffron Rice Kheer","Date & Almond Kheer",
+      "Matka Malai Kulfi","Kesar Pista Barfi","Kaju Katli Diamond Box","Motichoor Ladoo (4 Pcs)","Besan Ladoo Ghee",
+      "Mysore Pak Ghee Melt","Pootharekulu Dry-Fruit","Bobbatlu / Puran Poli","Rava Kesari Bath","Semiya Payasam",
+      "Palada Pradhaman","Chhena Poda Baked","Rasgulla Spongy (4 Pcs)","Sandesh Saffron Mithai","Kalakand Milk Cake",
+      "Peda Mathura Classic","Soan Papdi Flaky","Imarti Saffron Crisp","Shahi Tukda Pistachio","Phirni Earthen Pot",
+      "Basundi Thickened Milk","Shrikhand Mango Amrakhand","Badam Halwa Rich","Carrot & Beetroot Halwa","Bread Halwa Festive",
+      "Khubani Ka Meetha","Malpua & Rabdi","Falooda Rose Royal","Tender Coconut Pudding","Caramel Custard Bake",
+      "Chocolate Brownie & Fudge","Warm Apple Pie Slice","Mango Cheesecake Cup","Tiramisu Classic Jar","Pistachio Baklava Bites",
+      "Anjeer Dry-Fruit Barfi","Coconut Ladoo Condensed","Tilgul Sesame Ladoo","Boondi Sweet Ladoo","Assorted LOKA Mithai Platter"
+    ];
+
+    const MENU = [];
+    let nextId = 1;
+    function addCategoryBatch(names, cat, type, basePrice, imgPool) {
+      names.forEach((name, idx) => {
+        const forceNonVeg = /chicken|mutton|fish|prawn|crab|egg|lukhmi|omelette/i.test(name);
+        MENU.push({
+          id: nextId++, name, category: cat, type: forceNonVeg ? "nonveg" : type,
+          price: basePrice + ((idx * 15) % 180), rating: (4.5 + ((idx % 5) * 0.1)).toFixed(1),
+          img: imgPool[idx % imgPool.length],
+          desc: `Authentic ${cat.toLowerCase()} specialty prepared fresh by LOKA Master Chefs.`
+        });
+      });
+    }
+    addCategoryBatch(VEG_NAMES, "Veg", "veg", 210, P.veg);
+    addCategoryBatch(NONVEG_NAMES, "Non-Veg", "nonveg", 290, P.nonveg);
+    addCategoryBatch(BREAKFAST_NAMES, "Breakfast", "veg", 110, P.breakfast);
+    addCategoryBatch(SNACKS_NAMES, "Snacks", "veg", 100, P.snacks);
+    addCategoryBatch(DESSERTS_NAMES, "Desserts", "veg", 120, P.desserts);
+
+    const UNIQUE_DRINKS = [
+      ["Classic Cold Coffee", 139, "https://upload.wikimedia.org/wikipedia/commons/0/02/Cold_coffee.jpg", "Chilled café-style iced milk coffee topped with cocoa foam."],
+      ["Raw Coconut Water 198ml", 95, "https://upload.wikimedia.org/wikipedia/commons/e/e5/Tender_Coconut_Water.jpg", "100% natural hydrating tender coconut water with zero added sugar."],
+      ["Coke Zero 330ml Can", 67, "https://upload.wikimedia.org/wikipedia/commons/2/2f/Coca-cola_50cl_can_-_Italia.jpg", "Crisp zero-sugar chilled cola can."],
+      ["Thums Up 330ml Can", 67, "https://upload.wikimedia.org/wikipedia/commons/5/5c/Thums_Up_with_ice_cubes_and_mint.jpg", "Strong fizzy Indian cola served ice-cold."],
+      ["Coca-Cola 330ml Can", 67, "https://upload.wikimedia.org/wikipedia/commons/a/aa/Can_of_Coca_Cola_%2826899145485%29.jpg", "Original refreshing chilled Coca-Cola."],
+      ["Sprite 330ml Can", 67, "https://upload.wikimedia.org/wikipedia/commons/2/29/A_cup_and_can_of_Sprite.jpg", "Crisp lemon-lime sparkling refresher."],
+      ["Fanta Orange 330ml", 67, "https://images.unsplash.com/photo-1543353071-c953d88f7033?w=600&auto=format&fit=crop&q=80", "Bubbly citrus orange cooler served chilled."],
+      ["Packaged Mineral Water 500ml", 62, "https://upload.wikimedia.org/wikipedia/commons/a/a9/Water_bottle_3.jpg", "Sealed purified drinking water bottle."],
+      ["Kulhad Masala Chai", 60, "https://upload.wikimedia.org/wikipedia/commons/6/6a/Masala_Chai.jpg", "Aromatic ginger-cardamom spiced Indian tea."],
+      ["Alphonso Mango Lassi", 110, "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Tasty_Mango_lassi_picture.JPG/500px-Tasty_Mango_lassi_picture.JPG", "Thick creamy yogurt smoothie with sweet Alphonso mango."],
+      ["Madras Filter Coffee", 70, "https://upload.wikimedia.org/wikipedia/commons/a/ab/Filter-Coffee.jpg", "Froth-rich traditional South Indian degree coffee."],
+      ["Fresh Watermelon Juice", 90, "https://upload.wikimedia.org/wikipedia/commons/4/4e/Tow_Glass_of_Watermelon_Juice.jpg", "Pressed sweet watermelon cooler with mint."],
+      ["Iced Caramel Frappe", 130, "https://upload.wikimedia.org/wikipedia/commons/f/f8/Iced_coffee_image.jpg", "Chilled whipped espresso caramel cold brew."],
+      ["Royal Tea & Coffee Duo", 75, "https://upload.wikimedia.org/wikipedia/commons/7/7b/Masala_Tea_and_South_Indian_Filter_Coffee.jpg", "Hot beverage flask combo for corporate events."]
+    ];
+    UNIQUE_DRINKS.forEach(([name, price, img, desc]) => {
+      MENU.push({ id: nextId++, name, category: "Beverages", type: "veg", price, rating: "4.8", img, desc });
+    });
+
+    const BRANCHES = [
+      { id: 0, state: "Telangana", city: "Hyderabad — Jubilee Hills", region: "South", chef: "Chef Arjun Reddy", cap: "5,000 Plates/day", img: "https://images.unsplash.com/photo-1754142704833-5374d2f413be?w=700&auto=format&fit=crop&q=80", menuIds: [1,51,52,103,151,201] },
+      { id: 1, state: "Telangana", city: "Hyderabad — Gachibowli", region: "South", chef: "Chef Farhan Ali", cap: "4,000 Plates/day", img: "https://images.unsplash.com/photo-1505275350441-83dcda8eeef5?w=700&auto=format&fit=crop&q=80", menuIds: [3,51,55,101,159,202] },
+      { id: 2, state: "Karnataka", city: "Bengaluru — Indiranagar", region: "South", chef: "Chef Kavya Nair", cap: "4,200 Plates/day", img: "https://images.unsplash.com/photo-1755415548838-8e8602c7a511?w=700&auto=format&fit=crop&q=80", menuIds: [2,53,101,103,166,217] },
+      { id: 3, state: "Tamil Nadu", city: "Chennai — T. Nagar", region: "South", chef: "Chef Karthik S.", cap: "3,500 Plates/day", img: "https://images.unsplash.com/photo-1792587043428-ab733bb368ff?w=700&auto=format&fit=crop&q=80", menuIds: [49,63,101,110,165,220] },
+      { id: 4, state: "Andhra Pradesh", city: "Vijayawada — Benz Circle", region: "South", chef: "Chef Srinivas Rao", cap: "3,200 Plates/day", img: "https://images.unsplash.com/photo-1514986888952-8cd320577b68?w=700&auto=format&fit=crop&q=80", menuIds: [23,55,64,116,166,217] },
+      { id: 5, state: "Kerala", city: "Kochi — Edappally Hub", region: "South", chef: "Chef Mathew Kurian", cap: "2,800 Plates/day", img: "https://images.unsplash.com/photo-1784039534976-ab4846ae04f0?w=700&auto=format&fit=crop&q=80", menuIds: [57,63,118,119,187,221] },
+      { id: 6, state: "Maharashtra", city: "Mumbai — Bandra West", region: "West", chef: "Chef Kabir Mehta", cap: "4,500 Plates/day", img: "https://images.unsplash.com/photo-1790156591384-dbb7c31b0062?w=700&auto=format&fit=crop&q=80", menuIds: [5,53,129,152,153,201] },
+      { id: 7, state: "Maharashtra", city: "Pune — Koregaon Park", region: "West", chef: "Chef Sneha Joshi", cap: "3,000 Plates/day", img: "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=700&auto=format&fit=crop&q=80", menuIds: [6,54,104,151,182,218] },
+      { id: 8, state: "Gujarat", city: "Ahmedabad — SG Highway", region: "West", chef: "Chef Dharmesh Patel", cap: "3,600 Plates/day", img: "https://images.unsplash.com/photo-1588854337236-6889d631faa8?w=700&auto=format&fit=crop&q=80", menuIds: [11,47,127,160,203,232] },
+      { id: 9, state: "Goa", city: "Panaji — Miramar Bay", region: "West", chef: "Chef Mario D'Souza", cap: "2,200 Plates/day", img: "https://images.unsplash.com/photo-1544025162-d76694265947?w=700&auto=format&fit=crop&q=80", menuIds: [57,72,89,191,240,256] },
+      { id: 10, state: "Delhi NCR", city: "New Delhi — Connaught Hub", region: "North", chef: "Chef Harpreet Gill", cap: "5,200 Plates/day", img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/Restaurant_Kitchen.jpg/960px-Restaurant_Kitchen.jpg", menuIds: [3,5,53,106,162,208] },
+      { id: 11, state: "Rajasthan", city: "Jaipur — MI Road Royal", region: "North", chef: "Chef Rajveer Singh", cap: "3,400 Plates/day", img: "https://images.unsplash.com/photo-1533777857889-4be7c70b33f7?w=700&auto=format&fit=crop&q=80", menuIds: [31,48,56,161,203,214] },
+      { id: 12, state: "Punjab", city: "Chandigarh — Sector 17", region: "North", chef: "Chef Gurpreet Kaur", cap: "3,100 Plates/day", img: "https://images.unsplash.com/photo-1511081692775-05d0f180a065?w=700&auto=format&fit=crop&q=80", menuIds: [5,25,54,105,151,206] },
+      { id: 13, state: "Uttar Pradesh", city: "Lucknow — Gomti Nagar", region: "North", chef: "Chef Nawaz Siddiqui", cap: "3,300 Plates/day", img: "https://images.unsplash.com/photo-1736240844268-622147e570d4?w=700&auto=format&fit=crop&q=80", menuIds: [52,66,68,159,204,229] },
+      { id: 14, state: "West Bengal", city: "Kolkata — Park Street", region: "East", chef: "Chef Anirban Sen", cap: "3,700 Plates/day", img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/Restaurant_Kitchen.jpg/960px-Restaurant_Kitchen.jpg", menuIds: [57,99,146,192,223,224] },
+      { id: 15, state: "Odisha", city: "Bhubaneswar — Patia Hub", region: "East", chef: "Chef Subrat Mohanty", cap: "2,600 Plates/day", img: "https://upload.wikimedia.org/wikipedia/commons/e/e8/Salad_bar.JPG", menuIds: [1,8,114,151,222,223] }
+    ];
+
+    let cart = [], cardQuantities = {}, currentFilter = "Veg", currentBranchRegion = "All", activeBranchId = 0;
+    let ordersHistory = [{ id: "LOKA-1024", total: 1420, status: "Kitchen Prep", items: "2× Veg Special Thali, 2× Hyderabadi Chicken Dum Biryani" }];
+    let openaiKey = localStorage.getItem("loka_ai_key") || "", packingTimer = null, chefCookTimer = null, vanLoadTimer = null, mapAnimId = null;
+    let activeVanSession = null;
+    let vanSpeedMode = localStorage.getItem("loka_van_speed") || "slow";
+    let showCursorBubble = localStorage.getItem("loka_cursor_bubble") !== "false";
+
+    const cursorBubbleEl = document.getElementById("cursorBubble");
+    const spoonCursorEl = document.getElementById("spoonCursor");
+
+    function applyCursorMode() {
+      if (isLoggedIn && showCursorBubble) {
+        cursorBubbleEl.style.display = "none";
+        document.body.classList.add("spoon-cursor-active");
+        if (lastMouseX >= 0 && lastMouseY >= 0) {
+          spoonCursorEl.classList.add("visible");
+          spoonCursorEl.style.transform = `translate3d(${lastMouseX - 3}px, ${lastMouseY - 3}px, 0)`;
+        }
+      } else {
+        document.body.classList.remove("spoon-cursor-active");
+        spoonCursorEl.classList.remove("visible");
+        cursorBubbleEl.style.display = (!isLoggedIn && showCursorBubble) ? "block" : "none";
+      }
+    }
+    applyCursorMode();
+
+    document.addEventListener("mousemove", (e) => {
+      lastMouseX = e.clientX;
+      lastMouseY = e.clientY;
+      if (isLoggedIn && showCursorBubble) {
+        document.body.classList.add("spoon-cursor-active");
+        spoonCursorEl.classList.add("visible");
+        spoonCursorEl.style.transform = `translate3d(${e.clientX - 3}px, ${e.clientY - 3}px, 0)`;
+      } else if (!isLoggedIn && showCursorBubble) {
+        cursorBubbleEl.style.left = e.clientX + "px";
+        cursorBubbleEl.style.top = e.clientY + "px";
+      }
+    });
+    document.addEventListener("mouseleave", () => {
+      spoonCursorEl.classList.remove("visible");
+    });
+    document.addEventListener("mousedown", () => {
+      if (isLoggedIn && showCursorBubble) spoonCursorEl.classList.add("clicking");
+    });
+    document.addEventListener("mouseup", () => {
+      spoonCursorEl.classList.remove("clicking");
+    });
+    document.addEventListener("touchstart", () => {
+      document.body.classList.remove("spoon-cursor-active");
+      spoonCursorEl.classList.remove("visible");
+    }, { passive: true });
+
+    // --- SETTINGS MODAL & RELATED OPTIONS ---
+    function openSettingsModal() {
+      document.getElementById("setAccountLabel").textContent = `${currentUser.user} (${currentUser.role})`;
+      document.getElementById("setRoleQuick").value = currentUser.role;
+
+      const branchSel = document.getElementById("setBranchSelect");
+      branchSel.innerHTML = BRANCHES.map(b => `<option value="${b.id}">${b.state} — ${b.city}</option>`).join("");
+      branchSel.value = String(activeBranchId);
+
+      document.getElementById("setDeliveryAddress").value = document.getElementById("customerLocationInput").value.trim() || currentUser.address;
+      document.getElementById("setDefaultMenu").value = currentFilter;
+      document.getElementById("setVanSpeed").value = vanSpeedMode;
+      document.getElementById("setCursorToggle").checked = showCursorBubble;
+      document.getElementById("setChatOpenToggle").checked = document.getElementById("chatbotWindow").classList.contains("open");
+      document.getElementById("setAiKey").value = openaiKey;
+
+      document.getElementById("settingsModal").classList.add("open");
+    }
+
+    function closeSettingsModal() {
+      document.getElementById("settingsModal").classList.remove("open");
+    }
+
+    function saveSettings() {
+      currentUser.role = document.getElementById("setRoleQuick").value;
+      const newAddr = document.getElementById("setDeliveryAddress").value.trim() || "Banjara Hills Road No 12, Hyderabad, Telangana";
+      currentUser.address = newAddr;
+      document.getElementById("customerLocationInput").value = newAddr;
+
+      const chosenBranchId = parseInt(document.getElementById("setBranchSelect").value, 10) || 0;
+      if (chosenBranchId !== activeBranchId) {
+        filterBranches("All", document.querySelector("#regionFilters .chip"));
+        selectBranch(chosenBranchId);
+      } else {
+        updateGoogleMapLinks();
+      }
+
+      const chosenMenu = document.getElementById("setDefaultMenu").value;
+      if (chosenMenu !== currentFilter) filterMenu(chosenMenu);
+
+      vanSpeedMode = document.getElementById("setVanSpeed").value;
+      localStorage.setItem("loka_van_speed", vanSpeedMode);
+
+      showCursorBubble = document.getElementById("setCursorToggle").checked;
+      localStorage.setItem("loka_cursor_bubble", String(showCursorBubble));
+      applyCursorMode();
+
+      toggleChat(document.getElementById("setChatOpenToggle").checked);
+
+      openaiKey = document.getElementById("setAiKey").value.trim();
+      localStorage.setItem("loka_ai_key", openaiKey);
+
+      renderProfile();
+      closeSettingsModal();
+    }
+
+    function clearCartFromSettings() {
+      cart = [];
+      updateCartUI();
+      alert("Cart cleared!");
+    }
+
+    function resetOrdersFromSettings() {
+      ordersHistory = [{ id: "LOKA-1024", total: 1420, status: "Kitchen Prep", items: "2× Veg Special Thali, 2× Hyderabadi Chicken Dum Biryani" }];
+      renderProfile();
+      alert("Demo orders reset!");
+    }
+
+    function filterBranches(region, el) {
+      currentBranchRegion = region;
+      document.querySelectorAll("#regionFilters .chip").forEach(c => c.classList.remove("active"));
+      if (el) el.classList.add("active");
+      const visible = region === "All" ? BRANCHES : BRANCHES.filter(b => b.region === region);
+      if (visible.length && !visible.some(v => v.id === activeBranchId)) activeBranchId = visible[0].id;
+      selectBranch(activeBranchId);
+    }
+
+    function selectBranch(id) {
+      activeBranchId = id;
+      const list = currentBranchRegion === "All" ? BRANCHES : BRANCHES.filter(b => b.region === currentBranchRegion);
+      const b = BRANCHES.find(x => x.id === id) || BRANCHES[0];
+      document.getElementById("svgOriginLabel").textContent = b.city.split("—")[0].trim();
+      updateGoogleMapLinks();
+
+      document.getElementById("branchesGrid").innerHTML = list.map(br => `
+        <div class="branch-card ${br.id === id ? "active" : ""}" onclick="selectBranch(${br.id})">
+          <div class="branch-img-wrap">
+            <span class="state-pill">${br.state}</span>
+            <img src="${br.img}" alt="${br.city}" loading="lazy" onerror="imgFallback(this,'${br.state}')" />
+          </div>
+          <div class="branch-card-body"><strong>${br.city}</strong><div style="color:var(--muted);">${br.chef} • ${br.cap}</div></div>
+        </div>
+      `).join("");
+
+      const branchDishes = MENU.filter(m => b.menuIds.includes(m.id));
+      document.getElementById("branchMenuDrawer").innerHTML = `
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+          <h3 style="color:var(--maroon);">${b.state} Branch: ${b.city} — Signature Menu (${b.chef})</h3>
+          <span style="font-size:0.85rem;color:var(--green);font-weight:700;">● Kitchen Open Now</span>
+        </div>
+        <div class="menu-list-grid">${buildMenuCardsHTML(branchDishes)}</div>
+      `;
+    }
+
+    function renderCategoryCircles(activeKey = "Veg") {
+      const cats = [
+        { key: "Veg", label: "Veg (50)", img: P.veg[0] },
+        { key: "Non-Veg", label: "Non-Veg (50)", img: P.nonveg[0] },
+        { key: "Breakfast", label: "Breakfast (50)", img: P.breakfast[2] },
+        { key: "Snacks", label: "Snacks (50)", img: P.snacks[0] },
+        { key: "Desserts", label: "Desserts (50)", img: P.desserts[0] },
+        { key: "Beverages", label: "Cool Drinks (14)", img: UNIQUE_DRINKS[0][2] },
+        { key: "All", label: "All (264)", img: P.veg[7] }
+      ];
+      document.getElementById("catCircles").innerHTML = cats.map(c => `
+        <button class="cat-circle-item ${c.key === activeKey ? "active" : ""}" onclick="filterMenu('${c.key}')">
+          <img src="${c.img}" alt="${c.label}" onerror="imgFallback(this,'${c.label}')" />
+          <span>${c.label}</span>
+        </button>
+      `).join("");
+    }
+
+    function buildMenuCardsHTML(items) {
+      return items.map(item => {
+        const q = cardQuantities[item.id] || 1;
+        return `
+          <div class="dish-row-card">
+            <div class="dish-thumb-box"><img src="${item.img}" alt="${item.name}" loading="lazy" onerror="imgFallback(this,'${item.name}')" /></div>
+            <div class="dish-info">
+              <div><span class="veg-square ${item.type === "nonveg" ? "nonveg-square" : ""}">●</span><strong>${item.name}</strong></div>
+              <div style="font-size:0.78rem;color:#15803d;font-weight:700;">★ ${item.rating} • ${item.category} • ₹${item.price}</div>
+              <div style="font-size:0.78rem;color:var(--muted);">${item.desc}</div>
+              <div class="dish-actions">
+                <div class="qty-box">
+                  <button onclick="setCardQty(${item.id}, -1)">-</button>
+                  <span class="cqty-val-${item.id}">${q}</span>
+                  <button onclick="setCardQty(${item.id}, 1)">+</button>
+                </div>
+                <button class="add-btn" onclick="addToCart(${item.id}, event)">+ ADD</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderMenu(filter = "Veg") {
+      currentFilter = filter;
+      const q = (document.getElementById("menuSearchInput")?.value || "").toLowerCase().trim();
+      const items = MENU.filter(i => (filter === "All" || i.category === filter) && (!q || i.name.toLowerCase().includes(q) || i.desc.toLowerCase().includes(q)));
+      document.getElementById("menuCountLabel").textContent = items.length;
+      document.getElementById("menuGrid").innerHTML = buildMenuCardsHTML(items);
+    }
+
+    function filterMenu(category, el) {
+      document.querySelectorAll("#pageMenuFilters .chip").forEach(c => c.classList.remove("active"));
+      if (el) el.classList.add("active");
+      else {
+        const match = Array.from(document.querySelectorAll("#pageMenuFilters .chip")).find(c => c.textContent.includes(category) || (category === "Beverages" && c.textContent.includes("Cool Drinks")));
+        if (match) match.classList.add("active");
+      }
+      renderCategoryCircles(category);
+      renderMenu(category);
+    }
+
+    function openMenuModal(filter = "Veg") { renderModalMenu(filter); document.getElementById("menuModal").classList.add("open"); }
+    function closeMenuModal() { document.getElementById("menuModal").classList.remove("open"); }
+    function renderModalMenu(filter = "Veg") {
+      const items = filter === "All" ? MENU : MENU.filter(i => i.category === filter);
+      document.getElementById("modalMenuGrid").innerHTML = buildMenuCardsHTML(items);
+    }
+
+    function setCardQty(id, d) {
+      const next = Math.max(1, (cardQuantities[id] || 1) + d);
+      cardQuantities[id] = next;
+      document.querySelectorAll(".cqty-val-" + id).forEach(el => el.textContent = next);
+    }
+
+    // --- MASTER CHEF + SIZZLE/LADLE STIR + LARGE PLATED DISH ---
+    function renderChefTicket(activeIdx = -1, cookedCount = 0) {
+      const list = document.getElementById("chefTicketList");
+      document.getElementById("chefTicketCount").textContent = `${cart.reduce((s,i)=>s+i.qty,0)} plates (${cart.length} dishes)`;
+      if (!cart.length) {
+        list.innerHTML = `<p style="color:var(--muted);font-size:0.86rem;">Cart is empty! Add items or click <strong>Load Sample Cart & Cook</strong>.</p>`;
+        return;
+      }
+      list.innerHTML = cart.map((item, idx) => {
+        const isCooking = idx === activeIdx;
+        const isDone = idx < cookedCount;
+        const cls = isCooking ? "cooking-now" : (isDone ? "cooked" : "");
+        const badge = isCooking ? "🔥 Stirring & Searing..." : (isDone ? "✓ Plated" : "Queued");
+        return `
+          <div class="ticket-row ${cls}">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <img src="${item.img}" onerror="imgFallback(this,'${item.name}')" />
+              <div><strong>${item.qty}× ${item.name}</strong><br/><small>${item.category}</small></div>
+            </div>
+            <span style="font-weight:700;font-size:0.76rem;">${badge}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function loadSampleCartAndCook() {
+      if (!cart.length) { [MENU[0], MENU[50], MENU[102], MENU[150], MENU[200]].forEach(m => cart.push({ ...m, qty: 2 })); updateCartUI(); }
+      startMasterChefPrep();
+    }
+
+    function showLargePlatedDish(item) {
+      const plate = document.getElementById("largePlate"), foodImg = document.getElementById("largePlatedImg");
+      const badge = document.getElementById("platedBadge"), title = document.getElementById("largePlatedTitle");
+      plate.classList.remove("serve-pop"); foodImg.classList.remove("drop-in"); void plate.offsetWidth;
+      foodImg.src = item.img; foodImg.onerror = () => imgFallback(foodImg, item.name);
+      badge.textContent = "✓ Cooked & Plated ✨";
+      title.textContent = `${item.qty}× ${item.name} — Garnished & Served Hot!`;
+      plate.classList.add("serve-pop"); foodImg.classList.add("drop-in");
+
+      const banquet = document.getElementById("platedBanquetGrid");
+      const card = document.createElement("div");
+      card.className = "mini-plated-card";
+      card.innerHTML = `<div class="mini-plate-circle"><img src="${item.img}" onerror="imgFallback(this,'${item.name}')" alt="${item.name}" /></div><strong style="font-size:0.86rem;color:var(--maroon);">${item.qty}× ${item.name}</strong><div style="font-size:0.74rem;color:var(--green);font-weight:700;">✓ Plated by Master Chef</div>`;
+      banquet.appendChild(card);
+    }
+
+    function startMasterChefPrep() {
+      clearTimeout(chefCookTimer);
+      const actor = document.getElementById("chefActorWrap"), degImg = document.getElementById("degDishImg");
+      const steam = document.getElementById("steamCloud"), ladle = document.getElementById("cookingLadle");
+      const sparks = document.getElementById("spiceSparks"), status = document.getElementById("chefPrepStatus");
+      const banquet = document.getElementById("platedBanquetGrid");
+      actor.classList.remove("arrived"); setTimeout(() => actor.classList.add("arrived"), 80);
+
+      if (!cart.length) { renderChefTicket(-1, 0); status.textContent = "Master Chef Arjun arrived, but your cart is empty!"; return; }
+      banquet.innerHTML = "";
+      let step = 0;
+
+      function processNextDish() {
+        if (step >= cart.length) {
+          degImg.classList.remove("cooking"); steam.classList.remove("rising");
+          ladle.classList.remove("stirring"); sparks.classList.remove("popping");
+          renderChefTicket(-1, cart.length);
+          status.textContent = `✓ All ${cart.length} cart dishes seared, cooked & plated on porcelain dishes!`;
+          return;
+        }
+        const item = cart[step];
+        degImg.src = item.img; degImg.onerror = () => imgFallback(degImg, item.name);
+        degImg.classList.add("cooking"); steam.classList.add("rising");
+        ladle.classList.add("stirring"); sparks.classList.add("popping");
+        renderChefTicket(step, step);
+        status.textContent = `🔥 Cooking (${step + 1}/${cart.length}): Chef Arjun is stirring & flame-searing ${item.qty}× ${item.name}...`;
+        chefCookTimer = setTimeout(() => {
+          showLargePlatedDish(item); renderChefTicket(step, step + 1);
+          status.textContent = `🍽️ Plated (${step + 1}/${cart.length}): ${item.qty}× ${item.name} served on porcelain plate!`;
+          step++; chefCookTimer = setTimeout(processNextDish, 1300);
+        }, 1600);
+      }
+      processNextDish();
+    }
+
+    // --- MASTER PLANNING & QA ---
+    function getRecipePlan(item) {
+      const n = item.name.toLowerCase();
+      if (n.includes("biryani") || n.includes("pulao") || n.includes("tahari")) {
+        return { prep: 25, cook: 40, qa: 5, temp: "74°C Core Temp", ingredients: "Aged basmati rice, saffron-milk, caramelized onions, mint, whole spices, curd marinade, desi ghee.", steps: "1) Parboil rice 75%. 2) Seal base inside deg. 3) Layer rice, saffron & mint; dum cook 35m. 4) QA probe >=74°C." };
+      }
+      if (item.category === "Non-Veg") {
+        return { prep: 20, cook: 30, qa: 5, temp: "75°C Core Temp", ingredients: "Fresh prime cuts, ginger-garlic paste, Kashmiri chilli, garam masala, onion-tomato reduction, cashew cream.", steps: "1) Marinate cuts. 2) Grill or simmer in brass deg. 3) Butter tadka finish. 4) QA temp >=75°C." };
+      }
+      if (item.category === "Breakfast") {
+        return { prep: 15, cook: 12, qa: 3, temp: "68°C Hot / 8°C Chutney", ingredients: "Stone-ground batter/poha, desi ghee, mustard-curry leaf tadka, potato masala, coconut chutney & sambar.", steps: "1) Temper spices & sambar. 2) Steam or roast crisp on cast-iron tawa. 3) Pack chutneys chilled. 4) QA texture check." };
+      }
+      if (item.category === "Snacks") {
+        return { prep: 18, cook: 15, qa: 4, temp: "70°C Crisp Serve", ingredients: "Gram flour/pastry dough, ajwain, spiced potato-paneer filling, chaat masala, tamarind & mint dips.", steps: "1) Prepare stuffing. 2) Steam or golden-fry cleanly. 3) Dust chaat masala. 4) QA crispness check." };
+      }
+      if (item.category === "Desserts") {
+        return { prep: 20, cook: 28, qa: 4, temp: "65°C Warm / 5°C Chilled", ingredients: "Pure khoya/milk, saffron strands, cardamom, pistachios & almonds, rose water, pure ghee.", steps: "1) Slow-reduce milk in ghee. 2) Infuse saffron syrup. 3) Garnish with nuts. 4) QA sweetness check." };
+      }
+      if (item.category === "Beverages") {
+        return { prep: 4, cook: 4, qa: 2, temp: "78°C Hot / 4°C Chilled", ingredients: "Chilled cans / fresh coconut water / Assam tea / Alphonso mango pulp / Arabica espresso.", steps: "1) Chill to 4°C or brew fresh. 2) Seal cans/flasks hygienically. 3) Pack in insulated ice box. 4) QA seal check." };
+      }
+      return { prep: 20, cook: 25, qa: 5, temp: "72°C Core Temp", ingredients: "Farm vegetables, malai paneer, tomato-cashew gravy, roasted cumin, butter, kasuri methi & coriander.", steps: "1) Wash produce in RO water. 2) Simmer gravy. 3) Fold paneer & ghee tadka. 4) QA >=72°C." };
+    }
+
+    function loadSampleForQA() {
+      if (!cart.length) { [MENU[0], MENU[50], MENU[102], MENU[150], MENU[200]].forEach(m => cart.push({ ...m, qty: 2 })); updateCartUI(); }
+      openQAStation();
+    }
+
+    function openQAStation() {
+      const grid = document.getElementById("qaGrid"), bar = document.getElementById("qaSummaryBar");
+      if (!cart.length) {
+        bar.textContent = "No dishes selected in Cart yet — add dishes or click 'Load Sample Selection'.";
+        grid.innerHTML = `<p style="color:var(--muted);grid-column:1/-1;">Your Master Planning & QA queue is empty.</p>`;
+        return;
+      }
+      let maxTotalTime = 0, totalPlates = 0;
+      grid.innerHTML = cart.map(item => {
+        const r = getRecipePlan(item), itemTotal = r.prep + r.cook + r.qa;
+        if (itemTotal > maxTotalTime) maxTotalTime = itemTotal;
+        totalPlates += item.qty;
+        return `
+          <div class="qa-card">
+            <div class="qa-top"><img src="${item.img}" onerror="imgFallback(this,'${item.name}')" /><div><strong style="color:var(--maroon);">${item.qty}× ${item.name}</strong><div style="font-size:0.78rem;color:var(--muted);">${item.category} • ${item.qty} servings</div></div></div>
+            <div class="time-pills"><span class="time-pill">🔪 Prep: ${r.prep}m</span><span class="time-pill">🔥 Cook: ${r.cook}m</span><span class="time-pill">🧪 QA: ${r.qa}m</span><span class="time-pill" style="background:#dcfce7;color:#166534;border-color:#86efac;">⏱ Total: ${itemTotal}m</span></div>
+            <div class="recipe-box"><strong>Required Recipe:</strong><p style="margin:3px 0 6px;">${r.ingredients}</p><strong>Steps:</strong><p>${r.steps}</p></div>
+            <div class="qa-pass-bar"><span>✓ QA: ${r.temp}</span><span>FSSAI Cleared</span></div>
+          </div>
+        `;
+      }).join("");
+      bar.textContent = `Planning ${cart.length} Selected Dishes (${totalPlates} plates) • Kitchen Ready Window: ~${maxTotalTime} mins`;
+    }
+
+    // --- SANITIZED STAINLESS ---
+    function runSingleClean(cardId, label) {
+      const card = document.getElementById(cardId), tag = document.getElementById("tag-" + cardId);
+      card.classList.remove("sterilized"); card.classList.add("active-wash");
+      tag.textContent = "💦 Washing & 82°C Rinsing...";
+      document.getElementById("sanitizeStatus").textContent = `💦 Washing ${label}...`;
+      setTimeout(() => { card.classList.remove("active-wash"); card.classList.add("sterilized"); tag.textContent = "✨ 100% Sparkling Clean"; document.getElementById("sanitizeStatus").textContent = `✨ ${label} Sterilized & Sparkling Clean!`; }, 1300);
+    }
+
+    function runSanitizeCycle() {
+      const st = document.getElementById("sanitizeStatus");
+      ["cleanUtensils", "cleanGlasses", "cleanPlates"].forEach(id => { document.getElementById(id).classList.remove("active-wash", "sterilized"); document.getElementById("tag-" + id).textContent = "Queued..."; });
+      st.textContent = "💦 Step 1/3: Washing Stainless Utensils..."; runSingleClean("cleanUtensils", "Stainless Utensils");
+      setTimeout(() => { st.textContent = "💦 Step 2/3: Spot-Free Rinsing Glasses..."; runSingleClean("cleanGlasses", "Crystal Glasses"); }, 1400);
+      setTimeout(() => { st.textContent = "♨️ Step 3/3: 82°C Sterilizing Plates..."; runSingleClean("cleanPlates", "Porcelain Plates & Bowls"); }, 2800);
+      setTimeout(() => { st.textContent = "✨ All Utensils, Glasses & Plates 100% Sanitized & Sparkling Clean!"; }, 4200);
+    }
+
+    function animateLargeFoodToCart(item, qty, event) {
+      const cartBtn = document.getElementById("cartHeaderBtn"); if (!cartBtn) return;
+      const startX = event ? event.clientX : window.innerWidth / 2, startY = event ? event.clientY : window.innerHeight / 2;
+      const card = document.createElement("div");
+      card.className = "large-fly-card"; card.style.left = startX + "px"; card.style.top = startY + "px";
+      card.innerHTML = `<img src="${item.img}" alt="${item.name}" onerror="imgFallback(this,'${item.name}')" /><div class="large-fly-badge">+${qty} ${item.name} Added!</div>`;
+      document.body.appendChild(card);
+      requestAnimationFrame(() => card.classList.add("pop"));
+      setTimeout(() => { const r = cartBtn.getBoundingClientRect(); card.style.left = (r.left + r.width / 2) + "px"; card.style.top = (r.top + r.height / 2) + "px"; card.classList.remove("pop"); card.classList.add("fly"); }, 360);
+      setTimeout(() => { card.remove(); cartBtn.classList.add("bounce"); setTimeout(() => cartBtn.classList.remove("bounce"), 340); }, 1080);
+    }
+
+    function addToCart(id, event, forceQty) {
+      const item = MENU.find(m => m.id === id), qty = forceQty || cardQuantities[id] || 1;
+      const ex = cart.find(c => c.id === id); if (ex) ex.qty += qty; else cart.push({ ...item, qty });
+      animateLargeFoodToCart(item, qty, event); updateCartUI(); triggerPersonPackingAnimation(item, qty);
+    }
+
+    function triggerPersonPackingAnimation(item, qty) {
+      clearTimeout(packingTimer);
+      const actor = document.getElementById("packerActor"), dishImg = document.getElementById("stationDishImg");
+      const lid = document.getElementById("trayLid"), stamp = document.getElementById("sealStamp"), st = document.getElementById("theaterStatus");
+      actor.classList.remove("active"); lid.classList.remove("closed"); stamp.classList.remove("show"); dishImg.src = item.img;
+      st.textContent = `Packer Ravi is placing ${qty}× ${item.name} into steel tiffin carrier...`;
+      setTimeout(() => actor.classList.add("active"), 100);
+      setTimeout(() => lid.classList.add("closed"), 700);
+      packingTimer = setTimeout(() => { stamp.classList.add("show"); st.textContent = `✓ ${qty}× ${item.name} sealed in carrier!`; }, 1300);
+    }
+    function replayPackingAnimation() { const t = cart[cart.length - 1] || MENU[0]; triggerPersonPackingAnimation(t, t.qty || 1); }
+
+    function getCartPricing() {
+      const count = cart.reduce((s, i) => s + i.qty, 0);
+      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      return { count, total };
+    }
+
+    function updateCartUI() {
+      const { count, total } = getCartPricing();
+      document.getElementById("cartCount").textContent = count;
+      document.getElementById("cartTotal").textContent = total;
+      document.getElementById("drawerTotal").textContent = total;
+
+      document.getElementById("cartItems").innerHTML = cart.length ? cart.map(item => `
+        <div class="cart-row">
+          <img class="cart-row-img" src="${item.img}" onerror="imgFallback(this,'${item.name}')" />
+          <div style="flex:1;"><strong>${item.name}</strong><br/><small>₹${item.price} × ${item.qty}</small></div>
+          <div><button onclick="changeQty(${item.id},-1)">-</button> <button onclick="changeQty(${item.id},1)">+</button></div>
+        </div>
+      `).join("") : "<p style='color:#777;'>Cart is empty.</p>";
+
+      document.getElementById("packedDishCount").textContent = count;
+      document.getElementById("packedTrayCount").textContent = Math.ceil(count / 5) || 0;
+      document.getElementById("packingGrid").innerHTML = cart.map(i => `
+        <div class="pack-item"><img src="${i.img}" onerror="imgFallback(this,'${i.name}')" /><div style="padding:10px;font-size:0.84rem;"><strong>${i.name}</strong><div>${i.qty} plates • ✓ Carrier Sealed</div></div></div>
+      `).join("");
+
+      renderChefTicket(-1, 0); openQAStation(); renderProfile();
+    }
+
+    function changeQty(id, d) { const i = cart.find(c => c.id === id); if (!i) return; i.qty += d; if (i.qty <= 0) cart = cart.filter(c => c.id !== id); updateCartUI(); }
+    function toggleCart() { document.getElementById("cartModal").classList.toggle("open"); }
+
+    // --- GOOGLE MAPS LINKS & 60FPS SMOOTH REALISTIC SPRINTER VAN DRIVE ---
+    function updateGoogleMapLinks() {
+      const branch = BRANCHES[activeBranchId] || BRANCHES[0];
+      const custLoc = document.getElementById("customerLocationInput").value.trim() || "Banjara Hills, Hyderabad";
+      const origin = `${branch.city}, ${branch.state}`;
+      const dirUrl = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(custLoc)}&travelmode=driving`;
+      const pinUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(custLoc)}`;
+
+      document.getElementById("gmapDirectionsBtn").href = dirUrl;
+      document.getElementById("gmapPinBtn").href = pinUrl;
+      document.getElementById("mapCustomerBadge").textContent = `📍 Destination: ${custLoc}`;
+      const modalGmap = document.getElementById("modalGmapLink");
+      if (modalGmap) modalGmap.href = dirUrl;
+    }
+
+    function startVehicleDelivery() {
+      cancelAnimationFrame(mapAnimId);
+      updateGoogleMapLinks();
+      const custLoc = document.getElementById("customerLocationInput").value.trim() || "Customer Location";
+      const path = document.getElementById("deliveryRoutePath");
+      const van = document.getElementById("mapVanGroup");
+      const txt = document.getElementById("mapProgressText");
+      const telemetry = document.getElementById("vanLiveTelemetry");
+
+      const totalLen = path.getTotalLength();
+      const duration = vanSpeedMode === "fast" ? 4500 : 9000;
+      const startTime = performance.now();
+
+      function frame(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(1, elapsed / duration);
+        const eased = progress < 0.5 ? 2 * progress * progress : 1 - Math.pow(-2 * progress + 2, 2) / 2;
+        const dist = eased * totalLen;
+        const pt = path.getPointAtLength(dist);
+        const ptAhead = path.getPointAtLength(Math.min(totalLen, dist + 3));
+        const angle = Math.atan2(ptAhead.y - pt.y, ptAhead.x - pt.x) * (180 / Math.PI);
+
+        van.setAttribute("transform", `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)}) rotate(${angle.toFixed(1)})`);
+
+        const remKm = (6.4 * (1 - eased)).toFixed(1);
+        const remMin = Math.max(0, Math.round(18 * (1 - eased)));
+        const speed = progress < 0.98 ? Math.round(32 + Math.sin(progress * Math.PI) * 18) : 0;
+
+        telemetry.textContent = `Speed: ${speed} km/h • Remaining: ${remKm} km`;
+        txt.textContent = progress < 1
+          ? `🚐 En route to ${custLoc} (${Math.round(eased * 100)}% • ETA: ${remMin} mins)`
+          : `✓ Van Arrived at Customer Location: ${custLoc} (100% Delivered!)`;
+
+        if (progress < 1) mapAnimId = requestAnimationFrame(frame);
+      }
+
+      mapAnimId = requestAnimationFrame(frame);
+    }
+
+    // --- SLOW STEP-BY-STEP WALK & VAN LOADING + CUSTOMER LOCATION + SWIGGY ---
+    function closeVanModal() { clearTimeout(vanLoadTimer); document.getElementById("vanModal").classList.remove("open"); }
+
+    function finishVanLoadingNow() {
+      clearTimeout(vanLoadTimer);
+      if (!activeVanSession) return;
+      const { orderId, orderSnapshot, count, total } = activeVanSession;
+      const custLoc = document.getElementById("customerLocationInput").value.trim() || "Banjara Hills, Hyderabad";
+
+      const walker = document.getElementById("slowWalker");
+      walker.classList.remove("walking", "at-van");
+      document.getElementById("heldCookedBox").classList.add("empty");
+      document.getElementById("vanLoadBar").style.width = "100%";
+      document.getElementById("vanLoadedCounter").textContent = `${orderSnapshot.length} / ${orderSnapshot.length} Loaded ✓`;
+      document.getElementById("vanCargoStrip").innerHTML = orderSnapshot.map(item =>
+        `<img src="${item.img}" title="${item.qty}× ${item.name}" onerror="imgFallback(this,'${item.name}')" />`
+      ).join("");
+      document.getElementById("vanStageMsg").textContent = `✓ All ${count} cooked plates safely loaded into Van #KA-05-LOKA! Total: ₹${total}`;
+      document.getElementById("skipWalkBtn").style.display = "none";
+
+      document.getElementById("finalPayableAmount").textContent = total.toLocaleString("en-IN");
+      document.getElementById("swiggyBtnAmt").textContent = total.toLocaleString("en-IN");
+      document.getElementById("swiggyOrderMeta").textContent = `Order ${orderId} • ${count} plates`;
+      document.getElementById("modalCustLocText").textContent = `📍 Van Dispatched to Customer Location: ${custLoc}`;
+
+      updateGoogleMapLinks();
+
+      const swiggyMainUrl = `https://www.swiggy.com/search?query=${encodeURIComponent(orderSnapshot[0].name)}`;
+      document.getElementById("swiggyMainPayBtn").href = swiggyMainUrl;
+      document.getElementById("swiggyItemLinks").innerHTML = orderSnapshot.map(item => `
+        <a class="swiggy-chip-link" href="https://www.swiggy.com/search?query=${encodeURIComponent(item.name)}" target="_blank" rel="noopener">
+          🟠 ${item.qty}× ${item.name} (₹${item.price * item.qty}) on Swiggy →
+        </a>
+      `).join("");
+
+      document.getElementById("swiggyCheckoutPanel").classList.add("show");
+      startVehicleDelivery();
+      window.open(swiggyMainUrl, "_blank", "noopener");
+    }
+
+    function placeQuickOrder() {
+      if (!cart.length) { alert("Please add dishes to your cart first!"); return; }
+      clearTimeout(vanLoadTimer);
+      document.getElementById("cartModal").classList.remove("open");
+
+      const { count, total } = getCartPricing();
+      const orderId = "LOKA-" + Math.floor(1000 + Math.random() * 9000);
+      const orderSnapshot = [...cart];
+      activeVanSession = { orderId, orderSnapshot, count, total };
+
+      ordersHistory.unshift({ id: orderId, total, status: "Loaded in Van #KA-05-LOKA", items: orderSnapshot.map(c => `${c.qty}× ${c.name}`).join(", ") });
+      renderProfile();
+
+      const modal = document.getElementById("vanModal"), walker = document.getElementById("slowWalker");
+      const heldBox = document.getElementById("heldCookedBox"), carryImg = document.getElementById("vanCarryDishImg");
+      const carryLbl = document.getElementById("vanCarryLabel"), loadedCtr = document.getElementById("vanLoadedCounter");
+      const cargoStrip = document.getElementById("vanCargoStrip"), bar = document.getElementById("vanLoadBar");
+      const msg = document.getElementById("vanStageMsg");
+
+      document.getElementById("vanOrderSubtitle").textContent = `Order ${orderId} • ${count} Cooked Servings`;
+      document.getElementById("vanDockItems").textContent = `${orderSnapshot.length} cooked dishes`;
+      document.getElementById("swiggyCheckoutPanel").classList.remove("show");
+      document.getElementById("skipWalkBtn").style.display = "inline-block";
+      cargoStrip.innerHTML = ""; bar.style.width = "0%"; loadedCtr.textContent = `0 / ${orderSnapshot.length} Loaded`;
+      walker.classList.remove("at-van", "walking"); heldBox.classList.add("empty");
+      modal.classList.add("open");
+
+      const walkDelay = vanSpeedMode === "fast" ? 950 : 2500;
+      const pauseDelay = vanSpeedMode === "fast" ? 400 : 900;
+
+      let step = 0;
+      function walkNextCookedItem() {
+        if (step >= orderSnapshot.length) { finishVanLoadingNow(); return; }
+        const item = orderSnapshot[step];
+        walker.classList.remove("at-van", "walking");
+        carryImg.src = item.img; carryImg.onerror = () => imgFallback(carryImg, item.name);
+        carryLbl.textContent = `${item.qty}× ${item.name}`;
+        heldBox.classList.remove("empty");
+        msg.textContent = `1. Rajesh is taking cooked ${item.qty}× ${item.name} from the kitchen counter...`;
+
+        vanLoadTimer = setTimeout(() => {
+          walker.classList.add("walking", "at-van");
+          msg.textContent = `2. Rajesh is walking toward Van #KA-05-LOKA carrying ${item.qty}× ${item.name}...`;
+
+          vanLoadTimer = setTimeout(() => {
+            walker.classList.remove("walking"); heldBox.classList.add("empty");
+            const loadedImg = document.createElement("img");
+            loadedImg.src = item.img; loadedImg.title = `${item.qty}× ${item.name}`;
+            loadedImg.onerror = () => imgFallback(loadedImg, item.name);
+            cargoStrip.appendChild(loadedImg);
+
+            step++;
+            bar.style.width = Math.round((step / orderSnapshot.length) * 100) + "%";
+            loadedCtr.textContent = `${step} / ${orderSnapshot.length} Loaded`;
+            msg.textContent = `3. ✓ Loaded ${item.qty}× ${item.name} into Van #KA-05-LOKA!`;
+
+            vanLoadTimer = setTimeout(() => {
+              if (step < orderSnapshot.length) {
+                walker.classList.add("walking"); walker.classList.remove("at-van");
+                msg.textContent = `Rajesh is walking back to pick up the next cooked dish...`;
+                vanLoadTimer = setTimeout(walkNextCookedItem, walkDelay);
+              } else {
+                walkNextCookedItem();
+              }
+            }, pauseDelay);
+          }, walkDelay);
+        }, pauseDelay);
+      }
+      walkNextCookedItem();
+    }
+
+    function renderProfile() {
+      const selected = cart.length ? cart.map(c => `${c.qty}× ${c.name}`).join(", ") : "None selected yet";
+      document.getElementById("customerProfileBox").innerHTML = `
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
+          <div><h3 style="color:var(--maroon);">👤 ${currentUser.user} (${currentUser.role})</h3><small>Address: ${document.getElementById("customerLocationInput")?.value || currentUser.address}</small></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-maroon" onclick="openSettingsModal()">⚙️ Settings</button>
+            <button class="btn btn-gold" onclick="openMenuModal('Veg')">+ Browse 264 Dishes</button>
+          </div>
+        </div>
+        <p style="margin-bottom:12px;"><strong>Selected Dishes:</strong> ${selected}</p>
+        <h4 style="color:var(--maroon);margin-bottom:8px;">Orders</h4>
+        ${ordersHistory.map(o => `<div style="padding:8px;border:1px solid #eadbc8;border-radius:10px;margin-bottom:6px;font-size:0.88rem;"><strong>${o.id}</strong> • ₹${o.total} • <span style="color:var(--green);">${o.status}</span><br/><small>${o.items}</small></div>`).join("")}
+      `;
+    }
+
+    function openInfoModal(type) {
+      document.getElementById("infoModalTitle").textContent = type === "help" ? "❓ LOKA Help & FAQ" : "📞 Contact LOKA Cater Pro";
+      document.getElementById("infoModalBody").innerHTML = type === "help"
+        ? `<p>Explore 264 Veg/Non-Veg/Breakfast/Snacks/Desserts/Cool Drinks, browse all 16 LOKA Kitchen Branches right below the menu, inspect Master Planning & QA prep times/recipes, watch Master Chef stir, sear & plate your cart, customize preferences in <strong>⚙️ Settings</strong>, and click <strong>Confirm Order & Load Van</strong> to track our real Sprinter Van via Google Maps!</p>`
+        : `<p><strong>Helpline:</strong> +91 80733 39533<br/><strong>Email:</strong> care@lokacaterpro.in<br/><strong>Branches:</strong> 16 Kitchens across 14 Indian states.</p>`;
+      document.getElementById("infoModal").classList.add("open");
+    }
+
+    // CHATBOT
+    function toggleChat(f) { const w = document.getElementById("chatbotWindow"); typeof f === "boolean" ? w.classList.toggle("open", f) : w.classList.toggle("open"); }
+    function appendMessage(t, s) { const b = document.getElementById("chatMessages"), d = document.createElement("div"); d.className = "msg " + s; d.innerHTML = t; b.appendChild(d); b.scrollTop = b.scrollHeight; }
+    function appendFoodCard(item) {
+      const b = document.getElementById("chatMessages"), c = document.createElement("div"); c.className = "chat-food-card";
+      c.innerHTML = `<div style="display:flex;align-items:center;gap:8px;"><img class="chat-food-thumb" src="${item.img}" onerror="imgFallback(this,'${item.name}')" /><div><strong>${item.name}</strong><div style="font-size:0.75rem;color:#9ca3af;">${item.category} • ₹${item.price}</div></div></div><button class="add-btn" onclick="addToCart(${item.id}, event, 1)">+ ADD</button>`;
+      b.appendChild(c); b.scrollTop = b.scrollHeight;
+    }
+    function quickAsk(t) { document.getElementById("chatInput").value = t; sendMessage(); }
+    async function sendMessage() {
+      const i = document.getElementById("chatInput"), t = i.value.trim(); if (!t) return;
+      appendMessage(t, "user"); i.value = "";
+      if (openaiKey) {
+        try {
+          const r = await fetch("https://api.openai.com/v1/chat/completions", {
+            method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + openaiKey },
+            body: JSON.stringify({ model: "gpt-4o-mini", messages: [{ role: "system", content: "You are LOKA Chat Assistant for LOKA Cater Pro (16 state kitchens, 264 dishes, Master Planning & QA, Sanitized Stainless, Master Chef sizzling cooking, Slow Van Loading, Google Maps tracking & Swiggy checkout)." }, { role: "user", content: t }] })
+          });
+          const d = await r.json(); if (d.choices?.[0]) { appendMessage(d.choices[0].message.content, "bot"); return; }
+        } catch (e) {}
+      }
+      setTimeout(() => {
+        const q = t.toLowerCase();
+        if (q.includes("setting") || q.includes("option") || q.includes("preference")) { openSettingsModal(); appendMessage("Opened Settings with all account, branch, menu, speed & AI options!", "bot"); }
+        else if (q.includes("load van") || q.includes("confirm order") || q.includes("swiggy") || q.includes("pay")) {
+          if (!cart.length) { appendMessage("Add at least 1 dish first, then I'll show Rajesh slowly walking your cooked dishes into the van and open Google Maps + Swiggy checkout!", "bot"); openMenuModal("Veg"); }
+          else { placeQuickOrder(); appendMessage("Watch Rajesh slowly carry your cooked dishes into Van #KA-05-LOKA!", "bot"); }
+        }
+        else if (q.includes("drink") || q.includes("coke") || q.includes("coffee") || q.includes("sprite") || q.includes("thums")) { openMenuModal("Beverages"); appendMessage("Opened all 14 Cool Drinks with unique realistic images!", "bot"); appendFoodCard(MENU[250]); appendFoodCard(MENU[251]); }
+        else if (q.includes("veg") && !q.includes("non")) { openMenuModal("Veg"); appendMessage("Opened all 50 Veg dishes!", "bot"); appendFoodCard(MENU[0]); appendFoodCard(MENU[2]); }
+        else if (q.includes("non")) { openMenuModal("Non-Veg"); appendMessage("Opened all 50 Non-Veg dishes!", "bot"); appendFoodCard(MENU[50]); appendFoodCard(MENU[51]); }
+        else if (q.includes("breakfast") || q.includes("dosa") || q.includes("idli")) { openMenuModal("Breakfast"); appendMessage("Opened all 50 Breakfast dishes!", "bot"); appendFoodCard(MENU[100]); appendFoodCard(MENU[102]); }
+        else if (q.includes("snack") || q.includes("samosa") || q.includes("chaat")) { openMenuModal("Snacks"); appendMessage("Opened all 50 Snacks!", "bot"); appendFoodCard(MENU[150]); appendFoodCard(MENU[153]); }
+        else if (q.includes("dessert") || q.includes("sweet") || q.includes("gulab")) { openMenuModal("Desserts"); appendMessage("Opened all 50 Desserts!", "bot"); appendFoodCard(MENU[200]); appendFoodCard(MENU[201]); }
+        else if (q.includes("plan") || q.includes("qa") || q.includes("recipe") || q.includes("time")) { location.href = "#qaStation"; openQAStation(); appendMessage("Opened Master Planning & QA Station with prep times and required recipes!", "bot"); }
+        else if (q.includes("sanit") || q.includes("stainless") || q.includes("utensil") || q.includes("glass") || q.includes("clean")) { location.href = "#sanitized"; runSanitizeCycle(); appendMessage("Running Sanitized Stainless animation across utensils, glasses & plates!", "bot"); }
+        else if (q.includes("chef") || q.includes("prep") || q.includes("cook") || q.includes("plate")) { location.href = "#masterchef"; startMasterChefPrep(); appendMessage("Master Chef Arjun is stirring, searing & plating your added cart items!", "bot"); }
+        else if (q.includes("branch") || q.includes("state") || q.includes("kitchen")) { location.href = "#branches"; appendMessage("Showing all 16 LOKA Kitchen Branches across 14 states right below the menu!", "bot"); }
+        else if (q.includes("map") || q.includes("track") || q.includes("location") || q.includes("google") || q.includes("van")) { location.href = "#livemap"; startVehicleDelivery(); appendMessage("Realistic Sprinter Van tracking started toward Customer Location!", "bot"); }
+        else {
+          const matches = MENU.filter(m => m.name.toLowerCase().includes(q)).slice(0, 3);
+          if (matches.length) { appendMessage("Found matching dishes:", "bot"); matches.forEach(appendFoodCard); }
+          else appendMessage("Ask me for Settings, 16 Kitchen Branches, Veg/Non-Veg/Breakfast/Snacks/Desserts/Cool Drinks, Master Planning & QA, Sanitized Stainless, Master Chef Prep, Confirm Order & Load Van, or Google Maps Tracking!", "bot");
+        }
+      }, 200);
+    }
+    function handleAttachment(inp) { if (inp.files?.[0]) { appendMessage("Uploaded: " + inp.files[0].name, "user"); appendMessage("Attached to your LOKA enquiry!", "bot"); } }
+    function startVoice() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return alert("Use Chrome/Edge for voice.");
+      const rec = new SR(); rec.lang = "en-IN"; document.getElementById("micBtn").classList.add("listening");
+      rec.onresult = (e) => { document.getElementById("chatInput").value = e.results[0][0].transcript; sendMessage(); };
+      rec.onend = () => document.getElementById("micBtn").classList.remove("listening");
+      rec.start();
+    }
+
+    runStartingAnimation();
+    selectBranch(0); renderCategoryCircles("Veg"); renderMenu("Veg"); updateCartUI(); renderProfile(); updateGoogleMapLinks();
+  </script>
+</body>
+</html>
+```

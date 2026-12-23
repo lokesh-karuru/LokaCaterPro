@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Real Cricket 3D - Telugu Comedy</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #071521;
+    color: white;
+    font-family: Arial, sans-serif;
+    overflow: hidden;
+}
+
+#game {
+    position: fixed;
+    inset: 0;
+}
+
+canvas {
+    display: block;
+}
+
+.hud {
+    position: fixed;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 8px;
+    z-index: 3;
+    justify-content: center;
+    width: 95%;
+}
+
+.stat {
+    background: #071521dd;
+    border: 1px solid #75a5b9;
+    border-radius: 10px;
+    padding: 8px 13px;
+    text-align: center;
+    min-width: 76px;
+    font-size: 12px;
+}
+
+.stat b {
+    display: block;
+    color: #ffd166;
+    font-size: 20px;
+    margin-top: 3px;
+}
+
+#commentary {
+    position: fixed;
+    top: 94px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 92%;
+    background: #071521dd;
+    border: 1px solid #ffd166;
+    border-radius: 13px;
+    padding: 10px;
+    text-align: center;
+    z-index: 3;
+}
+
+#headline {
+    font-size: 20px;
+    color: #ffd166;
+    font-weight: bold;
+}
+
+#line {
+    font-size: 14px;
+    margin-top: 5px;
+}
+
+.controls {
+    position: fixed;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 95%;
+    max-width: 650px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    z-index: 4;
+}
+
+button {
+    border: none;
+    border-radius: 12px;
+    padding: 13px 7px;
+    font-weight: bold;
+    font-size: 14px;
+    background: #ffd166;
+    color: #12202b;
+    cursor: pointer;
+}
+
+.blue {
+    background: #a8dcff;
+}
+
+.green {
+    background: #72e3a2;
+}
+
+#help {
+    position: fixed;
+    right: 10px;
+    bottom: 90px;
+    background: #071521dd;
+    padding: 9px;
+    border-radius: 10px;
+    font-size: 12px;
+}
+
+#overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #00101bdd;
+    z-index: 10;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal {
+    width: 90%;
+    max-width: 430px;
+    background: #12344a;
+    border: 2px solid #ffd166;
+    border-radius: 20px;
+    padding: 24px;
+    text-align: center;
+}
+
+.modal h2 {
+    color: #ffd166;
+}
+
+.big {
+    font-size: 54px;
+}
+
+@media(max-width:550px) {
+
+    .hud {
+        flex-wrap: wrap;
+    }
+
+    .stat {
+        min-width: 65px;
+    }
+
+    .controls {
+        grid-template-columns: repeat(2, 1fr);
+        bottom: 8px;
+    }
+
+    #commentary {
+        top: 100px;
+    }
+
+    #help {
+        bottom: 180px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div id="game"></div>
+
+<div class="hud">
+
+    <div class="stat">
+        RUNS
+        <b id="runs">0</b>
+    </div>
+
+    <div class="stat">
+        WICKETS
+        <b id="wickets">0/2</b>
+    </div>
+
+    <div class="stat">
+        BALLS
+        <b id="balls">0/12</b>
+    </div>
+
+    <div class="stat">
+        TARGET
+        <b>25</b>
+    </div>
+
+</div>
+
+<div id="commentary">
+
+    <div id="headline">
+        🏏 REAL CRICKET 3D
+    </div>
+
+    <div id="line">
+        BOWL బటన్ నొక్కి మ్యాచ్ మొదలుపెట్టు!
+    </div>
+
+</div>
+
+<div id="help">
+    💻 Space = Swing<br>
+    B = Bowl<br>
+    L = Loft Shot
+</div>
+
+<div class="controls">
+
+    <button class="green" id="bowl">
+        🎯 BOWL
+    </button>
+
+    <button id="swing">
+        🏏 SWING / HIT
+    </button>
+
+    <button class="blue" id="loft">
+        🚀 LOFT SHOT
+    </button>
+
+    <button class="blue" id="voice">
+        🎤 VOICE ON
+    </button>
+
+</div>
+
+<div id="overlay">
+
+    <div class="modal">
+
+        <div class="big" id="endEmoji">🏆</div>
+
+        <h2 id="endTitle">
+            Match Over
+        </h2>
+
+        <p id="endText"></p>
+
+        <button class="green" onclick="restart()">
+            PLAY AGAIN
+        </button>
+
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+
+<script>
+
+(() => {
+
+const root = document.getElementById("game");
+
+if (!window.THREE) {
+
+    document.getElementById("headline").textContent =
+        "3D Library Load కాలేదు";
+
+    document.getElementById("line").textContent =
+        "Internet ON చేసి page refresh చేయి.";
+
+    return;
+
+}
+
+// SCENE
+
+const scene = new THREE.Scene();
+
+scene.background = new THREE.Color(0x87c9ec);
+
+scene.fog = new THREE.Fog(0x87c9ec, 45, 115);
+
+// CAMERA
+
+const camera = new THREE.PerspectiveCamera(
+    52,
+    innerWidth / innerHeight,
+    0.1,
+    250
+);
+
+camera.position.set(0, 8, 18);
+
+camera.lookAt(0, 1, 0);
+
+// RENDERER
+
+const renderer = new THREE.WebGLRenderer({
+    antialias: true
+});
+
+renderer.setPixelRatio(
+    Math.min(devicePixelRatio, 2)
+);
+
+renderer.setSize(innerWidth, innerHeight);
+
+renderer.shadowMap.enabled = true;
+
+renderer.shadowMap.type =
+    THREE.PCFSoftShadowMap;
+
+root.appendChild(renderer.domElement);
+
+// LIGHTS
+
+scene.add(
+    new THREE.HemisphereLight(
+        0xffffff,
+        0x386044,
+        2
+    )
+);
+
+const sun = new THREE.DirectionalLight(
+    0xffffff,
+    2.2
+);
+
+sun.position.set(-12, 22, 10);
+
+sun.castShadow = true;
+
+sun.shadow.mapSize.set(2048, 2048);
+
+scene.add(sun);
+
+// MATERIALS
+
+function mat(color) {
+
+    return new THREE.MeshStandardMaterial({
+        color: color,
+        roughness: 0.8
+    });
+
+}
+
+const grass = mat(0x238348);
+const soil = mat(0xb88b55);
+const white = mat(0xffffff);
+const blue = mat(0x1474bd);
+const red = mat(0xd93636);
+const skin = mat(0xc98e62);
+const dark = mat(0x202b35);
+const wood = mat(0xc99a50);
+const ballMaterial = mat(0xc51d2b);
+
+// BOX FUNCTION
+
+function box(w, h, d, material, x, y, z) {
+
+    let object = new THREE.Mesh(
+        new THREE.BoxGeometry(w, h, d),
+        material
+    );
+
+    object.position.set(x, y, z);
+
+    object.castShadow = true;
+
+    object.receiveShadow = true;
+
+    scene.add(object);
+
+    return object;
+
+}
+
+// CYLINDER FUNCTION
+
+function cylinder(rt, rb, h, material, x, y, z) {
+
+    let object = new THREE.Mesh(
+        new THREE.CylinderGeometry(rt, rb, h, 16),
+        material
+    );
+
+    object.position.set(x, y, z);
+
+    object.castShadow = true;
+
+    scene.add(object);
+
+    return object;
+
+}
+
+// SPHERE FUNCTION
+
+function sphere(radius, material, x, y, z) {
+
+    let object = new THREE.Mesh(
+        new THREE.SphereGeometry(radius, 18, 14),
+        material
+    );
+
+    object.position.set(x, y, z);
+
+    object.castShadow = true;
+
+    scene.add(object);
+
+    return object;
+
+}
+
+// CRICKET GROUND
+
+let ground = new THREE.Mesh(
+    new THREE.CircleGeometry(48, 96),
+    grass
+);
+
+ground.rotation.x = -Math.PI / 2;
+
+ground.position.y = -0.08;
+
+scene.add(ground);
+
+// BOUNDARY LINE
+
+for (let i = 0; i < 7; i++) {
+
+    let ring = new THREE.Mesh(
+        new THREE.RingGeometry(
+            28 + i * 0.9,
+            28.35 + i * 0.9,
+            96
+        ),
+        white
+    );
+
+    ring.rotation.x = -Math.PI / 2;
+
+    ring.position.y = 0.015 + i * 0.001;
+
+    scene.add(ring);
+
+}
+
+// STADIUM
+
+for (let i = 0; i < 12; i++) {
+
+    let angle = i * Math.PI / 6;
+
+    let x = Math.cos(angle) * 37;
+
+    let z = Math.sin(angle) * 37;
+
+    box(
+        1.4,
+        1.7,
+        1.1,
+        i % 2 ? red : blue,
+        x,
+        0.85,
+        z
+    );
+
+}
+
+// PITCH
+
+box(7, 0.08, 25, soil, 0, 0.02, 0);
+
+for (let z of [-10.5, 10.5]) {
+
+    box(6, 0.035, 0.12, white, 0, 0.08, z);
+
+    for (let x of [-0.55, 0, 0.55]) {
+
+        cylinder(
+            0.055,
+            0.055,
+            1.3,
+            wood,
+            x,
+            0.75,
+            z
+        );
+
+    }
+
+}
+
+// PLAYER CREATION
+
+function makePlayer(x, z, jersey) {
+
+    const group = new THREE.Group();
+
+    group.position.set(x, 0, z);
+
+    scene.add(group);
+
+    const torso = new THREE.Mesh(
+        new THREE.CylinderGeometry(
+            0.34,
+            0.42,
+            0.95,
+            12
+        ),
+        mat(jersey)
+    );
+
+    torso.position.y = 1.25;
+
+    group.add(torso);
+
+    const head = new THREE.Mesh(
+        new THREE.SphereGeometry(0.28, 16, 12),
+        skin
+    );
+
+    head.position.y = 1.95;
+
+    group.add(head);
+
+    const hair = new THREE.Mesh(
+        new THREE.SphereGeometry(
+            0.29,
+            12,
+            8,
+            0,
+            Math.PI * 2,
+            0,
+            Math.PI / 2
+        ),
+        dark
+    );
+
+    hair.position.y = 2.08;
+
+    group.add(hair);
+
+    for (let side of [-1, 1]) {
+
+        let arm = new THREE.Mesh(
+            new THREE.CylinderGeometry(
+                0.11,
+                0.13,
+                0.72,
+                10
+            ),
+            skin
+        );
+
+        arm.position.set(side * 0.43, 1.3, 0);
+
+        arm.rotation.z = side * 0.25;
+
+        group.add(arm);
+
+        let leg = new THREE.Mesh(
+            new THREE.CylinderGeometry(
+                0.14,
+                0.17,
+                0.72,
+                10
+            ),
+            dark
+        );
+
+        leg.position.set(side * 0.19, 0.38, 0);
+
+        group.add(leg);
+
+    }
+
+    return group;
+
+}
+
+// PLAYERS
+
+const batter = makePlayer(0, 8, 0x1674c5);
+
+batter.rotation.y = Math.PI;
+
+const bowler = makePlayer(0, -10, 0xd13c3c);
+
+const fielders = [
+
+    makePlayer(-9, -5, 0xe8b94f),
+    makePlayer(9, -5, 0x286bba),
+    makePlayer(-12, 4, 0xe8b94f),
+    makePlayer(12, 4, 0x286bba),
+    makePlayer(-8, 15, 0xe8b94f),
+    makePlayer(8, 15, 0x286bba),
+    makePlayer(-17, 0, 0xe8b94f),
+    makePlayer(17, 0, 0x286bba)
+
+];
+
+// BAT
+
+const batGroup = new THREE.Group();
+
+batGroup.position.set(0.62, 1.15, 8);
+
+batter.add(batGroup);
+
+let bat = new THREE.Mesh(
+    new THREE.BoxGeometry(0.18, 1.35, 0.13),
+    wood
+);
+
+bat.position.y = 0.55;
+
+bat.rotation.z = -0.22;
+
+batGroup.add(bat);
+
+// BALL
+
+const ball = sphere(
+    0.18,
+    ballMaterial,
+    0,
+    1,
+    -10
+);
+
+ball.visible = false;
+
+// GAME VARIABLES
+
+let runs = 0;
+
+let wickets = 0;
+
+let balls = 0;
+
+let target = 25;
+
+let done = false;
+
+let voiceOn = true;
+
+let ballVel = new THREE.Vector3();
+
+let ballActive = false;
+
+let shotActive = false;
+
+let shotKind = "normal";
+
+let shotTimer = 0;
+
+// ELEMENTS
+
+const $ = id => document.getElementById(id);
+
+// SCORE UPDATE
+
+function updateScore() {
+
+    $("runs").textContent = runs;
+
+    $("wickets").textContent =
+        wickets + "/2";
+
+    $("balls").textContent =
+        balls + "/12";
+
+}
+
+// VOICE COMMENTARY
+
+function speak(text) {
+
+    if (!voiceOn) return;
+
+    if (!("speechSynthesis" in window)) return;
+
+    speechSynthesis.cancel();
+
+    let speech = new SpeechSynthesisUtterance(text);
+
+    let voices = speechSynthesis.getVoices();
+
+    let teluguVoice = voices.find(
+        v => v.lang &&
+        v.lang.toLowerCase().startsWith("te")
+    );
+
+    if (teluguVoice) {
+
+        speech.voice = teluguVoice;
+
+        speech.lang = teluguVoice.lang;
+
+    } else {
+
+        speech.lang = "te-IN";
+
+    }
+
+    speech.rate = 0.95;
+
+    speech.pitch = 0.88;
+
+    speechSynthesis.speak(speech);
+
+}
+
+// COMMENTARY
+
+function comment(title, text, spoken = text) {
+
+    $("headline").textContent = title;
+
+    $("line").textContent = text;
+
+    speak(spoken);
+
+}
+
+// BUTTON STATE
+
+function setButtonState() {
+
+    $("bowl").disabled =
+        ballActive ||
+        done ||
+        balls >= 12 ||
+        wickets >= 2;
+
+}
+
+// BOWL
+
+function bowlBall() {
+
+    if (
+        done ||
+        ballActive ||
+        balls >= 12 ||
+        wickets >= 2
+    ) return;
+
+    balls++;
+
+    updateScore();
+
+    ball.position.set(
+        (Math.random() - 0.5) * 0.5,
+        1.15,
+        -10
+    );
+
+    ball.visible = true;
+
+    ballVel.set(
+        (Math.random() - 0.5) * 0.035,
+        -0.005,
+        0.23 + Math.random() * 0.035
+    );
+
+    ballActive = true;
+
+    shotActive = false;
+
+    comment(
+        "🎯 బౌలర్ బంతి వేస్తున్నాడు!",
+        "బ్యాట్స్‌మన్ సిద్ధం! బంతి దగ్గరకు వచ్చినప్పుడు SWING నొక్కు.",
+        "బౌలర్ బంతి వేస్తున్నాడు! బ్యాట్స్‌మన్ గారు జాగ్రత్త!"
+    );
+
+    setButtonState();
+
+}
+
+// SWING
+
+function swing(loft = false) {
+
+    if (!ballActive || done) return;
+
+    shotActive = true;
+
+    shotKind = loft ? "loft" : "normal";
+
+    batGroup.rotation.x = -0.8;
+
+    batGroup.rotation.z =
+        loft ? -0.9 : -1.15;
+
+}
+
+// WICKET
+
+function eventWicket(type) {
+
+    wickets++;
+
+    ballActive = false;
+
+    ball.visible = false;
+
+    updateScore();
+
+    if (type === "bowled") {
+
+        comment(
+            "😂 BOWLED!",
+            "స్టంప్స్ ఎగిరిపోయాయి! బ్యాట్స్‌మన్ గారు షాక్‌లో!",
+            "అయ్యయ్యో! బౌల్డ్ అయిపోయావురా! స్టంప్స్ కూడా డాన్స్ చేస్తున్నాయి!"
+        );
+
+    }
+
+    afterBall();
+
+}
+
+// AFTER BALL
+
+function afterBall() {
+
+    setButtonState();
+
+    if (runs >= target) {
+
+        endGame(true);
+
+        return;
+
+    }
+
+    if (balls >= 12 || wickets >= 2) {
+
+        endGame(false);
+
+    }
+
+}
+
+// HIT BALL
+
+function hitBall() {
+
+    ballActive = false;
+
+    ball.visible = true;
+
+    shotActive = false;
+
+    batGroup.rotation.set(0, 0, 0);
+
+    let loft = shotKind === "loft";
+
+    let timing = Math.abs(ball.position.z - 7.2);
+
+    if (timing < 2.0) {
+
+        let outcome;
+
+        if (loft && Math.random() < 0.65) {
+
+            outcome = 6;
+
+        } else if (Math.random() < 0.28) {
+
+            outcome = 4;
+
+        } else if (Math.random() < 0.22) {
+
+            outcome = 6;
+
+        } else {
+
+            outcome = Math.random() < 0.5 ? 2 : 1;
+
+        }
+
+        runs += outcome;
+
+        updateScore();
+
+        if (outcome === 6) {
+
+            comment(
+                "💥 SIX! స్టేడియం దద్దరిల్లింది!",
+                "బంతి బౌండరీ దాటి వెళ్లింది! హీరో స్టైల్ సెలబ్రేషన్!",
+                "అబ్బబ్బా! ఏం కొట్టావురా మావా! బంతి స్టేడియం దాటిపోయింది! అదిరిపోయే సిక్సర్!"
+            );
+
+        } else if (outcome === 4) {
+
+            comment(
+                "🏏 FOUR!",
+                "బంతి బౌండరీకి దూసుకెళ్లింది!",
+                "నాలుగు పరుగులు! ఫీల్డర్ పరిగెత్తాడు కానీ బంతి ముందే వెళ్లిపోయింది!"
+            );
+
+        } else {
+
+            comment(
+                "👏 " + outcome + " RUNS",
+                "మంచి షాట్! పరుగులు వచ్చాయి.",
+                "బాగుంది మావా! " + outcome + " పరుగులు వచ్చాయి!"
+            );
+
+        }
+
+        ballVel.set(
+            (Math.random() - 0.5) * 0.18,
+            loft ? 0.24 : 0.06,
+            -0.38
+        );
+
+        ballActive = true;
+
+        shotTimer = 0;
+
+        shotKind = "hit";
+
+    } else {
+
+        comment(
+            "😅 DOT BALL!",
+            "టైమింగ్ మిస్ అయింది!",
+            "అయ్యో! బంతి వచ్చింది, షాట్ మాత్రం టైమ్‌కు రాలేదు!"
+        );
+
+        ballActive = false;
+
+        ball.visible = false;
+
+        afterBall();
+
+    }
+
+}
+
+// END GAME
+
+function endGame(won) {
+
+    done = true;
+
+    setButtonState();
+
+    $("endEmoji").textContent =
+        won ? "🏆💃🕺" : "😂🏏";
+
+    $("endTitle").textContent =
+        won ? "మ్యాచ్ గెలిచావ్!" : "మ్యాచ్ అయిపోయింది!";
+
+    $("endText").textContent =
+        won
+        ? "నీ స్కోర్ " + runs + "/" + wickets +
+          ". టీమ్ మొత్తం డాన్స్ చేస్తోంది!"
+        : "నీ స్కోర్ " + runs + "/" + wickets +
+          ". ఇంకోసారి ప్రయత్నించు!";
+
+    if (won) {
+
+        comment(
+            "🏆 VICTORY!",
+            "మనదే కప్! టీమ్ మొత్తం సెలబ్రేట్ చేస్తోంది!",
+            "సూపర్ మావా! మన టీమ్ మ్యాచ్ గెలిచేసింది! అందరూ డాన్స్ చేయండి! మనదే కప్!"
+        );
+
+    } else {
+
+        speak(
+            "మ్యాచ్ అయిపోయింది! నీ స్కోర్ " +
+            runs + " పరుగులు. ఇంకోసారి ఆడి కప్ గెలుచుకో!"
+        );
+
+    }
+
+    setTimeout(() => {
+
+        $("overlay").style.display = "flex";
+
+    }, 700);
+
+}
+
+// RESTART
+
+window.restart = function() {
+
+    if ("speechSynthesis" in window) {
+        speechSynthesis.cancel();
+    }
+
+    runs = 0;
+
+    wickets = 0;
+
+    balls = 0;
+
+    done = false;
+
+    ballActive = false;
+
+    ball.visible = false;
+
+    batter.rotation.set(0, Math.PI, 0);
+
+    updateScore();
+
+    $("overlay").style.display = "none";
+
+    comment(
+        "🏏 REAL CRICKET 3D",
+        "BOWL బటన్ నొక్కి మ్యాచ్ మొదలుపెట్టు!",
+        "మ్యాచ్‌కు స్వాగతం! బౌలర్ బంతి వేయడానికి సిద్ధంగా ఉన్నాడు!"
+    );
+
+    setButtonState();
+
+};
+
+// CONTROLS
+
+$("bowl").onclick = bowlBall;
+
+$("swing").onclick = () => swing(false);
+
+$("loft").onclick = () => swing(true);
+
+$("voice").onclick = () => {
+
+    voiceOn = !voiceOn;
+
+    $("voice").textContent =
+        voiceOn ? "🎤 VOICE ON" : "🔇 VOICE OFF";
+
+    if (!voiceOn && "speechSynthesis" in window) {
+
+        speechSynthesis.cancel();
+
+    }
+
+};
+
+// KEYBOARD
+
+addEventListener("keydown", event => {
+
+    if (event.code === "Space") {
+
+        event.preventDefault();
+
+        swing(false);
+
+    }
+
+    if (event.key.toLowerCase() === "b") {
+
+        bowlBall();
+
+    }
+
+    if (event.key.toLowerCase() === "l") {
+
+        swing(true);
+
+    }
+
+});
+
+// ANIMATION LOOP
+
+function animate() {
+
+    requestAnimationFrame(animate);
+
+    if (ballActive) {
+
+        ball.position.add(ballVel);
+
+        if (shotKind !== "hit") {
+
+            ballVel.y -= 0.0035;
+
+            if (ball.position.y < 0.2) {
+
+                ball.position.y = 0.2;
+
+                ballVel.y =
+                    Math.abs(ballVel.y) * 0.55;
+
+            }
+
+            if (
+                shotActive &&
+                ball.position.z > 6.4
+            ) {
+
+                hitBall();
+
+            } else if (ball.position.z > 9.3) {
+
+                eventWicket("bowled");
+
+            }
+
+        } else {
+
+            ballVel.y -= 0.004;
+
+            if (ball.position.y < 0.18) {
+
+                ball.position.y = 0.18;
+
+                ballVel.y =
+                    Math.abs(ballVel.y) * 0.45;
+
+            }
+
+            if (
+                Math.abs(ball.position.x) > 19 ||
+                ball.position.z < -28 ||
+                ball.position.z > 32 ||
+                shotTimer > 150
+            ) {
+
+                ballActive = false;
+
+                ball.visible = false;
+
+                afterBall();
+
+            }
+
+            shotTimer++;
+
+        }
+
+    }
+
+    fielders.forEach((fielder, i) => {
+
+        fielder.rotation.y =
+            Math.sin(performance.now() * 0.0005 + i) * 0.12;
+
+    });
+
+    renderer.render(scene, camera);
+
+}
+
+animate();
+
+updateScore();
+
+setButtonState();
+
+// RESIZE
+
+addEventListener("resize", () => {
+
+    camera.aspect = innerWidth / innerHeight;
+
+    camera.updateProjectionMatrix();
+
+    renderer.setSize(innerWidth, innerHeight);
+
+});
+
+})();
+
+</script>
+
+</body>
+</html>

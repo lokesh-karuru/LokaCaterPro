@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Lokesh Login Page</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: linear-gradient(120deg, #667eea, #764ba2);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .login {
+            background: white;
+            padding: 35px;
+            width: 300px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+
+        input {
+            width: 90%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #764ba2;
+        }
+
+        .signup {
+            margin-top: 20px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="login">
+
+        <h2>Welcome Back!</h2>
+
+        <p>Login to your account</p>
+
+        <input type="text" placeholder="Username">
+
+        <input type="password" placeholder="Password">
+
+        <button onclick="openLinkedIn()">
+            Login
+        </button>
+
+        <p class="signup">
+            Don't have an account? Sign Up
+        </p>
+
+    </div>
+
+    <script>
+        function openLinkedIn() {
+            window.location.href =
+            "https://www.linkedin.com/in/lokesh-karuru-a5154044b/";
+        }
+    </script>
+
+</body>
+</html>

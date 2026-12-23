@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AeroNexus | Airport Intelligence</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --blue: #00bfff;
+  --navy: #030b19;
+  --panel: #0b1c32;
+  --white: #f2f8ff;
+}
+
+body {
+  background: var(--navy);
+  color: var(--white);
+  font-family: Inter, sans-serif;
+  overflow-x: hidden;
+}
+
+/* ==================================
+   1. RED CURTAIN INTRO
+================================== */
+
+#opening {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  overflow: hidden;
+  background: #120006;
+}
+
+.curtain {
+  position: absolute;
+  top: 0;
+  width: 50.5%;
+  height: 100%;
+
+  background:
+  repeating-linear-gradient(
+    90deg,
+    #350009 0%,
+    #79001c 5%,
+    #e52b54 10%,
+    #fa6684 13%,
+    #9c092c 18%,
+    #42000c 24%,
+    #260006 29%
+  );
+
+  box-shadow: inset 0 0 80px #120004;
+}
+
+.curtain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    #15000566,
+    transparent 30%,
+    transparent 75%,
+    #15000599
+  );
+}
+
+.curtain-left {
+  left: 0;
+  border-right: 3px solid #ff4269;
+  animation: leftOpen 2.8s cubic-bezier(.76,0,.24,1) forwards;
+  animation-delay: 1s;
+}
+
+.curtain-right {
+  right: 0;
+  border-left: 3px solid #ff4269;
+  animation: rightOpen 2.8s cubic-bezier(.76,0,.24,1) forwards;
+  animation-delay: 1s;
+}
+
+@keyframes leftOpen {
+  0%,15% { transform: translateX(0); }
+  100% { transform: translateX(-100%); }
+}
+
+@keyframes rightOpen {
+  0%,15% { transform: translateX(0); }
+  100% { transform: translateX(100%); }
+}
+
+.intro-logo {
+  position: absolute;
+  z-index: 5;
+  width: 100%;
+  top: 43%;
+  text-align: center;
+  font-family: Orbitron;
+  font-size: clamp(25px,6vw,65px);
+  font-weight: 800;
+  letter-spacing: 5px;
+  text-shadow: 0 0 25px red;
+  animation: introFade 3.5s forwards;
+}
+
+.intro-logo span {
+  color: #ff4169;
+}
+
+.intro-logo p {
+  font-family: Inter;
+  font-size: 10px;
+  letter-spacing: 4px;
+  margin-top: 18px;
+  color: #ffd0db;
+}
+
+@keyframes introFade {
+  0%,55% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* ==================================
+   2. AIRCRAFT FLIGHT SCENE
+================================== */
+
+#flightScene {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  overflow: hidden;
+  visibility: hidden;
+  opacity: 0;
+  background:
+    linear-gradient(
+      to bottom,
+      #071b39 0%,
+      #23618b 48%,
+      #8fc5dc 100%
+    );
+}
+
+/* Sky light */
+
+#flightScene::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      ellipse at 75% 20%,
+      #ffffff55,
+      transparent 35%
+    );
+}
+
+/* Clouds */
+
+.cloud {
+  position: absolute;
+  width: 350px;
+  height: 90px;
+  background: #ffffff40;
+  border-radius: 100%;
+  filter: blur(24px);
+}
+
+.cloud.one {
+  top: 60%;
+  left: 5%;
+}
+
+.cloud.two {
+  top: 75%;
+  left: 55%;
+}
+
+.cloud.three {
+  top: 25%;
+  left: 75%;
+}
+
+/* Aircraft */
+
+.plane-wrap {
+  position: absolute;
+  width: min(75vw, 850px);
+  left: -90%;
+  top: 40%;
+  z-index: 5;
+  animation: airplaneFly 5.5s cubic-bezier(.35,.05,.65,.95) forwards;
+  animation-delay: .4s;
+  filter: drop-shadow(0 18px 15px #00172c66);
+}
+
+.plane-wrap svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@keyframes airplaneFly {
+  0% {
+    left: -90%;
+    top: 55%;
+    transform: scale(.65) rotate(-2deg);
+  }
+
+  45% {
+    top: 37%;
+    transform: scale(.9) rotate(0deg);
+  }
+
+  75% {
+    top: 35%;
+    transform: scale(1) rotate(0deg);
+  }
+
+  100% {
+    left: 115%;
+    top: 20%;
+    transform: scale(.7) rotate(-3deg);
+  }
+}
+
+/* Flight text */
+
+.flight-heading {
+  position: absolute;
+  z-index: 2;
+  top: 12%;
+  width: 100%;
+  text-align: center;
+  font-family: Orbitron;
+  color: white;
+  text-shadow: 0 0 25px #001e49;
+}
+
+.flight-heading h1 {
+  font-size: clamp(26px,5vw,55px);
+  letter-spacing: 5px;
+}
+
+.flight-heading span {
+  color: #9eeaff;
+}
+
+.flight-heading p {
+  font-family: Inter;
+  font-size: 10px;
+  letter-spacing: 4px;
+  margin-top: 15px;
+}
+
+/* Flight info */
+
+.flight-info {
+  position: absolute;
+  z-index: 5;
+  bottom: 9%;
+  width: 100%;
+  text-align: center;
+  color: white;
+  font-size: 11px;
+  letter-spacing: 3px;
+  text-shadow: 0 2px 8px #00172c;
+}
+
+/* ==================================
+   3. DASHBOARD
+================================== */
+
+#website {
+  opacity: 0;
+  animation: dashboardShow 1s forwards;
+  animation-delay: 8.8s;
+}
+
+@keyframes dashboardShow {
+  to { opacity: 1; }
+}
+
+header {
+  height: 75px;
+  padding: 0 7%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #061225;
+  border-bottom: 1px solid #173654;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.logo {
+  font-family: Orbitron;
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.logo span {
+  color: var(--blue);
+}
+
+nav {
+  display: flex;
+  gap: 25px;
+}
+
+nav a {
+  color: #b8c8da;
+  font-size: 11px;
+  text-decoration: none;
+}
+
+nav a:hover {
+  color: var(--blue);
+}
+
+.menu {
+  display: none;
+  border: 0;
+  background: none;
+  color: white;
+  font-size: 25px;
+}
+
+/* Hero */
+
+.hero {
+  min-height: 560px;
+  padding: 80px 8%;
+  display: flex;
+  align-items: center;
+  background:
+    linear-gradient(90deg,#030b19 0%,#030b19d9 50%,#030b1955),
+    url("https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1800&q=85")
+    center/cover;
+}
+
+.hero-content {
+  max-width: 700px;
+}
+
+.eyebrow {
+  color: var(--blue);
+  font-size: 10px;
+  letter-spacing: 4px;
+  margin-bottom: 25px;
+}
+
+.hero h1 {
+  font-family: Orbitron;
+  font-size: clamp(32px,6vw,65px);
+  line-height: 1.3;
+}
+
+.hero h1 span {
+  color: var(--blue);
+}
+
+.hero p {
+  color: #afc2d6;
+  line-height: 1.9;
+  margin-top: 25px;
+  font-size: 14px;
+}
+
+.btn {
+  padding: 14px 22px;
+  border: 1px solid var(--blue);
+  background: transparent;
+  color: white;
+  border-radius: 5px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: .3s;
+}
+
+.btn:hover {
+  background: var(--blue);
+  color: #001020;
+}
+
+.primary {
+  background: #0079bd;
+}
+
+.actions {
+  display: flex;
+  gap: 15px;
+  margin-top: 30px;
+  flex-wrap: wrap;
+}
+
+/* Dashboard cards */
+
+section.content {
+  padding: 70px 7%;
+}
+
+.label {
+  color: var(--blue);
+  font-size: 10px;
+  letter-spacing: 4px;
+}
+
+.section-title {
+  font-family: Orbitron;
+  font-size: clamp(20px,3vw,29px);
+  margin: 15px 0 30px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 18px;
+}
+
+.card {
+  padding: 25px;
+  background: linear-gradient(145deg,#10243c,#071426);
+  border: 1px solid #163d5d;
+  border-radius: 12px;
+  transition: .3s;
+}
+
+.card:hover {
+  transform: translateY(-6px);
+  border-color: var(--blue);
+  box-shadow: 0 10px 30px #008cff22;
+}
+
+.card-icon {
+  font-size: 28px;
+  margin-bottom: 20px;
+}
+
+.card h3 {
+  font-size: 12px;
+  color: #9edfff;
+  margin-bottom: 15px;
+}
+
+.card strong {
+  font-family: Orbitron;
+  font-size: 27px;
+}
+
+.card p {
+  font-size: 11px;
+  color: #849bb3;
+  margin-top: 12px;
+}
+
+/* Disruption center */
+
+.alert-box {
+  background: #091a2e;
+  border: 1px solid #173956;
+  border-radius: 12px;
+}
+
+.alert {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding: 22px;
+  border-bottom: 1px solid #173956;
+}
+
+.alert:last-child {
+  border-bottom: none;
+}
+
+.alert h3 {
+  font-size: 13px;
+}
+
+.alert p {
+  font-size: 11px;
+  color: #8da6bf;
+  margin-top: 8px;
+}
+
+.status {
+  font-size: 10px;
+  padding: 8px 12px;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+
+.high {
+  color: #ff8585;
+  background: #ff303022;
+}
+
+.medium {
+  color: #ffd17b;
+  background: #ffb30022;
+}
+
+.low {
+  color: #64e8af;
+  background: #00c77a22;
+}
+
+/* AI recovery */
+
+.ai-panel {
+  padding: 35px;
+  background: linear-gradient(120deg,#092746,#071426);
+  border: 1px solid #14608c;
+  border-radius: 14px;
+}
+
+.ai-panel h2 {
+  font-family: Orbitron;
+  color: var(--blue);
+  font-size: 21px;
+}
+
+.ai-panel p {
+  color: #9cb1c7;
+  line-height: 1.9;
+  font-size: 13px;
+  margin-top: 18px;
+}
+
+.ai-panel button {
+  margin-top: 20px;
+}
+
+#result {
+  padding: 15px;
+  background: #061225;
+  border-left: 3px solid var(--blue);
+}
+
+/* Footer */
+
+footer {
+  padding: 35px;
+  text-align: center;
+  border-top: 1px solid #173654;
+  color: #8299b1;
+  font-size: 11px;
+}
+
+footer span {
+  color: var(--blue);
+}
+
+/* Mobile */
+
+@media(max-width:850px) {
+  .cards {
+    grid-template-columns: repeat(2,1fr);
+  }
+}
+
+@media(max-width:600px) {
+  header {
+    height: 68px;
+    padding: 0 5%;
+  }
+
+  .logo {
+    font-size: 17px;
+  }
+
+  .menu {
+    display: block;
+  }
+
+  nav {
+    display: none;
+    position: absolute;
+    right: 10px;
+    top: 65px;
+    background: #091a2e;
+    border: 1px solid var(--blue);
+    padding: 20px;
+    flex-direction: column;
+  }
+
+  nav.active {
+    display: flex;
+  }
+
+  .hero {
+    min-height: 520px;
+    padding: 55px 6%;
+  }
+
+  section.content {
+    padding: 50px 5%;
+  }
+
+  .cards {
+    gap: 10px;
+  }
+
+  .card {
+    padding: 16px;
+  }
+
+  .card strong {
+    font-size: 20px;
+  }
+
+  .alert {
+    align-items: flex-start;
+  }
+
+  .ai-panel {
+    padding: 22px;
+  }
+
+  .plane-wrap {
+    width: 95vw;
+  }
+
+  .flight-heading h1 {
+    letter-spacing: 2px;
+  }
+}
+
+@media(prefers-reduced-motion: reduce) {
+  .curtain-left,
+  .curtain-right,
+  .plane-wrap {
+    animation-duration: 1ms;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- RED CURTAINS -->
+
+<div id="opening">
+
+  <div class="curtain curtain-left"></div>
+  <div class="curtain curtain-right"></div>
+
+  <div class="intro-logo">
+    AERO<span>NEXUS</span>
+    <p>INTELLIGENT AIRPORT OPERATIONS</p>
+  </div>
+
+</div>
+
+<!-- AIRPLANE SCENE -->
+
+<div id="flightScene">
+
+  <div class="cloud one"></div>
+  <div class="cloud two"></div>
+  <div class="cloud three"></div>
+
+  <div class="flight-heading">
+    <h1>AERO<span>NEXUS</span></h1>
+    <p>THE FUTURE OF AIRPORT INTELLIGENCE</p>
+  </div>
+
+  <!-- SIDE VIEW PASSENGER AIRCRAFT -->
+
+  <div class="plane-wrap">
+
+    <svg viewBox="0 0 1100 400"
+         xmlns="http://www.w3.org/2000/svg">
+
+      <defs>
+        <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#ffffff"/>
+          <stop offset="48%" stop-color="#dce8f0"/>
+          <stop offset="100%" stop-color="#71899d"/>
+        </linearGradient>
+
+        <linearGradient id="wing" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#f0f5f8"/>
+          <stop offset="100%" stop-color="#536c80"/>
+        </linearGradient>
+      </defs>
+
+      <!-- Rear vertical tail -->
+
+      <path d="M140 180 L85 45 L180 65 L240 185 Z"
+            fill="#dce7ef" stroke="#70899c" stroke-width="3"/>
+
+      <!-- Tail horizontal wing -->
+
+      <path d="M135 185 L20 125 L160 150 L250 190 Z"
+            fill="url(#wing)" stroke="#73899b" stroke-width="3"/>
+
+      <!-- Main rear wing -->
+
+      <path d="M420 195 L230 35 L460 120 L660 190 Z"
+            fill="url(#wing)" stroke="#6d8497" stroke-width="3"/>
+
+      <!-- Main front wing -->
+
+      <path d="M470 215 L740 350 L825 350 L630 205 Z"
+            fill="url(#wing)" stroke="#647d91" stroke-width="3"/>
+
+      <!-- Main fuselage -->
+
+      <path d="
+        M100 190
+        Q120 160 190 160
+        L900 165
+        Q1000 165 1040 190
+        Q1000 222 900 225
+        L190 230
+        Q120 230 100 200
+        Z"
+        fill="url(#body)"
+        stroke="#687f91"
+        stroke-width="3"/>
+
+      <!-- Cockpit -->
+
+      <path d="M950 174 L1010 183 L1028 192 L950 190 Z"
+            fill="#17374f"/>
+
+      <path d="M950 174 L1010 183"
+            stroke="#ffffff" stroke-width="4"/>
+
+      <!-- Passenger windows -->
+
+      <g fill="#153b55">
+        <circle cx="260" cy="184" r="5"/>
+        <circle cx="290" cy="184" r="5"/>
+        <circle cx="320" cy="184" r="5"/>
+        <circle cx="350" cy="184" r="5"/>
+        <circle cx="380" cy="184" r="5"/>
+        <circle cx="410" cy="184" r="5"/>
+        <circle cx="440" cy="184" r="5"/>
+        <circle cx="470" cy="184" r="5"/>
+        <circle cx="500" cy="184" r="5"/>
+        <circle cx="530" cy="184" r="5"/>
+        <circle cx="560" cy="184" r="5"/>
+        <circle cx="590" cy="184" r="5"/>
+        <circle cx="620" cy="184" r="5"/>
+        <circle cx="650" cy="184" r="5"/>
+        <circle cx="680" cy="184" r="5"/>
+        <circle cx="710" cy="184" r="5"/>
+        <circle cx="740" cy="184" r="5"/>
+        <circle cx="770" cy="184" r="5"/>
+        <circle cx="800" cy="184" r="5"/>
+        <circle cx="830" cy="184" r="5"/>
+        <circle cx="860" cy="184" r="5"/>
+      </g>
+
+      <!-- Engine 1 -->
+
+      <path d="M480 235
+               Q485 250 505 265
+               L590 270
+               Q610 260 605 240 Z"
+            fill="#dce7ef" stroke="#526c80" stroke-width="3"/>
+
+      <ellipse cx="545" cy="260" rx="48" ry="13"
+               fill="#536b7e"/>
+
+      <!-- Engine 2 -->
+
+      <path d="M680 145
+               Q685 130 705 115
+               L785 115
+               Q805 130 800 150 Z"
+            fill="#dce7ef" stroke="#526c80" stroke-width="3"/>
+
+      <ellipse cx="744" cy="120" rx="43" ry="12"
+               fill="#536b7e"/>
+
+      <!-- AeroNexus airline marking -->
+
+      <text x="340" y="218"
+            fill="#0879ae"
+            font-size="22"
+            font-family="Arial"
+            font-weight="bold">
+        AERONEXUS
+      </text>
+
+      <!-- Body highlight -->
+
+      <path d="M190 168 L900 172"
+            stroke="white" stroke-width="3" opacity=".8"/>
+
+    </svg>
+
+  </div>
+
+  <div class="flight-info">
+    ✈ FLIGHT INITIALIZATION IN PROGRESS
+  </div>
+
+</div>
+
+<!-- MAIN DASHBOARD -->
+
+<div id="website">
+
+<header>
+
+  <div class="logo">
+    AERO<span>NEXUS</span>
+  </div>
+
+  <nav id="nav">
+    <a href="#home">HOME</a>
+    <a href="#dashboard">DASHBOARD</a>
+    <a href="#disruptions">DISRUPTIONS</a>
+    <a href="#recovery">AI RECOVERY</a>
+  </nav>
+
+  <button class="menu" onclick="toggleMenu()">☰</button>
+
+</header>
+
+<section class="hero" id="home">
+
+  <div class="hero-content">
+
+    <div class="eyebrow">
+      ✦ NEXT GENERATION AIRPORT INTELLIGENCE
+    </div>
+
+    <h1>
+      Smarter Airports.<br>
+      <span>Intelligent Recovery.</span>
+    </h1>
+
+    <p>
+      Transform airport operations with Generative AI
+      and Multi-Agent Intelligence. Detect disruptions,
+      predict operational challenges and coordinate
+      intelligent recovery decisions.
+    </p>
+
+    <div class="actions">
+
+      <button class="btn primary"
+      onclick="goTo('dashboard')">
+        EXPLORE DASHBOARD →
+      </button>
+
+      <button class="btn"
+      onclick="goTo('recovery')">
+        AI RECOVERY
+      </button>
+
+    </div>
+
+  </div>
+
+</section>
+
+<!-- DASHBOARD -->
+
+<section class="content" id="dashboard">
+
+  <div class="label">OPERATIONAL OVERVIEW</div>
+
+  <h2 class="section-title">
+    Airport Intelligence Dashboard
+  </h2>
+
+  <div class="cards">
+
+    <div class="card">
+      <div class="card-icon">✈️</div>
+      <h3>TOTAL FLIGHTS</h3>
+      <strong>248</strong>
+      <p>Illustrative flight data</p>
+    </div>
+
+    <div class="card">
+      <div class="card-icon">⏱️</div>
+      <h3>DELAYED FLIGHTS</h3>
+      <strong>18</strong>
+      <p>Sample disruption data</p>
+    </div>
+
+    <div class="card">
+      <div class="card-icon">🛬</div>
+      <h3>ON-TIME ARRIVALS</h3>
+      <strong>92%</strong>
+      <p>Illustrative performance</p>
+    </div>
+
+    <div class="card">
+      <div class="card-icon">🤖</div>
+      <h3>AI AGENTS</h3>
+      <strong>06</strong>
+      <p>Conceptual agent network</p>
+    </div>
+
+  </div>
+
+</section>
+
+<!-- DISRUPTIONS -->
+
+<section class="content" id="disruptions">
+
+  <div class="label">AIRPORT MONITORING</div>
+
+  <h2 class="section-title">
+    Disruption Management Center
+  </h2>
+
+  <div class="alert-box">
+
+    <div class="alert">
+      <div>
+        <h3>🌧 Weather Disruption</h3>
+        <p>Weather conditions require operational review.</p>
+      </div>
+      <span class="status high">HIGH PRIORITY</span>
+    </div>
+
+    <div class="alert">
+      <div>
+        <h3>✈ Flight Schedule Change</h3>
+        <p>Flight schedule requires coordination.</p>
+      </div>
+      <span class="status medium">MEDIUM</span>
+    </div>
+
+    <div class="alert">
+      <div>
+        <h3>🧳 Baggage Processing</h3>
+        <p>Ground handling coordination required.</p>
+      </div>
+      <span class="status low">LOW</span>
+    </div>
+
+  </div>
+
+</section>
+
+<!-- AI RECOVERY -->
+
+<section class="content" id="recovery">
+
+  <div class="label">GENERATIVE AI + MULTI-AGENT SYSTEM</div>
+
+  <h2 class="section-title">AI Recovery Engine</h2>
+
+  <div class="ai-panel">
+
+    <h2>Intelligent Recovery Engine</h2>
+
+    <p>
+      AeroNexus combines intelligent agents for flight
+      monitoring, weather analysis, airport resource
+      coordination and recovery planning.
+    </p>
+
+    <button class="btn primary" onclick="generateInsight()">
+      GENERATE AI INSIGHT →
+    </button>
+
+    <p id="result" aria-live="polite">
+      AI engine ready. Click to generate a sample insight.
+    </p>
+
+  </div>
+
+</section>
+
+<footer>
+  <p>
+    © 2026 <span>AERONEXUS</span> |
+    Intelligent Airport Management System
+  </p>
+  <p style="margin-top:12px">
+    Powered by Generative AI & Multi-Agent Intelligence
+  </p>
+</footer>
+
+</div>
+
+<script>
+
+/* OPENING SEQUENCE */
+
+window.addEventListener("load", function() {
+
+  // Red curtain completes opening
+  setTimeout(function() {
+    document.getElementById("opening").style.display = "none";
+
+    // Show airplane flight scene
+    const flight = document.getElementById("flightScene");
+
+    flight.style.visibility = "visible";
+    flight.style.opacity = "1";
+
+  }, 3900);
+
+  // Finish flight scene and reveal dashboard
+  setTimeout(function() {
+
+    const flight = document.getElementById("flightScene");
+
+    flight.style.opacity = "0";
+
+    setTimeout(function() {
+      flight.style.display = "none";
+    }, 500);
+
+  }, 8900);
+
+});
+
+/* MENU */
+
+function toggleMenu() {
+  document.getElementById("nav").classList.toggle("active");
+}
+
+function goTo(id) {
+
+  document.getElementById(id).scrollIntoView({
+    behavior: "smooth"
+  });
+
+  document.getElementById("nav").classList.remove("active");
+}
+
+/* DEMO AI INSIGHT */
+
+function generateInsight() {
+
+  const result = document.getElementById("result");
+
+  result.innerHTML = "⏳ Analyzing sample airport disruption...";
+
+  setTimeout(function() {
+
+    result.innerHTML =
+      "✓ DEMO AI INSIGHT: Review alternative flight " +
+      "schedules, verify airport resources, coordinate " +
+      "ground operations and obtain approval before " +
+      "implementing a recovery plan.";
+
+  }, 1500);
+
+}
+
+</script>
+
+</body>
+</html>

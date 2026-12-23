@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AeroNexus | Intelligent Airport AI</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+:root{
+ --bg:#030712;
+ --panel:#091426;
+ --panel2:#0d1b30;
+ --blue:#168cff;
+ --cyan:#00e5ff;
+ --text:#f3f8ff;
+ --muted:#8295ad;
+ --border:rgba(54,153,255,.18);
+ --green:#26e6a2;
+ --red:#ff496c;
+ --yellow:#ffc857;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+ font-family:Inter,sans-serif;
+ background:var(--bg);
+ color:var(--text);
+ overflow-x:hidden;
+}
+button,input{font:inherit}
+button{cursor:pointer}
+a{color:inherit;text-decoration:none}
+
+#particles{
+ position:fixed;inset:0;z-index:-1;
+ background:
+ radial-gradient(ellipse at 75% 10%,#09234b 0%,transparent 40%),
+ radial-gradient(ellipse at 10% 65%,#06152d 0%,transparent 45%),
+ #030712;
+}
+.grid-bg{
+ position:fixed;inset:0;z-index:-1;opacity:.12;
+ background-image:
+ linear-gradient(rgba(0,150,255,.2) 1px,transparent 1px),
+ linear-gradient(90deg,rgba(0,150,255,.2) 1px,transparent 1px);
+ background-size:55px 55px;
+ mask-image:linear-gradient(to bottom,black,transparent);
+}
+
+.navbar{
+ height:76px;position:sticky;top:0;z-index:100;
+ display:flex;align-items:center;justify-content:space-between;
+ padding:0 7%;background:rgba(3,7,18,.88);
+ border-bottom:1px solid var(--border);
+ backdrop-filter:blur(18px);
+}
+.logo{display:flex;align-items:center;gap:12px;font-size:21px;font-weight:900}
+.logo-icon{
+ width:39px;height:39px;display:grid;place-items:center;
+ border:1px solid var(--blue);border-radius:12px;
+ color:var(--cyan);font-size:22px;
+ box-shadow:0 0 20px #168cff55;
+}
+.logo span{color:var(--cyan)}
+.nav-links{display:flex;gap:25px;color:#9eb0c7;font-size:12px}
+.nav-links a:hover{color:var(--cyan)}
+.nav-actions{display:flex;align-items:center;gap:12px}
+.live{
+ color:var(--green);font-size:11px;font-weight:700;
+ border:1px solid #26e6a255;padding:9px 12px;border-radius:20px;
+}
+.live:before{content:"[x] ";margin-right:7px;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.2}}
+
+.btn{
+ border:0;border-radius:9px;padding:12px 18px;
+ background:linear-gradient(120deg,#0878ed,#00b9ff);
+ color:white;font-weight:700;transition:.25s;
+ box-shadow:0 5px 22px #168cff33;
+}
+.btn:hover{transform:translateY(-3px);box-shadow:0 8px 30px #168cff66}
+.btn-outline{
+ background:transparent;border:1px solid var(--border);
+ color:var(--text);box-shadow:none;
+}
+.menu-btn{display:none;background:none;color:white;border:0;font-size:26px}
+
+.hero{
+ min-height:620px;display:grid;grid-template-columns:1fr 1fr;
+ align-items:center;padding:75px 8%;gap:35px;
+}
+.eyebrow{
+ color:var(--cyan);font-size:11px;letter-spacing:3px;
+ font-weight:800;margin-bottom:24px;
+}
+.eyebrow:before{content:"";display:inline-block;width:28px;height:2px;
+ background:var(--cyan);vertical-align:middle;margin-right:12px}
+h1{font-size:clamp(42px,5.4vw,76px);line-height:1.08;letter-spacing:-3px}
+.gradient-text{
+ background:linear-gradient(90deg,#fff,#00baff,#168cff);
+ -webkit-background-clip:text;color:transparent;
+}
+.hero-desc{color:var(--muted);line-height:1.9;margin:25px 0;max-width:530px;font-size:14px}
+.hero-buttons{display:flex;gap:13px;flex-wrap:wrap}
+.hero-stats{display:flex;gap:35px;margin-top:40px}
+.stat strong{font-size:23px;display:block}
+.stat small{font-size:10px;color:var(--muted)}
+
+.flight-stage{
+ height:420px;position:relative;display:grid;place-items:center;
+ perspective:800px;
+}
+.orbit{
+ position:absolute;width:340px;height:340px;border-radius:50%;
+ border:1px solid #168cff44;
+ transform:rotateX(65deg);
+ box-shadow:0 0 40px #168cff14;
+}
+.orbit:before,.orbit:after{
+ content:"";position:absolute;inset:35px;border:1px dashed #00baff55;border-radius:50%;
+}
+.orbit:after{inset:75px;border-style:solid;opacity:.5}
+.globe{
+ width:240px;height:240px;border-radius:50%;position:relative;
+ background:
+ radial-gradient(circle at 35% 30%,#2c94ff,#0b2a59 50%,#020817 78%);
+ box-shadow:0 0 55px #0878ed77,inset -20px -20px 45px #000b;
+ overflow:hidden;
+}
+.globe:before{
+ content:"";position:absolute;inset:-30px;
+ background:repeating-linear-gradient(0deg,transparent 0 23px,#39baff33 24px 25px),
+ repeating-linear-gradient(90deg,transparent 0 23px,#39baff33 24px 25px);
+ border-radius:50%;transform:rotate(-20deg);
+}
+.globe:after{
+ content:"";position:absolute;inset:0;
+ background:linear-gradient(110deg,transparent 30%,#ffffff15 48%,transparent 65%);
+}
+.plane{
+ position:absolute;z-index:5;font-size:72px;
+ filter:drop-shadow(0 0 15px #00c8ff);
+ transform:rotate(-15deg);
+ animation:planeFloat 4s ease-in-out infinite;
+}
+@keyframes planeFloat{
+ 0%,100%{transform:translate(-10px,10px) rotate(-15deg)}
+ 50%{transform:translate(15px,-17px) rotate(-10deg)}
+}
+.orbit-plane{
+ position:absolute;top:20px;left:50%;font-size:24px;
+ animation:orbitMove 9s linear infinite;
+}
+@keyframes orbitMove{
+ from{transform:rotate(0deg) translateX(170px) rotate(0deg)}
+ to{transform:rotate(360deg) translateX(170px) rotate(-360deg)}
+}
+.float-label{
+ position:absolute;background:#0b1b30eF;border:1px solid var(--border);
+ padding:12px 15px;border-radius:10px;font-size:11px;
+ box-shadow:0 10px 30px #0008;
+}
+.float-label b{display:block;margin-bottom:5px}
+.float-label span{color:var(--green)}
+.label-one{top:55px;left:0}
+.label-two{bottom:65px;right:-5px}
+.label-three{bottom:20px;left:20px}
+
+.section{padding:75px 8%}
+.section-heading{text-align:center;margin-bottom:42px}
+.section-heading h2{font-size:32px;letter-spacing:-1px}
+.section-heading p{color:var(--muted);font-size:13px;margin-top:12px}
+.tag{color:var(--cyan);font-size:10px;letter-spacing:3px;font-weight:800;margin-bottom:13px}
+
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.card{
+ background:linear-gradient(145deg,#0d1c31,#07101e);
+ border:1px solid var(--border);padding:23px;border-radius:15px;
+ transition:.3s;position:relative;overflow:hidden;
+}
+.card:hover{transform:translateY(-5px);border-color:#168cff88;box-shadow:0 10px 35px #007bff18}
+.card-icon{font-size:27px;margin-bottom:18px}
+.card h3{font-size:14px;margin-bottom:10px}
+.card p{font-size:11px;color:var(--muted);line-height:1.8}
+.card .number{position:absolute;right:15px;top:15px;color:#315274;font-size:11px}
+
+.dashboard{
+ background:#07111f;border:1px solid var(--border);
+ border-radius:17px;padding:25px;
+}
+.dash-top{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:23px}
+.dash-top h2{font-size:19px}
+.dash-top p{font-size:11px;color:var(--muted);margin-top:6px}
+.dash-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}
+.metric{
+ padding:19px;border-radius:12px;background:#0b1a2c;
+ border:1px solid #183451;
+}
+.metric small{font-size:10px;color:var(--muted)}
+.metric strong{display:block;font-size:25px;margin:12px 0 5px}
+.metric span{font-size:10px;color:var(--green)}
+
+.flight-table{width:100%;border-collapse:collapse;margin-top:25px;min-width:580px}
+.flight-table th{text-align:left;color:#7890ad;font-size:10px;padding:14px;border-bottom:1px solid var(--border)}
+.flight-table td{font-size:11px;padding:16px 14px;border-bottom:1px solid #14263a}
+.status{padding:6px 10px;border-radius:20px;font-size:9px;font-weight:700}
+.on-time{background:#123b32;color:#38e6ad}
+.delayed{background:#49341a;color:#ffc857}
+.cancelled{background:#461c2a;color:#ff6682}
+.table-wrap{overflow-x:auto}
+
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.panel{
+ background:linear-gradient(145deg,#0b192b,#07101e);
+ border:1px solid var(--border);border-radius:15px;padding:23px;
+ min-width:0;
+}
+.panel-title{font-size:15px;margin-bottom:20px;display:flex;justify-content:space-between}
+.radar{
+ height:270px;display:grid;place-items:center;position:relative;overflow:hidden;
+ background:radial-gradient(circle,#0b2948,#06101d 70%);
+ border-radius:12px;
+}
+.radar-circle{
+ width:220px;height:220px;border:1px solid #168cff66;
+ border-radius:50%;position:relative;
+ background:repeating-radial-gradient(circle,transparent 0 35px,#168cff44 36px 37px);
+}
+.radar-circle:before{
+ content:"";position:absolute;inset:0;border-radius:50%;
+ background:conic-gradient(from 0deg,transparent 0deg,#00e5ff44 35deg,transparent 80deg);
+ animation:radar 4s linear infinite;
+}
+@keyframes radar{to{transform:rotate(360deg)}}
+.radar-circle:after{
+ content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:#168cff44;
+}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--green);
+ position:absolute;box-shadow:0 0 12px var(--green)}
+.d1{top:30%;left:65%}.d2{top:70%;left:38%}.d3{top:48%;left:80%}
+.d4{top:20%;left:35%}
+.radar-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:20px}
+
+.weather-item{
+ display:flex;align-items:center;justify-content:space-between;
+ padding:16px 0;border-bottom:1px solid var(--border);font-size:12px;
+}
+.weather-item:last-child{border:0}
+.weather-item span{color:var(--muted)}
+.weather-item strong{font-size:13px}
+
+.ai-box{
+ background:linear-gradient(120deg,#0b1e37,#07101d);
+ border:1px solid #168cff55;border-radius:15px;padding:27px;
+}
+.ai-box h3{font-size:18px;margin-bottom:10px}
+.ai-box p{color:var(--muted);font-size:12px;line-height:1.8}
+.ai-result{
+ margin-top:20px;padding:17px;background:#06101c;
+ border:1px solid var(--border);border-radius:10px;
+ display:none;line-height:1.8;font-size:12px;
+}
+.ai-result.show{display:block}
+.input-row{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.input-row input{
+ flex:1;min-width:120px;padding:13px;
+ color:white;background:#07111e;border:1px solid #244466;border-radius:8px;outline:none;
+}
+.input-row input:focus{border-color:var(--cyan)}
+
+.agent-list{display:grid;gap:12px}
+.agent{
+ display:flex;justify-content:space-between;align-items:center;
+ padding:14px;background:#0a182a;border:1px solid var(--border);
+ border-radius:10px;font-size:11px;
+}
+.agent span{color:var(--green);font-size:10px}
+.agent button{border:0;background:none;color:var(--cyan);font-size:11px}
+
+.recommendation{
+ padding:17px;border-left:3px solid var(--cyan);
+ background:#0a1a2d;border-radius:0 10px 10px 0;margin-bottom:12px;
+}
+.recommendation h4{font-size:12px;margin-bottom:7px}
+.recommendation p{font-size:11px;color:var(--muted);line-height:1.7}
+
+.alert{
+ display:flex;gap:13px;align-items:flex-start;
+ padding:15px;border:1px solid #52233a;background:#1c101d;
+ border-radius:10px;margin-bottom:12px;font-size:11px;
+}
+.alert strong{color:#ff7691;display:block;margin-bottom:6px}
+.alert p{color:#aa93a0;line-height:1.6}
+
+footer{
+ border-top:1px solid var(--border);padding:35px 8%;
+ display:flex;justify-content:space-between;align-items:center;
+ color:var(--muted);font-size:11px;gap:20px;flex-wrap:wrap;
+}
+footer b{color:white}
+
+.toast{
+ position:fixed;right:20px;bottom:20px;z-index:200;
+ background:#102943;border:1px solid var(--cyan);color:white;
+ padding:14px 18px;border-radius:10px;font-size:12px;
+ opacity:0;transform:translateY(20px);transition:.3s;pointer-events:none;
+}
+.toast.show{opacity:1;transform:translateY(0)}
+
+@media(max-width:950px){
+ .cards{grid-template-columns:repeat(2,1fr)}
+ .nav-links{display:none;position:absolute;top:76px;left:0;width:100%;
+ background:#07111f;padding:25px;flex-direction:column}
+ .nav-links.open{display:flex}
+ .menu-btn{display:block}
+ .hero{padding-top:55px}
+}
+@media(max-width:650px){
+ .navbar{padding:0 5%;height:67px}
+ .nav-links{top:67px}
+ .logo{font-size:17px}
+ .live{display:none}
+ .hero{grid-template-columns:1fr;padding:65px 6% 30px;gap:0}
+ .hero h1{font-size:45px}
+ .flight-stage{height:340px}
+ .globe{width:190px;height:190px}
+ .orbit{width:280px;height:280px}
+ .orbit-plane{transform:scale(.8)}
+ .float-label{font-size:9px;padding:9px}
+ .section{padding:55px 5%}
+ .section-heading h2{font-size:25px}
+ .cards{grid-template-columns:1fr 1fr;gap:10px}
+ .card{padding:16px}
+ .card h3{font-size:12px}
+ .card p{font-size:10px}
+ .dash-grid{grid-template-columns:1fr 1fr}
+ .two-col{grid-template-columns:1fr}
+ .dashboard{padding:15px}
+ .dash-top{align-items:flex-start;flex-direction:column}
+ .hero-stats{gap:20px}
+ .stat strong{font-size:19px}
+ footer{padding:30px 5%}
+}
+</style>
+</head>
+
+<body>
+
+<div id="particles"></div>
+<div class="grid-bg"></div>
+
+<header class="navbar">
+ <a class="logo" href="#home">
+  <div class="logo-icon">✈</div>
+  AERO<span>NEXUS</span>
+ </a>
+
+ <nav class="nav-links" id="navLinks">
+  <a href="#home">HOME</a>
+  <a href="#features">FEATURES</a>
+  <a href="#dashboard">DASHBOARD</a>
+  <a href="#intelligence">AI SYSTEM</a>
+  <a href="#alerts">ALERTS</a>
+ </nav>
+
+ <div class="nav-actions">
+  <div class="live">SYSTEM ONLINE</div>
+  <button class="btn" onclick="scrollToSection('dashboard')">Launch App ↗</button>
+  <button class="menu-btn" onclick="toggleMenu()">☰</button>
+ </div>
+</header>
+
+<!-- HERO -->
+
+<main>
+<section class="hero" id="home">
+
+ <div>
+  <div class="eyebrow">NEXT GENERATION AIRPORT INTELLIGENCE</div>
+
+  <h1>
+   Smarter Skies.<br>
+   <span class="gradient-text">Safer Flights.</span><br>
+   Better Recovery.
+  </h1>
+
+  <p class="hero-desc">
+   An intelligent airport disruption management platform powered by
+   Generative AI and a Multi-Agent System. Predict disruptions,
+   monitor flights and discover smarter recovery decisions.
+  </p>
+
+  <div class="hero-buttons">
+   <button class="btn" onclick="scrollToSection('dashboard')">
+    Explore Dashboard →
+   </button>
+   <button class="btn btn-outline" onclick="scrollToSection('intelligence')">
+    Explore AI System
+   </button>
+  </div>
+
+  <div class="hero-stats">
+   <div class="stat"><strong>AI+</strong><small>INTELLIGENCE</small></div>
+   <div class="stat"><strong>10</strong><small>CORE FEATURES</small></div>
+   <div class="stat"><strong>24/7</strong><small>MONITORING DEMO</small></div>
+  </div>
+ </div>
+
+ <div class="flight-stage">
+  <div class="orbit">
+   <div class="orbit-plane">✈</div>
+  </div>
+  <div class="globe"></div>
+  <div class="plane">✈</div>
+
+  <div class="float-label label-one">
+   <b>FLIGHT STATUS</b><span>[x]  Tracking demo active</span>
+  </div>
+  <div class="float-label label-two">
+   <b>AI PREDICTION</b><span>[x]  Monitoring enabled</span>
+  </div>
+  <div class="float-label label-three">
+   <b>GLOBAL NETWORK</b><span>[x]  Connected demo</span>
+  </div>
+ </div>
+</section>
+
+<!-- FEATURES -->
+
+<section class="section" id="features">
+ <div class="section-heading">
+  <div class="tag">INTELLIGENT CAPABILITIES</div>
+  <h2>10 Powerful AI Features</h2>
+  <p>One intelligent platform to manage airport operations.</p>
+ </div>
+
+ <div class="cards">
+  <div class="card"><div class="number">01</div><div class="card-icon">🧠</div><h3>AI Disruption Prediction</h3><p>Analyze sample flight conditions and identify possible disruptions.</p></div>
+  <div class="card"><div class="number">02</div><div class="card-icon">🤖</div><h3>Multi-Agent AI</h3><p>Coordinate specialized agents for flight, weather and recovery analysis.</p></div>
+  <div class="card"><div class="number">03</div><div class="card-icon">🛰️</div><h3>Flight Tracking</h3><p>Explore flight status and sample flight information.</p></div>
+  <div class="card"><div class="number">04</div><div class="card-icon">📡</div><h3>Airport Radar</h3><p>Visualize an animated radar and simulated aircraft positions.</p></div>
+  <div class="card"><div class="number">05</div><div class="card-icon">🌦️</div><h3>Weather Monitoring</h3><p>Review sample weather conditions and their operational impact.</p></div>
+  <div class="card"><div class="number">06</div><div class="card-icon">⏱️</div><h3>Delay Detection</h3><p>Identify delayed flights from the demonstration dataset.</p></div>
+  <div class="card"><div class="number">07</div><div class="card-icon">⚡</div><h3>AI Recovery Plan</h3><p>Generate suggested recovery actions for simulated disruptions.</p></div>
+  <div class="card"><div class="number">08</div><div class="card-icon">🏢</div><h3>Airport Operations</h3><p>Monitor operational metrics in a unified dashboard.</p></div>
+  <div class="card"><div class="number">09</div><div class="card-icon">📊</div><h3>Flight Analytics</h3><p>Review sample flight status and performance information.</p></div>
+  <div class="card"><div class="number">10</div><div class="card-icon">🚨</div><h3>Emergency Alerts</h3><p>Display important simulated airport disruption notifications.</p></div>
+ </div>
+</section>
+
+<!-- DASHBOARD -->
+
+<section class="section" id="dashboard">
+ <div class="section-heading">
+  <div class="tag">COMMAND CENTER</div>
+  <h2>Airport Operations Dashboard</h2>
+  <p>Centralized view of the demonstration airport environment.</p>
+ </div>
+
+ <div class="dashboard">
+  <div class="dash-top">
+   <div>
+    <h2>Airport Overview</h2>
+    <p>Sample operational data · Demonstration mode</p>
+   </div>
+   <div class="live">[x]  DEMO ACTIVE</div>
+  </div>
+
+  <div class="dash-grid">
+   <div class="metric"><small>Total Flights</small><strong id="totalFlights">128</strong><span>Sample records</span></div>
+   <div class="metric"><small>On-Time Flights</small><strong id="onTime">102</strong><span>Sample status</span></div>
+   <div class="metric"><small>Delayed Flights</small><strong id="delayed">18</strong><span style="color:var(--yellow)">Needs attention</span></div>
+   <div class="metric"><small>Cancelled Flights</small><strong id="cancelled">8</strong><span style="color:var(--red)">Review required</span></div>
+  </div>
+
+  <div class="table-wrap">
+   <table class="flight-table">
+    <thead>
+     <tr><th>FLIGHT</th><th>DESTINATION</th><th>GATE</th><th>TIME</th><th>STATUS</th></tr>
+    </thead>
+    <tbody id="flightTable"></tbody>
+   </table>
+  </div>
+ </div>
+</section>
+
+<!-- RADAR AND WEATHER -->
+
+<section class="section">
+ <div class="section-heading">
+  <div class="tag">AIRPORT MONITORING</div>
+  <h2>Radar & Weather Intelligence</h2>
+  <p>Visual monitoring interface for airport conditions.</p>
+ </div>
+
+ <div class="two-col">
+  <div class="panel">
+   <div class="panel-title">🛰️ Airport Radar <span style="color:var(--green);font-size:10px">DEMO</span></div>
+   <div class="radar">
+    <div class="radar-circle">
+     <div class="dot d1"></div><div class="dot d2"></div>
+     <div class="dot d3"></div><div class="dot d4"></div>
+     <div class="radar-center">✈</div>
+    </div>
+   </div>
+  </div>
+
+  <div class="panel">
+   <div class="panel-title">🌦️ Weather Intelligence <span style="color:var(--cyan);font-size:10px">SAMPLE</span></div>
+
+   <div class="weather-item"><span>🌡️ Temperature</span><strong>28°C</strong></div>
+   <div class="weather-item"><span>💨 Wind Speed</span><strong>18 km/h</strong></div>
+   <div class="weather-item"><span>☁️ Cloud Coverage</span><strong>35%</strong></div>
+   <div class="weather-item"><span>🌧️ Rain Probability</span><strong>20%</strong></div>
+   <div class="weather-item"><span>👁️ Visibility</span><strong>10 km</strong></div>
+   <div class="weather-item"><span>🟢 Weather Status</span><strong style="color:var(--green)">Normal</strong></div>
+  </div>
+ </div>
+</section>
+
+<!-- AI INTELLIGENCE -->
+
+<section class="section" id="intelligence">
+ <div class="section-heading">
+  <div class="tag">GENERATIVE AI + MULTI AGENT</div>
+  <h2>AI Intelligence Center</h2>
+  <p>Explore disruption analysis and coordinated AI agent simulations.</p>
+ </div>
+
+ <div class="two-col">
+
+  <div class="ai-box">
+   <h3>🧠 AI Disruption Predictor</h3>
+   <p>Enter a flight number and delay estimate to run a local demonstration prediction.</p>
+
+   <div class="input-row">
+    <input id="flightInput" placeholder="Flight number (e.g. AI202)">
+    <input id="delayInput" type="number" min="0" max="600" placeholder="Delay (min)">
+   </div>
+   <button class="btn" style="margin-top:15px" onclick="predictDisruption()">Analyze Flight →</button>
+
+   <div class="ai-result" id="predictionResult"></div>
+  </div>
+
+  <div class="panel">
+   <div class="panel-title">🤖 Multi-Agent System <span style="color:var(--green);font-size:10

@@ -1,0 +1,115 @@
+{
+  "flights": [
+    {
+      "id": "AI302",
+      "number": "AI 302",
+      "status": "Delayed",
+      "gate": "A2",
+      "delayMinutes": 55,
+      "passengers": 248
+    },
+    {
+      "id": "SG328",
+      "number": "SG 328",
+      "status": "On Time",
+      "gate": "C4",
+      "delayMinutes": 0,
+      "passengers": 186
+    },
+    {
+      "id": "UK811",
+      "number": "UK 811",
+      "status": "Delayed",
+      "gate": "B6",
+      "delayMinutes": 32,
+      "passengers": 210
+    },
+    {
+      "id": "VY102",
+      "number": "VY 102",
+      "status": "Delayed",
+      "gate": "B5",
+      "delayMinutes": 30,
+      "passengers": 156,
+      "disruptionReason": "Heavy Fog (RVR 350m)"
+    }
+  ],
+  "gates": [
+    {
+      "id": "A2",
+      "terminal": "T1",
+      "status": "Occupied",
+      "flight": "AI 302"
+    },
+    {
+      "id": "B5",
+      "terminal": "T2",
+      "status": "Reserved",
+      "flight": "VY 102"
+    },
+    {
+      "id": "B6",
+      "terminal": "T2",
+      "status": "Occupied",
+      "flight": "UK 811"
+    },
+    {
+      "id": "C4",
+      "terminal": "T3",
+      "status": "Occupied",
+      "flight": "SG 328"
+    }
+  ],
+  "disruptions": [
+    {
+      "id": "DSP-VY102-1797918490869",
+      "category": "Heavy Fog",
+      "severity": "High",
+      "status": "Active",
+      "location": "Runway 09R & T1 Approach",
+      "affectedFlight": "VY 102",
+      "detectedAt": "2026-12-22T05:48:10.869Z"
+    },
+    {
+      "id": "DSP-RAIN",
+      "category": "Heavy Rainfall",
+      "severity": "Critical",
+      "status": "Active",
+      "location": "Airport-wide"
+    }
+  ],
+  "recoveryPlans": [
+    {
+      "id": "RP-VY102-1797918490869",
+      "title": "VY 102 Heavy Fog Recovery",
+      "status": "Pending Approval",
+      "priority": "High",
+      "steps": [
+        "Reserve gate B5.",
+        "Deploy follow-me fog vehicle.",
+        "Notify passengers."
+      ]
+    },
+    {
+      "id": "RP-101",
+      "title": "Heavy Rainfall Gate Reallocation",
+      "status": "Approved",
+      "priority": "Critical",
+      "steps": [
+        "Move arrivals to covered T2 gates.",
+        "Deploy reserve ground crews.",
+        "Stagger departure pushbacks."
+      ],
+      "updatedAt": "2026-12-22T05:48:10.895Z"
+    }
+  ],
+  "alerts": [
+    {
+      "id": "ALT-1",
+      "severity": "Critical",
+      "title": "Heavy Rainfall & Wet Runway Advisory",
+      "read": false,
+      "resolved": false
+    }
+  ]
+}

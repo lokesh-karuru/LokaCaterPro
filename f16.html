@@ -1,0 +1,482 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VELNORA Shopping</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f1f3f6;color:#222}
+button{cursor:pointer;border:0}
+header{background:#2874f0;color:white;padding:12px 4%;display:flex;align-items:center;gap:15px;position:sticky;top:0;z-index:5}
+.logo{font-size:27px;font-weight:bold;font-style:italic}
+.search{display:flex;flex:1}
+.search input{width:100%;padding:12px;border:0;outline:none}
+.search button{background:#ffe500;padding:0 18px;font-weight:bold}
+.headbtn{background:white;color:#2874f0;padding:11px;border-radius:3px;font-weight:bold}
+.categories{background:white;display:flex;gap:25px;padding:15px;overflow-x:auto}
+.categories button{background:none;font-weight:bold;white-space:nowrap}
+.categories button:hover{color:#2874f0}
+.banner{margin:12px;background:linear-gradient(110deg,#172b4d,#2874f0);color:white;padding:35px 7%;border-radius:5px}
+.banner h1{font-size:32px;margin-bottom:10px}
+.container{display:grid;grid-template-columns:210px 1fr;gap:12px;margin:12px}
+.sidebar,.products-area{background:white;padding:16px}
+.sidebar label{display:block;margin:12px 0;font-size:14px}
+.sidebar input[type=number]{width:100%;padding:9px;border:1px solid #ddd}
+.sidebar button{background:#2874f0;color:white;padding:10px;width:100%;margin-top:9px}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:15px}
+.topline select{padding:9px}
+.product-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.product{background:white;border:1px solid #eee;padding:12px;text-align:center;min-width:0}
+.product:hover{box-shadow:0 3px 12px #bbb}
+.product img{width:100%;height:155px;object-fit:contain;margin-bottom:8px;background:#fff}
+.product h4{font-size:14px;height:35px;overflow:hidden;margin-bottom:8px}
+.rating{background:#388e3c;color:white;padding:4px 7px;border-radius:3px;font-size:12px}
+.price{font-weight:bold;font-size:17px;margin:8px 0}
+.oldprice{text-decoration:line-through;color:#888;font-size:12px}
+.discount{color:#388e3c;font-size:12px}
+.delivery{font-size:11px;color:#777;margin:7px}
+.product button{width:100%;padding:9px;margin-top:5px;font-weight:bold;border-radius:3px}
+.add{background:#ffe500}
+.buy{background:#fb641b;color:white}
+#cartSection{background:white;margin:12px;padding:20px;display:none}
+.cart-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #ddd;flex-wrap:wrap}
+.cart-item button{background:#e53935;color:white;padding:8px}
+.cart-item input{width:55px;padding:5px}
+#loginPage{position:fixed;inset:0;background:#0755b9;display:flex;align-items:center;justify-content:center;z-index:20}
+.loginbox{background:white;padding:30px;width:340px;max-width:90%;border-radius:9px;text-align:center}
+.loginbox h1{color:#2874f0;font-size:34px;margin-bottom:15px}
+.loginbox input{width:100%;padding:13px;margin:10px 0;border:1px solid #ccc;font-size:16px}
+.loginbox button{width:100%;background:#2874f0;color:white;padding:14px;margin-top:10px;font-size:16px;font-weight:bold}
+#loginError{color:red;font-size:13px;margin-top:10px}
+footer{background:#172337;color:white;text-align:center;padding:30px;margin-top:15px}
+.empty{grid-column:1/-1;text-align:center;padding:30px}
+@media(max-width:1000px){.product-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:700px){
+ header{flex-wrap:wrap;padding:10px}
+ .logo{width:100%;text-align:center}
+ .search{flex-basis:100%;order:3}
+ .categories{justify-content:flex-start}
+ .container{grid-template-columns:1fr}
+ .product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .product img{height:125px}
+ .banner h1{font-size:25px}
+}
+</style>
+</head>
+
+<body>
+
+<div id="loginPage">
+ <div class="loginbox">
+  <h1>VELNORA</h1>
+  <p>Welcome to Online Shopping</p>
+  <form id="loginForm">
+   <input id="username" type="text" placeholder="Username" required>
+   <input id="password" type="password" placeholder="Password" required>
+   <button type="submit">LOGIN</button>
+  </form>
+  <div id="loginError"></div>
+  <p style="font-size:12px;margin-top:15px;color:#777">
+   Demo: lokesh / Velnora@123
+  </p>
+ </div>
+</div>
+
+<header>
+ <div class="logo">VELNORA</div>
+ <div class="search">
+  <input id="searchInput" placeholder="Search products...">
+  <button id="searchBtn">SEARCH</button>
+ </div>
+ <button class="headbtn" id="cartBtn">🛒 Cart <span id="cartCount">0</span></button>
+ <button class="headbtn" id="logoutBtn">Logout</button>
+</header>
+
+<nav class="categories" id="categoryNav"></nav>
+
+<section class="banner">
+ <h1>Welcome to VELNORA</h1>
+ <p>Discover Amazing Products at Amazing Prices!</p>
+ <p style="margin-top:12px">Fashion | Electronics | Shoes | Home | More</p>
+</section>
+
+<div class="container">
+ <aside class="sidebar">
+  <h3>FILTER PRODUCTS</h3>
+  <hr>
+  <h4 style="margin-top:15px">Categories</h4>
+  <div id="categoryFilters"></div>
+  <hr style="margin:15px 0">
+  <h4>Price Range</h4>
+  <label>Minimum Price</label>
+  <input type="number" id="minPrice" placeholder="0" min="0">
+  <label>Maximum Price</label>
+  <input type="number" id="maxPrice" placeholder="100000" min="0">
+  <button id="applyBtn">Apply Filters</button>
+  <button id="resetBtn" style="background:#555">Reset Filters</button>
+ </aside>
+
+ <main class="products-area">
+  <div class="topline">
+   <h3 id="resultTitle">All Products</h3>
+   <select id="sortSelect">
+    <option value="default">Sort By</option>
+    <option value="low">Price: Low to High</option>
+    <option value="high">Price: High to Low</option>
+    <option value="name">Name: A to Z</option>
+   </select>
+  </div>
+  <div class="product-grid" id="productGrid"></div>
+ </main>
+</div>
+
+<section id="cartSection">
+ <h2>🛒 Your Shopping Cart</h2>
+ <div id="cartItems"></div>
+ <h3 id="cartTotal" style="margin-top:20px">Total: ₹0</h3>
+ <button id="checkoutBtn" style="background:#fb641b;color:white;padding:12px 25px;margin-top:15px">Place Order</button>
+ <button id="continueBtn" style="background:#2874f0;color:white;padding:12px 25px;margin-top:15px">Continue Shopping</button>
+</section>
+
+<footer>
+ <h2>VELNORA</h2>
+ <p style="margin:10px">Your Favourite Online Shopping Destination</p>
+ <p>Fashion | Electronics | Shoes | Accessories | Home | Beauty</p>
+ <p style="margin-top:15px">© 2026 VELNORA. All Rights Reserved.</p>
+</footer>
+
+<script>
+"use strict";
+
+const categories=[
+ "Fashion","Electronics","Shoes","Accessories","Home",
+ "Beauty","Sports","Books","Kitchen","Bags"
+];
+
+const productTypes={
+Fashion:["Casual Shirt","Women Kurti","T-Shirt","Saree","Denim Jeans","Formal Shirt","Cotton Dress","Hoodie","Jacket","Party Dress"],
+Electronics:["Smartphone","Headphones","Wireless Earbuds","Smart Watch","Laptop","Tablet","Bluetooth Speaker","Computer Mouse","Keyboard","Power Bank"],
+Shoes:["Running Shoes","Casual Sneakers","Sports Shoes","Formal Shoes","Walking Shoes","Trekking Shoes","Canvas Shoes","Loafers","Sandals","Boots"],
+Accessories:["Analog Watch","Sunglasses","Wallet","Belt","Cap","Scarf","Necklace","Bracelet","Earrings","Hair Clips"],
+Home:["Bedsheet","Pillow Cover","Blanket","Curtains","Door Mat","Wall Clock","Table Lamp","Photo Frame","Storage Box","Flower Vase"],
+Beauty:["Face Wash","Moisturizer","Sunscreen","Face Serum","Body Lotion","Shampoo","Hair Oil","Lipstick","Perfume","Makeup Kit"],
+Sports:["Cricket Bat","Football","Basketball","Tennis Racket","Badminton Racket","Yoga Mat","Dumbbells","Gym Gloves","Sports Bottle","Boxing Gloves"],
+Books:["English Grammar Book","Python Programming","Java Programming","HTML CSS Guide","JavaScript Guide","Data Structures","Algorithms Book","AI Book","Mathematics Book","Science Book"],
+Kitchen:["Pressure Cooker","Non Stick Pan","Frying Pan","Cooking Pot","Knife Set","Dinner Set","Glass Set","Lunch Box","Storage Jar","Mixer Grinder"],
+Bags:["School Backpack","College Backpack","Laptop Backpack","Travel Backpack","Office Bag","Sling Bag","Handbag","Tote Bag","Duffel Bag","Suitcase"]
+};
+
+const variants=["Classic","Premium","Modern","Designer","Special Edition"];
+const colors=["Black","Blue","Red","White","Green"];
+
+/* Category-specific photo search words */
+const photoKeywords={
+ Fashion:"fashion clothing apparel",
+ Electronics:"electronics gadgets technology",
+ Shoes:"shoes footwear sneakers",
+ Accessories:"fashion accessories",
+ Home:"home decor household",
+ Beauty:"beauty cosmetics skincare",
+ Sports:"sports equipment",
+ Books:"books reading",
+ Kitchen:"kitchen cookware",
+ Bags:"bags luggage"
+};
+
+/* Product-specific image URL */
+function getProductImage(category,type,id){
+ const keyword=photoKeywords[category]+" "+type;
+ return "https://loremflickr.com/500/500/"+encodeURIComponent(keyword)+"?lock="+id;
+}
+
+function getFallbackImage(category){
+ return "https://placehold.co/500x500/f3f3f3/333?text="+encodeURIComponent(category);
+}
+
+let products=[];
+let nextId=1;
+
+categories.forEach((category,catIndex)=>{
+ productTypes[category].forEach((type,typeIndex)=>{
+  variants.forEach((variant,variantIndex)=>{
+   const name=variant+" "+colors[variantIndex]+" "+type;
+   const price=299+((typeIndex*413+variantIndex*227+catIndex*317)%12000);
+   const discount=10+((typeIndex*3+variantIndex*7+catIndex*5)%50);
+   const oldPrice=Math.round(price/(1-discount/100));
+   const id=nextId++;
+
+   products.push({
+    id,name,category,price,oldPrice,discount,
+    rating:(3.5+((typeIndex+variantIndex+catIndex)%15)/10).toFixed(1),
+    stock:30,
+    image:getProductImage(category,type,id)
+   });
+  });
+ });
+});
+
+let cart=[];
+let selectedCategory="All";
+
+/* LOGIN */
+document.getElementById("loginForm").addEventListener("submit",function(event){
+ event.preventDefault();
+
+ const username=document.getElementById("username").value.trim();
+ const password=document.getElementById("password").value;
+
+ if(username==="lokesh" && password==="Velnora@123"){
+  document.getElementById("loginPage").style.display="none";
+  document.getElementById("loginError").textContent="";
+ }else{
+  document.getElementById("loginError").textContent="Incorrect username or password!";
+ }
+});
+
+document.getElementById("logoutBtn").addEventListener("click",()=>{
+ document.getElementById("loginPage").style.display="flex";
+ document.getElementById("password").value="";
+});
+
+/* CATEGORY MENU */
+function createMenus(){
+ const nav=document.getElementById("categoryNav");
+ const filters=document.getElementById("categoryFilters");
+
+ nav.innerHTML='<button data-category="All">All Products</button>';
+
+ categories.forEach(category=>{
+  nav.innerHTML+=`<button data-category="${category}">${category}</button>`;
+  filters.innerHTML+=`<label><input type="checkbox" value="${category}"> ${category}</label>`;
+ });
+
+ nav.querySelectorAll("button").forEach(button=>{
+  button.addEventListener("click",()=>selectCategory(button.dataset.category));
+ });
+
+ filters.querySelectorAll("input").forEach(input=>{
+  input.addEventListener("change",()=>{
+   selectedCategory=input.checked?input.value:"All";
+
+   filters.querySelectorAll("input").forEach(other=>{
+    if(other!==input)other.checked=false;
+   });
+
+   renderProducts();
+  });
+ });
+}
+
+function selectCategory(category){
+ selectedCategory=category;
+ document.getElementById("searchInput").value="";
+
+ document.querySelectorAll("#categoryFilters input").forEach(input=>{
+  input.checked=input.value===category;
+ });
+
+ renderProducts();
+}
+
+/* DISPLAY PRODUCTS */
+function renderProducts(){
+ const search=document.getElementById("searchInput").value.toLowerCase();
+ const min=Number(document.getElementById("minPrice").value)||0;
+ const maxInput=document.getElementById("maxPrice").value;
+ const max=maxInput===""?Infinity:Number(maxInput);
+ const sort=document.getElementById("sortSelect").value;
+
+ let filtered=products.filter(p=>
+  (selectedCategory==="All"||p.category===selectedCategory)&&
+  (p.name.toLowerCase().includes(search)||p.category.toLowerCase().includes(search))&&
+  p.price>=min&&p.price<=max
+ );
+
+ if(sort==="low")filtered.sort((a,b)=>a.price-b.price);
+ if(sort==="high")filtered.sort((a,b)=>b.price-a.price);
+ if(sort==="name")filtered.sort((a,b)=>a.name.localeCompare(b.name));
+
+ document.getElementById("resultTitle").textContent=
+  `${selectedCategory==="All"?"All Products":selectedCategory} (${filtered.length} products)`;
+
+ const grid=document.getElementById("productGrid");
+
+ if(filtered.length===0){
+  grid.innerHTML='<div class="empty">No products found.</div>';
+  return;
+ }
+
+ grid.innerHTML=filtered.map(p=>`
+  <div class="product">
+   <img
+    src="${p.image}"
+    alt="${p.name}"
+    loading="lazy"
+    onerror="this.onerror=null;this.src='${getFallbackImage(p.category)}'">
+
+   <h4>${p.name}</h4>
+   <span class="rating">★ ${p.rating}</span>
+
+   <div class="price">₹${p.price.toLocaleString("en-IN")}</div>
+   <span class="oldprice">₹${p.oldPrice.toLocaleString("en-IN")}</span>
+   <span class="discount">${p.discount}% off</span>
+
+   <div class="delivery">Free delivery | ${p.stock} pieces available</div>
+
+   <button class="add" data-add="${p.id}">ADD TO CART</button>
+   <button class="buy" data-buy="${p.id}">BUY NOW</button>
+  </div>
+ `).join("");
+
+ grid.querySelectorAll("[data-add]").forEach(button=>{
+  button.addEventListener("click",()=>addToCart(Number(button.dataset.add)));
+ });
+
+ grid.querySelectorAll("[data-buy]").forEach(button=>{
+  button.addEventListener("click",()=>buyNow(Number(button.dataset.buy)));
+ });
+}
+
+/* ADD TO CART */
+function addToCart(id){
+ const product=products.find(p=>p.id===id);
+ const existing=cart.find(p=>p.id===id);
+
+ if(existing){
+  if(existing.qty>=product.stock){
+   alert("Maximum available quantity reached");
+   return;
+  }
+  existing.qty++;
+ }else{
+  cart.push({...product,qty:1});
+ }
+
+ updateCart();
+ alert(product.name+" added to cart!");
+}
+
+function updateCart(){
+ document.getElementById("cartCount").textContent=
+  cart.reduce((sum,p)=>sum+p.qty,0);
+
+ showCartItems();
+}
+
+/* CART ITEMS */
+function showCartItems(){
+ const area=document.getElementById("cartItems");
+
+ if(cart.length===0){
+  area.innerHTML="<p style='padding:20px'>Your cart is empty.</p>";
+ }else{
+  area.innerHTML=cart.map(p=>`
+   <div class="cart-item">
+    <div>
+     <b>${p.name}</b><br>
+     ₹${p.price.toLocaleString("en-IN")}
+    </div>
+
+    <div>
+     Qty:
+     <input type="number" min="1" max="${p.stock}"
+      value="${p.qty}" data-qty="${p.id}">
+    </div>
+
+    <b>₹${(p.price*p.qty).toLocaleString("en-IN")}</b>
+    <button data-remove="${p.id}">Remove</button>
+   </div>
+  `).join("");
+
+  area.querySelectorAll("[data-qty]").forEach(input=>{
+   input.addEventListener("change",()=>{
+    const item=cart.find(p=>p.id===Number(input.dataset.qty));
+
+    if(item){
+     item.qty=Math.max(1,Math.min(item.stock,Number(input.value)||1));
+     updateCart();
+    }
+   });
+  });
+
+  area.querySelectorAll("[data-remove]").forEach(button=>{
+   button.addEventListener("click",()=>{
+    cart=cart.filter(p=>p.id!==Number(button.dataset.remove));
+    updateCart();
+   });
+  });
+ }
+
+ const total=cart.reduce((sum,p)=>sum+p.price*p.qty,0);
+
+ document.getElementById("cartTotal").textContent=
+  "Total: ₹"+total.toLocaleString("en-IN");
+}
+
+function showCart(){
+ document.getElementById("cartSection").style.display="block";
+ showCartItems();
+ document.getElementById("cartSection").scrollIntoView({behavior:"smooth"});
+}
+
+function hideCart(){
+ document.getElementById("cartSection").style.display="none";
+}
+
+/* BUY NOW */
+function buyNow(id){
+ const product=products.find(p=>p.id===id);
+
+ if(product){
+  window.open(
+   "https://www.flipkart.com/search?q="+encodeURIComponent(product.name),
+   "_blank"
+  );
+ }
+}
+
+/* DEMO CHECKOUT */
+function checkout(){
+ if(cart.length===0){
+  alert("Your cart is empty!");
+  return;
+ }
+
+ alert("Thank you for shopping with VELNORA! This is a demo checkout. Online payments are not connected.");
+}
+
+/* RESET FILTERS */
+function resetFilters(){
+ document.getElementById("minPrice").value="";
+ document.getElementById("maxPrice").value="";
+ document.getElementById("sortSelect").value="default";
+ document.getElementById("searchInput").value="";
+
+ selectedCategory="All";
+
+ document.querySelectorAll("#categoryFilters input").forEach(input=>{
+  input.checked=false;
+ });
+
+ renderProducts();
+}
+
+/* BUTTON EVENTS */
+document.getElementById("searchBtn").addEventListener("click",renderProducts);
+document.getElementById("searchInput").addEventListener("input",renderProducts);
+document.getElementById("sortSelect").addEventListener("change",renderProducts);
+document.getElementById("applyBtn").addEventListener("click",renderProducts);
+document.getElementById("resetBtn").addEventListener("click",resetFilters);
+document.getElementById("cartBtn").addEventListener("click",showCart);
+document.getElementById("continueBtn").addEventListener("click",hideCart);
+document.getElementById("checkoutBtn").addEventListener("click",checkout);
+
+/* START WEBSITE */
+createMenus();
+renderProducts();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEO | The Living Shape</title>
+
+<style>
+*{
+ margin:0;
+ padding:0;
+ box-sizing:border-box;
+}
+
+body{
+ font-family:Arial,sans-serif;
+ background:#101019;
+ color:white;
+ min-height:100vh;
+ overflow-x:hidden;
+}
+
+header{
+ height:75px;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ padding:0 7%;
+ border-bottom:1px solid #ffffff16;
+}
+
+.logo{
+ font-size:24px;
+ font-weight:900;
+ letter-spacing:5px;
+}
+
+.logo span{color:#a991ff}
+
+.status{
+ color:#a9a5bd;
+ font-size:12px;
+ letter-spacing:2px;
+}
+
+main{
+ max-width:1200px;
+ margin:auto;
+ padding:35px 20px;
+}
+
+.intro{text-align:center}
+
+.intro h1{
+ font-size:clamp(35px,6vw,65px);
+ margin:15px 0;
+ letter-spacing:-3px;
+}
+
+.intro h1 span{color:#a991ff}
+
+.intro p{
+ color:#aaa7ba;
+ line-height:1.7;
+}
+
+.stage{
+ position:relative;
+ width:100%;
+ max-width:750px;
+ height:390px;
+ margin:20px auto;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ perspective:900px;
+ background:radial-gradient(ellipse,#28223d 0%,#151420 50%,transparent 75%);
+ overflow:hidden;
+}
+
+.creature{
+ --c1:#b49aff;
+ --c2:#7355cb;
+ width:205px;
+ height:205px;
+ position:relative;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ border-radius:50%;
+ background:linear-gradient(145deg,var(--c1),var(--c2));
+ box-shadow:
+ inset -15px -20px 35px #0005,
+ inset 10px 12px 25px #ffffff70,
+ 0 25px 80px #9471ff55;
+ transform-style:preserve-3d;
+ transition:border-radius .5s,background .3s,box-shadow .3s;
+ animation:float 4s ease-in-out infinite;
+ cursor:pointer;
+}
+
+@keyframes float{
+ 0%,100%{translate:0 0}
+ 50%{translate:0 -12px}
+}
+
+.creature.cube{border-radius:35px}
+.creature.sphere{border-radius:50%}
+.creature.blob{border-radius:45% 55% 62% 38% / 43% 43% 57% 57%}
+.creature.torus{
+ border-radius:50%;
+ background:transparent;
+ border:38px solid var(--c1);
+ box-shadow:inset 0 0 20px var(--c2),0 0 40px var(--c1);
+}
+
+.face{
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ gap:23px;
+ transform:translateZ(30px);
+}
+
+.eyes{
+ display:flex;
+ gap:43px;
+}
+
+.eye{
+ width:24px;
+ height:31px;
+ border-radius:50%;
+ background:#211a36;
+ position:relative;
+ box-shadow:inset 0 2px 5px #0007;
+ transition:all .2s;
+}
+
+.eye:after{
+ content:"";
+ position:absolute;
+ top:5px;
+ left:5px;
+ width:7px;
+ height:7px;
+ border-radius:50%;
+ background:white;
+}
+
+.mouth{
+ width:32px;
+ height:12px;
+ border-bottom:4px solid #211a36;
+ border-radius:50%;
+ transition:all .3s;
+}
+
+.creature.happy .mouth{
+ width:42px;
+ height:22px;
+ border:4px solid #211a36;
+ border-top:0;
+ border-radius:0 0 25px 25px;
+}
+
+.creature.sleep .eye{
+ height:4px;
+ margin-top:13px;
+ border-radius:10px;
+}
+
+.creature.sleep .eye:after{display:none}
+
+.creature.sleep .mouth{
+ width:12px;
+ height:5px;
+ border-bottom:3px solid #211a36;
+}
+
+.creature.blink .eye{
+ height:3px;
+ margin-top:14px;
+}
+
+.creature.wink .eye:first-child{
+ height:3px;
+ margin-top:14px;
+}
+
+.cheek{
+ position:absolute;
+ top:125px;
+ width:18px;
+ height:9px;
+ border-radius:50%;
+ background:#ff9ba9;
+ opacity:.0;
+ filter:blur(2px);
+}
+
+.cheek.left{left:32px}
+.cheek.right{right:32px}
+.creature.happy .cheek{opacity:.8}
+
+.shadow{
+ position:absolute;
+ bottom:65px;
+ width:190px;
+ height:25px;
+ border-radius:50%;
+ background:#0008;
+ filter:blur(18px);
+}
+
+.hint{
+ text-align:center;
+ color:#aaa7ba;
+ font-size:13px;
+ margin-top:-5px;
+}
+
+.panel{
+ max-width:850px;
+ margin:30px auto;
+ background:#1b1a28;
+ border:1px solid #ffffff12;
+ border-radius:20px;
+ padding:25px;
+}
+
+.panel h2{
+ font-size:15px;
+ letter-spacing:2px;
+ margin-bottom:17px;
+ color:#d5caff;
+}
+
+.controls{
+ display:grid;
+ grid-template-columns:repeat(2,1fr);
+ gap:22px;
+}
+
+.group{min-width:0}
+
+.options{
+ display:flex;
+ flex-wrap:wrap;
+ gap:8px;
+}
+
+button{
+ border:1px solid #ffffff20;
+ color:#ddd;
+ background:#282637;
+ padding:10px 15px;
+ border-radius:10px;
+ cursor:pointer;
+ font-size:12px;
+ transition:.2s;
+}
+
+button:hover,button.active{
+ background:#a18aff;
+ color:#171323;
+ border-color:#a18aff;
+}
+
+.colors{
+ display:flex;
+ gap:12px;
+ flex-wrap:wrap;
+}
+
+.color{
+ width:30px;
+ height:30px;
+ padding:0;
+ border-radius:50%;
+ border:3px solid #ffffff55;
+}
+
+.color.active{
+ outline:2px solid white;
+ outline-offset:3px;
+}
+
+footer{
+ text-align:center;
+ color:#716d85;
+ padding:30px;
+ font-size:12px;
+}
+
+@media(max-width:600px){
+ header{padding:0 20px}
+ .stage{height:340px}
+ .creature{width:175px;height:175px}
+ .controls{grid-template-columns:1fr}
+ .panel{padding:18px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">NE<span>O</span>.</div>
+ <div class="status" id="status">● ONLINE</div>
+</header>
+
+<main>
+
+<section class="intro">
+ <p style="color:#a991ff;letter-spacing:4px;font-size:11px">
+ INTERACTIVE DIGITAL COMPANION
+ </p>
+ <h1>Meet <span>NEO.</span></h1>
+ <p>A little shape with a big personality.<br>
+ Move your pointer. Touch it. Get to know it.</p>
+</section>
+
+<section class="stage" id="stage">
+ <div class="shadow"></div>
+
+ <div class="creature sphere" id="creature">
+  <div class="cheek left"></div>
+  <div class="cheek right"></div>
+
+  <div class="face">
+   <div class="eyes" id="eyes">
+    <div class="eye"></div>
+    <div class="eye"></div>
+   </div>
+   <div class="mouth"></div>
+  </div>
+ </div>
+</section>
+
+<p class="hint" id="hint">Move your mouse to wake NEO up ✨</p>
+
+<section class="panel">
+
+ <div class="controls">
+
+  <div class="group">
+   <h2>01 — SHAPE</h2>
+   <div class="options">
+    <button class="active" onclick="setShape('sphere',this)">Sphere</button>
+    <button onclick="setShape('cube',this)">Cube</button>
+    <button onclick="setShape('blob',this)">Blob</button>
+    <button onclick="setShape('torus',this)">Torus</button>
+   </div>
+  </div>
+
+  <div class="group">
+   <h2>02 — EYES</h2>
+   <div class="options">
+    <button class="active" onclick="setEyes('normal',this)">Classic</button>
+    <button onclick="setEyes('big',this)">Big eyes</button>
+    <button onclick="setEyes('tiny',this)">Tiny</button>
+    <button onclick="setEyes('wink',this)">Wink</button>
+   </div>
+  </div>
+
+  <div class="group">
+   <h2>03 — FINISH</h2>
+   <div class="options">
+    <button class="active" onclick="setFinish('soft',this)">Soft</button>
+    <button onclick="setFinish('glass',this)">Glass</button>
+    <button onclick="setFinish('metal',this)">Metallic</button>
+    <button onclick="setFinish('glossy',this)">Glossy</button>
+   </div>
+  </div>
+
+  <div class="group">
+   <h2>04 — PERSONALITY</h2>
+   <div class="options">
+    <button onclick="play('happy')">Happy 😊</button>
+    <button onclick="play('wink')">Wink 😉</button>
+    <button onclick="play('sleep')">Sleep 😴</button>
+    <button onclick="play('surprise')">Surprise 😮</button>
+   </div>
+  </div>
+
+ </div>
+
+ <div class="group" style="margin-top:25px">
+  <h2>05 — COLOUR PALETTE</h2>
+  <div class="colors">
+   <button class="color active" style="background:linear-gradient(135deg,#b49aff,#7355cb)" onclick="setColor('#b49aff','#7355cb',this)"></button>
+   <button class="color" style="background:linear-gradient(135deg,#8be9d5,#239d9b)" onclick="setColor('#8be9d5','#239d9b',this)"></button>
+   <button class="color" style="background:linear-gradient(135deg,#ffb2c5,#d64d83)" onclick="setColor('#ffb2c5','#d64d83',this)"></button>
+   <button class="color" style="background:linear-gradient(135deg,#ffe49a,#e9a33b)" onclick="setColor('#ffe49a','#e9a33b',this)"></button>
+   <button class="color" style="background:linear-gradient(135deg,#9bc9ff,#4275d6)" onclick="setColor('#9bc9ff','#4275d6',this)"></button>
+   <button class="color" style="background:linear-gradient(135deg,#d6e8cf,#729a65)" onclick="setColor('#d6e8cf','#729a65',this)"></button>
+  </div>
+ </div>
+
+ <div style="text-align:center;margin-top:25px">
+  <button onclick="resetNeo()" style="padding:13px 28px">↻ Reset NEO</button>
+ </div>
+
+</section>
+
+</main>
+
+<footer>NEO — A tiny digital life. Made with creativity.</footer>
+
+<script>
+const creature=document.getElementById("creature");
+const stage=document.getElementById("stage");
+const statusText=document.getElementById("status");
+const hint=document.getElementById("hint");
+const eyes=document.getElementById("eyes");
+
+let idleTimer;
+let sleepTimer;
+let isSleeping=false;
+
+function wake(){
+ isSleeping=false;
+ creature.classList.remove("sleep");
+ statusText.textContent="● ONLINE";
+ hint.textContent="NEO is watching you ✨";
+}
+
+function restartIdle(){
+ wake();
+ clearTimeout(idleTimer);
+ clearTimeout(sleepTimer);
+
+ idleTimer=setTimeout(()=>{
+  creature.classList.remove("happy","wink");
+  creature.classList.add("sleep");
+  isSleeping=true;
+  statusText.textContent="● DOZING";
+  hint.textContent="NEO is taking a little nap 😴";
+ },7000);
+}
+
+stage.addEventListener("pointermove",e=>{
+ const rect=creature.getBoundingClientRect();
+ const x=(e.clientX-(rect.left+rect.width/2))/rect.width;
+ const y=(e.clientY-(rect.top+rect.height/2))/rect.height;
+
+ wake();
+
+ creature.style.transform=
+ `rotateY(${x*25}deg) rotateX(${-y*20}deg)`;
+
+ const pupilX=Math.max(-5,Math.min(5,x*9));
+ const pupilY=Math.max(-5,Math.min(5,y*8));
+
+ document.querySelectorAll(".eye").forEach(eye=>{
+  eye.style.transform=`translate(${pupilX}px,${pupilY}px)`;
+ });
+
+ restartIdle();
+});
+
+stage.addEventListener("pointerleave",()=>{
+ creature.style.transform="rotateY(0deg) rotateX(0deg)";
+ document.querySelectorAll(".eye").forEach(eye=>{
+  eye.style.transform="translate(0,0)";
+ });
+});
+
+creature.addEventListener("click",()=>{
+ wake();
+ creature.classList.remove("sleep","wink");
+ creature.classList.add("happy");
+ hint.textContent="Hehe! NEO likes that! 💜";
+ restartIdle();
+});
+
+function play(type){
+ wake();
+ creature.classList.remove("happy","wink","sleep");
+ if(type==="happy")creature.classList.add("happy");
+ if(type==="wink")creature.classList.add("wink");
+ if(type==="sleep"){
+  creature.classList.add("sleep");
+  isSleeping=true;
+  statusText.textContent="● DOZING";
+ }
+ if(type==="surprise"){
+  creature.querySelector(".mouth").style.width="20px";
+  creature.querySelector(".mouth").style.height="20px";
+  creature.querySelector(".mouth").style.border="4px solid #211a36";
+  creature.querySelector(".mouth").style.borderRadius="50%";
+  setTimeout(()=>{
+   creature.querySelector(".mouth").removeAttribute("style");
+  },1500);
+ }
+ restartIdle();
+}
+
+function setShape(shape,btn){
+ creature.classList.remove("sphere","cube","blob","torus");
+ creature.classList.add(shape);
+ activate(btn);
+}
+
+function setEyes(type,btn){
+ eyes.style.gap=type==="big"?"30px":"43px";
+ document.querySelectorAll(".eye").forEach(eye=>{
+  eye.style.width=type==="big"?"32px":type==="tiny"?"14px":"24px";
+  eye.style.height=type==="big"?"38px":type==="tiny"?"19px":"31px";
+ });
+ if(type==="wink")play("wink");
+ activate(btn);
+}
+
+function setFinish(type,btn){
+ creature.style.backdropFilter="none";
+ creature.style.background=
+ type==="glass"
+ ? "linear-gradient(135deg,#ffffff88,#ffffff12)"
+ : "linear-gradient(145deg,var(--c1),var(--c2))";
+
+ creature.style.borderColor="#ffffff88";
+
+ if(type==="glass"){
+  creature.style.backdropFilter="blur(12px)";
+  creature.style.border="2px solid #ffffff88";
+  creature.style.boxShadow="inset 0 0 35px #ffffff55,0 20px 70px #a991ff55";
+ }
+ else if(type==="metal"){
+  creature.style.background="linear-gradient(135deg,#ffffff,#77778c,#dedeea,#65657a)";
+  creature.style.boxShadow="inset -15px -15px 30px #2228,0 20px 60px #aaa4";
+ }
+ else if(type==="glossy"){
+  creature.style.background="linear-gradient(145deg,#fff,var(--c1) 30%,var(--c2))";
+  creature.style.boxShadow="inset 0 12px 25px #ffffffaa,0 25px 80px #9471ff66";
+ }
+ else{
+  creature.style.background="linear-gradient(145deg,var(--c1),var(--c2))";
+  creature.style.boxShadow="inset -15px -20px 35px #0005,inset 10px 12px 25px #ffffff70,0 25px 80px #9471ff55";
+ }
+ activate(btn);
+}
+
+function setColor(c1,c2,btn){
+ creature.style.setProperty("--c1",c1);
+ creature.style.setProperty("--c2",c2);
+ setFinish("soft");
+ document.querySelectorAll(".color").forEach(b=>b.classList.remove("active"));
+ btn.classList.add("active");
+}
+
+function activate(btn){
+ const parent=btn.parentElement;
+ parent.querySelectorAll("button").forEach(b=>b.classList.remove("active"));
+ btn.classList.add("active");
+}
+
+function resetNeo(){
+ creature.className="creature sphere";
+ creature.style.cssText="";
+ creature.style.setProperty("--c1","#b49aff");
+ creature.style.setProperty("--c2","#7355cb");
+ eyes.style.gap="43px";
+ document.querySelectorAll(".eye").forEach(eye=>{
+  eye.style.width="24px";
+  eye.style.height="31px";
+  eye.style.transform="translate(0,0)";
+ });
+ document.querySelectorAll(".options button").forEach(b=>b.classList.remove("active"));
+ document.querySelectorAll(".group .options button:first-child").forEach(b=>b.classList.add("active"));
+ document.querySelectorAll(".color").forEach(b=>b.classList.remove("active"));
+ document.querySelector(".color").classList.add("active");
+ restartIdle();
+ hint.textContent="NEO is ready to play again ✨";
+}
+
+restartIdle();
+</script>
+
+</body>
+</html>

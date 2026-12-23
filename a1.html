@@ -1,0 +1,1104 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AeroRecover AI — Single-File Enterprise Airport Disruption System</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #e2e8f0;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #64748b;
+      --navy: #0b1426;
+      --cyan: #06b6d4;
+      --success: #10b981;
+      --warn: #f59e0b;
+      --danger: #f43f5e;
+    }
+    html.dark {
+      --bg: #050b17;
+      --surface: #0b1426;
+      --surface-2: #12203b;
+      --border: #1e3358;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --cyan: #22d3ee;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Inter, system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.45; }
+    .hidden { display: none !important; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .full-width { width: 100%; }
+
+    .login-wrapper { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; background: radial-gradient(circle at top, #12203b, #050b17); }
+    .login-card { width: 100%; max-width: 440px; background: #0b1426; border: 1px solid #1e3358; border-radius: 16px; padding: 28px; color: #f1f5f9; box-shadow: 0 24px 60px rgba(0,0,0,0.5); }
+    .brand-header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+    .brand-icon { width: 44px; height: 44px; border-radius: 10px; display: grid; place-items: center; background: rgba(34,211,238,0.15); color: #22d3ee; border: 1px solid rgba(34,211,238,0.35); font-size: 20px; }
+    .subtitle { color: #22d3ee; font-size: 12px; }
+    .form-stack { display: flex; flex-direction: column; gap: 10px; }
+    .form-stack label { font-size: 12px; color: #cbd5e1; }
+    .demo-roles { margin-top: 20px; padding-top: 16px; border-top: 1px solid #1e3358; }
+    .role-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .role-btn { text-align: left; background: #12203b; border: 1px solid #1e3358; color: #e2e8f0; padding: 8px 10px; border-radius: 8px; cursor: pointer; font-size: 12px; }
+    .role-btn:hover { border-color: #22d3ee; }
+
+    input, select, textarea { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 11px; font-size: 13px; width: 100%; }
+    .login-card input { background: #12203b; color: #fff; border-color: #1e3358; }
+    .btn { border: none; border-radius: 8px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.15s; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--cyan); color: #050b17; }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-success { background: var(--success); color: #050b17; }
+    .btn-danger { background: rgba(244,63,94,0.16); color: var(--danger); border: 1px solid rgba(244,63,94,0.35); }
+    .icon-btn { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; cursor: pointer; }
+
+    .app-shell { display: flex; min-height: 100vh; }
+    .sidebar { width: 256px; background: var(--navy); color: #f1f5f9; border-right: 1px solid #1e3358; display: flex; flex-direction: column; flex-shrink: 0; transition: width 0.2s; }
+    .sidebar.collapsed { width: 68px; }
+    .sidebar.collapsed .brand-text, .sidebar.collapsed .nav-label, .sidebar.collapsed .nav-group, .sidebar.collapsed .safety-box { display: none; }
+    .sidebar-top { height: 58px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #1e3358; }
+    .brand-mini { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; }
+    .brand-icon-sm { color: #22d3ee; }
+    .nav-list { flex: 1; overflow-y: auto; padding: 10px 8px; display: flex; flex-direction: column; gap: 2px; }
+    .nav-group { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: #64748b; padding: 10px 10px 4px; font-weight: 700; }
+    .nav-item { background: transparent; border: 1px solid transparent; color: #cbd5e1; text-align: left; padding: 7px 10px; border-radius: 8px; font-size: 12.5px; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+    .nav-item:hover { background: #12203b; color: #fff; }
+    .nav-item.active { background: rgba(34,211,238,0.14); color: #22d3ee; border-color: rgba(34,211,238,0.35); font-weight: 600; }
+    .sidebar-footer { padding: 12px; border-top: 1px solid #1e3358; display: flex; flex-direction: column; gap: 8px; }
+    .safety-box { background: #12203b; border: 1px solid #1e3358; padding: 8px 10px; border-radius: 8px; font-size: 11px; color: #94a3b8; }
+    .safety-box strong { display: block; color: #22d3ee; margin-bottom: 2px; }
+
+    .main-col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .topbar { height: 58px; background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .topbar-left, .topbar-right { display: flex; align-items: center; gap: 12px; }
+    .sim-badge { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: rgba(245,158,11,0.14); color: var(--warn); border: 1px solid rgba(245,158,11,0.35); }
+    .user-pill { text-align: right; font-size: 13px; font-weight: 600; }
+    .role-tag { display: block; font-size: 11px; color: var(--cyan); }
+    .page-content { flex: 1; padding: 20px; overflow-y: auto; }
+
+    .page-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+    .page-head h2 { font-size: 22px; font-weight: 700; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; margin-bottom: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 18px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .kpi-val { font-size: 26px; font-weight: 800; margin-top: 6px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .toolbar > * { max-width: 240px; }
+
+    .table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { text-align: left; font-size: 11px; text-transform: uppercase; color: var(--muted); background: var(--surface-2); padding: 10px 12px; }
+    td { padding: 10px 12px; border-top: 1px solid var(--border); }
+    tr.clickable:hover { background: rgba(34,211,238,0.06); cursor: pointer; }
+
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .b-ok { background: rgba(16,185,129,0.16); color: var(--success); }
+    .b-warn { background: rgba(245,158,11,0.16); color: var(--warn); }
+    .b-danger { background: rgba(244,63,94,0.16); color: var(--danger); }
+    .b-info { background: rgba(34,211,238,0.16); color: var(--cyan); }
+
+    .alert-error { background: rgba(244,63,94,0.15); border: 1px solid rgba(244,63,94,0.4); color: #fda4af; padding: 10px 12px; border-radius: 8px; font-size: 13px; margin-bottom: 12px; }
+    .chat-box { height: 340px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 12px; background: var(--surface-2); border-radius: 10px; margin-bottom: 12px; }
+    .msg { max-width: 82%; padding: 10px 12px; border-radius: 10px; font-size: 13px; }
+    .msg.user { align-self: flex-end; background: var(--cyan); color: #050b17; font-weight: 500; }
+    .msg.ai { align-self: flex-start; background: var(--surface); border: 1px solid var(--border); }
+    .toast-container { position: fixed; bottom: 16px; right: 16px; display: flex; flex-direction: column; gap: 8px; z-index: 99; }
+    .toast { background: #0b1426; color: #f1f5f9; border: 1px solid #22d3ee; padding: 10px 14px; border-radius: 8px; font-size: 13px; box-shadow: 0 8px 24px rgba(0,0,0,0.4); }
+
+    .mobile-only { display: none; }
+    @media (max-width: 900px) {
+      .mobile-only { display: inline-flex; }
+      .sidebar { position: fixed; inset: 0 auto 0 0; z-index: 50; transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+    }
+  </style>
+</head>
+<body>
+  <div id="login-screen" class="login-wrapper">
+    <div class="login-card">
+      <div class="brand-header">
+        <div class="brand-icon">✈</div>
+        <div>
+          <h1>AeroRecover AI</h1>
+          <p class="subtitle">Generative AI Airport Disruption Management</p>
+        </div>
+      </div>
+      <div id="login-error" class="alert-error hidden"></div>
+      <form id="login-form" class="form-stack">
+        <label>Operator Email</label>
+        <input type="email" id="login-email" value="ops@aerorecover.sim" required />
+        <label>Password</label>
+        <input type="password" id="login-password" value="AeroDemo@2026" required />
+        <button type="submit" class="btn btn-primary full-width">Sign In to Ops Center</button>
+      </form>
+      <div class="demo-roles">
+        <p class="muted">Quick RBAC Demo Sign-In (Simulated Accounts):</p>
+        <div class="role-grid" id="demo-role-buttons"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="app-shell" class="app-shell hidden">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-top">
+        <div class="brand-mini">
+          <span class="brand-icon-sm">✈</span>
+          <span class="brand-text">AeroRecover AI</span>
+        </div>
+        <button id="sidebar-toggle" class="icon-btn" title="Collapse Sidebar">☰</button>
+      </div>
+      <nav id="nav-list" class="nav-list"></nav>
+      <div class="sidebar-footer">
+        <div class="safety-box">
+          <strong>HITL Safety Guard</strong>
+          <small>Approvals required. Runways read-only.</small>
+        </div>
+        <button id="logout-btn" class="btn btn-danger full-width">Sign Out</button>
+      </div>
+    </aside>
+
+    <div class="main-col">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="mobile-menu-btn" class="icon-btn mobile-only">☰</button>
+          <span class="sim-badge">● SIMULATED OPS MODE (VIDP / DEL)</span>
+        </div>
+        <div class="topbar-right">
+          <button id="theme-toggle" class="icon-btn" title="Light / Dark Theme">◐</button>
+          <div class="user-pill">
+            <span id="user-name"></span>
+            <small id="user-role" class="role-tag"></small>
+          </div>
+        </div>
+      </header>
+      <main id="page-content" class="page-content"></main>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <script>
+    const STORAGE_KEY = 'aerorecovery_singlefile_db_v1';
+    const SESSION_USER_KEY = 'aerorecovery_session_user';
+    const GEMINI_SESSION_KEY = 'aerorecovery_gemini_dev_key';
+
+    const uid = (p) => `${p}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+    const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    function mulberry32(seed) {
+      return function () {
+        let t = (seed += 0x6d2b79f5);
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function seedLocalDb() {
+      const rand = mulberry32(20261219);
+      const pick = (a) => a[Math.floor(rand() * a.length)];
+      const now = new Date();
+      const plusMin = (m) => new Date(now.getTime() + m * 60000).toISOString();
+
+      const roles = [
+        { name: 'SuperAdmin', description: 'Full platform, security, AI config & audit administration', permissions: ['*'] },
+        { name: 'AirportOpsMgr', description: 'Airport operations, disruptions, gates & recovery approvals', permissions: ['ops:read', 'disruption:write', 'recovery:approve', 'gate:write', 'reports:read'] },
+        { name: 'AirlineOpsMgr', description: 'Airline fleet, crew, schedule & passenger rebooking', permissions: ['ops:read', 'flight:write', 'recovery:approve', 'pax:rebook'] },
+        { name: 'GroundStaff', description: 'Gate readiness, baggage & ground incident reporting', permissions: ['ops:read', 'gate:status', 'disruption:report'] },
+        { name: 'SupportExec', description: 'Passenger assistance, notifications & chatbot escalations', permissions: ['ops:read', 'pax:read', 'pax:rebook', 'notif:approve'] },
+        { name: 'Passenger', description: 'Personal flight status, notifications & AI chatbot', permissions: ['pax:self', 'chat:self'] },
+        { name: 'Analyst', description: 'Historical analytics, KPIs & report exports', permissions: ['ops:read', 'reports:read', 'reports:export'] },
+      ];
+
+      const airlines = [
+        { id: 'al-ai', iata: 'AI', name: 'Air India' },
+        { id: 'al-6e', iata: '6E', name: 'IndiGo' },
+        { id: 'al-ix', iata: 'IX', name: 'Air India Express' },
+        { id: 'al-sg', iata: 'SG', name: 'SpiceJet' },
+        { id: 'al-qp', iata: 'QP', name: 'Akasa Air' },
+        { id: 'al-ek', iata: 'EK', name: 'Emirates' },
+        { id: 'al-ba', iata: 'BA', name: 'British Airways' },
+        { id: 'al-lh', iata: 'LH', name: 'Lufthansa' },
+        { id: 'al-sq', iata: 'SQ', name: 'Singapore Airlines' },
+        { id: 'al-qr', iata: 'QR', name: 'Qatar Airways' },
+      ];
+
+      const users = [
+        { id: 'usr-1', email: 'admin@aerorecover.sim', pass: 'AeroDemo@2026', full_name: 'Rohan Verma', role: 'SuperAdmin', airline_id: null, passenger_id: null, active: true },
+        { id: 'usr-2', email: 'ops@aerorecover.sim', pass: 'AeroDemo@2026', full_name: 'Ananya Rao', role: 'AirportOpsMgr', airline_id: null, passenger_id: null, active: true },
+        { id: 'usr-3', email: 'airline@aerorecover.sim', pass: 'AeroDemo@2026', full_name: 'Vikram Malhotra', role: 'AirlineOpsMgr', airline_id: 'al-ai', passenger_id: null, active: true },
+        { id: 'usr-4', email: 'ground@aerorecover.sim', pass: 'AeroDemo@2026', full_name: 'Deepak Nair', role: 'GroundStaff', airline_id: null, passenger_id: null, active: true },
+        { id: 'usr-5', email: 'support@aerorecover.sim', pass: 'AeroDemo@2026', full_name: 'Meera Iyer', role: 'SupportExec', airline_id: null, passenger_id: null, active: true },
+        { id: 'usr-6', email: 'analyst@aerorecover.sim', pass: 'AeroDemo@2026', full_name: 'Kabir Joshi', role: 'Analyst', airline_id: null, passenger_id: null, active: true },
+        { id: 'usr-7', email: 'passenger@aerorecover.sim', pass: 'AeroDemo@2026', full_name: 'Aarav Sharma', role: 'Passenger', airline_id: null, passenger_id: 'pax-0001', active: true },
+      ];
+
+      const runways = [
+        { id: 'rwy-1', designator: '29L/11R', length_m: 4430, ils_category: 'CAT_IIIB', status: 'OPEN', hourly_capacity: 34, note: 'Read-only simulated telemetry' },
+        { id: 'rwy-2', designator: '28/10', length_m: 3810, ils_category: 'CAT_IIIB', status: 'OPEN', hourly_capacity: 30, note: 'Read-only simulated telemetry' },
+        { id: 'rwy-3', designator: '27/09', length_m: 2813, ils_category: 'CAT_I', status: 'RESTRICTED', hourly_capacity: 14, note: 'CAT-I visibility minima (<550m RVR)' },
+      ];
+
+      const gates = [];
+      [{ term: 'T1', count: 12, wide: false }, { term: 'T2', count: 8, wide: false }, { term: 'T3', count: 20, wide: true }].forEach((s) => {
+        for (let i = 1; i <= s.count; i++) {
+          const gnum = `${s.term}-${String(i).padStart(2, '0')}`;
+          gates.push({
+            id: `gate-${gnum.toLowerCase()}`,
+            terminal: s.term,
+            gate_number: gnum,
+            supported_categories: s.wide && i <= 12 ? ['NARROWBODY', 'WIDEBODY'] : ['NARROWBODY'],
+            has_jetbridge: s.term !== 'T1',
+            status: i % 10 === 0 ? 'MAINTENANCE' : i <= 6 ? 'OCCUPIED' : 'AVAILABLE',
+          });
+        }
+      });
+
+      const narrow = [{ type: 'A320neo', cap: 180 }, { type: 'A321neo', cap: 216 }, { type: 'B737-MAX8', cap: 186 }];
+      const wide = [{ type: 'B787-8', cap: 256 }, { type: 'B777-300ER', cap: 342 }, { type: 'A350-900', cap: 315 }];
+      const aircraft = [];
+      for (let i = 1; i <= 50; i++) {
+        const al = airlines[(i - 1) % airlines.length];
+        const isWide = i % 3 === 0 || ['al-ek', 'al-ba', 'al-lh', 'al-sq', 'al-qr'].includes(al.id);
+        const spec = isWide ? pick(wide) : pick(narrow);
+        aircraft.push({
+          id: `ac-${String(i).padStart(2, '0')}`,
+          airline_id: al.id,
+          airline_name: al.name,
+          registration: `VT-${al.iata.replace(/\d/g, 'X')}${10 + i}`,
+          aircraft_type: spec.type,
+          size_category: isWide ? 'WIDEBODY' : 'NARROWBODY',
+          seat_capacity: spec.cap,
+          status: i % 13 === 0 ? 'MAINTENANCE' : i % 5 === 0 ? 'AVAILABLE' : 'IN_SERVICE',
+        });
+      }
+
+      const fNames = ['Arjun', 'Priya', 'Rohan', 'Neha', 'Siddharth', 'Kavya', 'Amit', 'Divya', 'Rajesh', 'Pooja'];
+      const lNames = ['Menon', 'Sharma', 'Kulkarni', 'Kapoor', 'Bhatia', 'Nair', 'Verma', 'Iyer', 'Deshmukh', 'Gill'];
+      const crew = [];
+      for (let i = 1; i <= 200; i++) {
+        const al = airlines[(i - 1) % airlines.length];
+        const roleType = i <= 70 ? 'CAPTAIN' : i <= 140 ? 'FIRST_OFFICER' : 'CABIN_LEAD';
+        crew.push({
+          id: `crw-${String(i).padStart(3, '0')}`,
+          airline_name: al.name,
+          employee_code: `EMP-${al.iata}-${100 + i}`,
+          full_name: `${roleType === 'CAPTAIN' ? 'Capt. ' : ''}${pick(fNames)} ${pick(lNames)}`,
+          role_type: roleType,
+          qualified_types: ['A320neo', 'A321neo', 'B737-MAX8', 'B787-8', 'B777-300ER', 'A350-900'],
+          remaining_fdp_minutes: i % 9 === 0 ? 75 : 240 + Math.floor(rand() * 440),
+          status: i % 5 === 0 ? 'RESERVE' : i % 11 === 0 ? 'REST' : 'ASSIGNED',
+        });
+      }
+
+      const gndRoles = ['BAGGAGE', 'GATE_AGENT', 'MARSHALLER', 'DE_ICING', 'CLEANING'];
+      const ground_staff = [];
+      for (let i = 1; i <= 100; i++) {
+        const status = i % 6 === 0 ? 'OFF_SHIFT' : i % 3 === 0 ? 'AVAILABLE' : 'ASSIGNED';
+        ground_staff.push({
+          id: `gnd-${String(i).padStart(3, '0')}`,
+          employee_code: `GND-${1000 + i}`,
+          full_name: `${pick(fNames)} ${pick(lNames)}`,
+          team_role: gndRoles[i % gndRoles.length],
+          shift: i <= 50 ? '06:00-14:00' : '14:00-22:00',
+          status,
+          assigned_gate: status === 'ASSIGNED' ? gates[i % gates.length].gate_number : null,
+        });
+      }
+
+      const spokes = ['BOM', 'BLR', 'HYD', 'MAA', 'CCU', 'GOI', 'AMD', 'COK', 'LHR', 'DXB', 'FRA', 'SIN', 'DOH'];
+      const flights = [];
+      for (let i = 1; i <= 250; i++) {
+        const al = airlines[(i - 1) % airlines.length];
+        const dir = i % 2 === 0 ? 'ARRIVAL' : 'DEPARTURE';
+        const spoke = spokes[i % spokes.length];
+        const offset = -360 + i * 5;
+        let status = 'SCHEDULED', delay = 0, reason = null;
+        if (offset < -45) status = dir === 'ARRIVAL' ? 'ARRIVED' : 'DEPARTED';
+        else if (i % 7 === 0) { status = 'DELAYED'; delay = 35 + Math.floor(rand() * 95); reason = i % 14 === 0 ? 'TECH_MAINT' : 'WX_LOW_VISIBILITY'; }
+        else if (i % 29 === 0) { status = 'CANCELLED'; reason = 'TECH_AOG'; }
+        else if (offset >= 0 && offset <= 40) status = 'BOARDING';
+
+        const ac = aircraft[(i - 1) % aircraft.length];
+        const gate = status === 'CANCELLED' ? null : gates[(i - 1) % gates.length];
+        const crw = status === 'CANCELLED' ? null : crew[(i - 1) % crew.length];
+        flights.push({
+          id: `flt-${String(i).padStart(3, '0')}`,
+          airline_id: al.id,
+          airline_name: al.name,
+          flight_number: `${al.iata}-${100 + i}`,
+          origin_iata: dir === 'ARRIVAL' ? spoke : 'DEL',
+          destination_iata: dir === 'DEPARTURE' ? spoke : 'DEL',
+          direction: dir,
+          scheduled_time: plusMin(offset),
+          estimated_time: plusMin(offset + delay),
+          aircraft_id: ac.id,
+          registration: ac.registration,
+          aircraft_type: ac.aircraft_type,
+          gate_number: gate ? gate.gate_number : null,
+          crew_code: crw ? crw.employee_code : null,
+          status,
+          delay_minutes: delay,
+          delay_reason: reason,
+          booked_passengers: status === 'CANCELLED' ? 120 + (i % 60) : 130 + (i % 110),
+          baggage_status: i % 19 === 0 ? 'DELAYED' : 'ON_SCHEDULE',
+        });
+      }
+
+      const langs = ['en', 'en', 'en', 'hi', 'fr', 'de', 'ar'];
+      const passengers = [], bookings = [], connections = [];
+      for (let i = 1; i <= 1000; i++) {
+        const pid = `pax-${String(i).padStart(4, '0')}`;
+        const flt = flights[(i - 1) % flights.length];
+        passengers.push({
+          id: pid,
+          full_name: i === 1 ? 'Aarav Sharma' : `${pick(fNames)} ${pick(lNames)}`,
+          preferred_language: langs[i % langs.length],
+          loyalty_tier: ['STANDARD', 'SILVER', 'GOLD', 'PLATINUM'][i % 4],
+        });
+        const bid1 = `bkg-${i}a`;
+        bookings.push({ id: bid1, pnr: `PNR${10000 + i}`, passenger_id: pid, flight_id: flt.id, seat: `${1 + (i % 30)}A`, status: 'CONFIRMED' });
+        if (i <= 180) {
+          const bid2 = `bkg-${i}b`;
+          bookings.push({ id: bid2, pnr: `CON${10000 + i}`, passenger_id: pid, flight_id: flights[i % flights.length].id, seat: '12C', status: 'CONFIRMED' });
+          connections.push({ id: `con-${i}`, passenger_id: pid, inbound_booking_id: bid1, outbound_booking_id: bid2, mct_minutes: 60, risk_status: i % 5 === 0 ? 'HIGH' : 'LOW' });
+        }
+      }
+
+      const weather_records = [];
+      for (let h = 47; h >= 0; h--) {
+        const vis = h <= 4 ? 350 : 2500 + (h % 6) * 1200;
+        const cat = vis < 500 ? 'LIFR' : vis < 1600 ? 'IFR' : vis < 5000 ? 'MVFR' : 'VFR';
+        weather_records.push({
+          id: `wx-${48 - h}`,
+          observed_at: plusMin(-h * 60),
+          source: 'SIMULATED_METAR',
+          raw_metar: `VIDP ${String(24 - (h % 24)).padStart(2, '0')}00Z 29008KT ${String(vis).padStart(4, '0')} ${vis < 500 ? 'FG' : 'HZ'} 14/11 Q1016`,
+          condition_summary: vis < 500 ? 'Dense Radiation Fog — CAT-IIIB LVP Active' : 'Moderate Haze',
+          temperature_c: 12 + (h % 9),
+          wind_speed_kt: 8 + (h % 10),
+          visibility_meters: vis,
+          rainfall_mm_hr: h >= 10 && h <= 14 ? 18.5 : 0,
+          flight_category: cat,
+        });
+      }
+
+      const cats = ['WEATHER', 'FLIGHT_DELAY', 'CANCELLATION', 'TECH_FAILURE', 'GATE_CONFLICT', 'CREW_SHORTAGE', 'BAGGAGE_DELAY', 'PASSENGER_CONGESTION'];
+      const sevs = ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'];
+      const disruptions = [], disruption_impacts = [];
+      for (let i = 1; i <= 30; i++) {
+        const did = `dsp-${String(i).padStart(3, '0')}`;
+        const cat = cats[(i - 1) % cats.length];
+        const f1 = flights[(i * 7 - 1) % flights.length];
+        const f2 = flights[(i * 7) % flights.length];
+        const status = i <= 8 ? 'OPEN' : i <= 12 ? 'PLAN_PENDING' : 'RESOLVED';
+        disruptions.push({
+          id: did,
+          code: `DSP-2026-${String(i).padStart(3, '0')}`,
+          category: cat,
+          severity: i <= 4 ? 'HIGH' : sevs[(i - 1) % sevs.length],
+          detection_source: i % 3 === 0 ? 'MANUAL' : 'AUTO',
+          title: `${cat.replace(/_/g, ' ')} Incident #${i} (${f1.flight_number}, ${f2.flight_number})`,
+          description: `Operational disruption impacting ${f1.flight_number} and ${f2.flight_number} at DEL hub.`,
+          affected_flight_ids: [f1.id, f2.id],
+          resolution_status: status,
+          detected_at: plusMin(-i * 35),
+          resolved_at: status === 'RESOLVED' ? plusMin(-i * 15) : null,
+        });
+        disruption_impacts.push({
+          disruption_id: did,
+          affected_flights_count: 2,
+          affected_passengers_count: f1.booked_passengers + f2.booked_passengers,
+          at_risk_connections_count: i % 4 === 0 ? 6 : 2,
+          available_gates_count: gates.filter((g) => g.status === 'AVAILABLE').length,
+          available_crew_count: crew.filter((c) => c.status === 'RESERVE').length,
+          cascading_effects: { crew_fdp_risks: i % 3 === 0 ? 1 : 0 },
+        });
+      }
+
+      const knowledge_documents = [
+        { id: 'doc-1', title: 'VIDP CAT-IIIB Low Visibility Procedures SOP', category: 'WEATHER', version: 'v4.2', allowed_roles: ['SuperAdmin', 'AirportOpsMgr', 'AirlineOpsMgr', 'GroundStaff'], content: 'RVR below 550m triggers CAT-IIIB. Only CAT-IIIB certified crews and aircraft may depart on Runways 29L/11R and 28/10. Runway 27/09 is restricted below 550m RVR.' },
+        { id: 'doc-2', title: 'Flight Duty Period (FDP) & Fatigue Policy', category: 'CREW', version: 'v3.1', allowed_roles: ['SuperAdmin', 'AirportOpsMgr', 'AirlineOpsMgr'], content: 'Maximum 2-pilot FDP is 720m. No crew may be assigned to a recovery flight with less than 180m remaining legal FDP.' },
+        { id: 'doc-3', title: 'Gate & Aircraft Compatibility Matrix', category: 'GATES', version: 'v2.8', allowed_roles: ['SuperAdmin', 'AirportOpsMgr', 'GroundStaff'], content: 'Widebody aircraft require widebody-certified T3 gates (T3-01 to T3-12). Narrowbody aircraft may use T1, T2, or T3 gates.' },
+        { id: 'doc-4', title: 'Passenger Care & Compensation Policy (DGCA CAR)', category: 'PASSENGER', version: 'v5.0', allowed_roles: ['SuperAdmin', 'AirportOpsMgr', 'AirlineOpsMgr', 'SupportExec', 'Passenger'], content: 'For delays over 2 hours, offer complimentary refreshments. Never guarantee monetary compensation without booking verification.' },
+        { id: 'doc-5', title: 'Baggage Hot-Transfer & Misconnection SOP', category: 'BAGGAGE', version: 'v2.0', allowed_roles: ['SuperAdmin', 'AirportOpsMgr', 'GroundStaff', 'SupportExec'], content: 'When connection buffers drop below 60 minutes (MCT), prioritize tail-to-tail baggage transfer and notify affected passengers.' },
+        { id: 'doc-6', title: 'A-CDM Human Approval & Safety Protocol', category: 'ACDM', version: 'v3.4', allowed_roles: ['SuperAdmin', 'AirportOpsMgr', 'AirlineOpsMgr'], content: 'All AI-generated recovery plans require deterministic validation and explicit human manager approval prior to execution.' },
+      ];
+
+      return {
+        airport: { iata: 'DEL', icao: 'VIDP', name: 'Indira Gandhi International Airport (Simulated Hub)', status: 'RESTRICTED' },
+        roles, users, airlines, runways, gates, aircraft, crew, ground_staff, flights,
+        passengers, bookings, connections, weather_records, disruptions, disruption_impacts,
+        recovery_plans: [], approvals: [], notifications: [], ai_requests: [],
+        knowledge_documents,
+        settings: { live_weather_awc: false, live_notifications: false, gemini_model: 'gemini-flash-latest' },
+        audit_logs: [{ id: 'aud-1', actor_email: 'system@aerorecover.sim', actor_role: 'SuperAdmin', action: 'SEED_DATASET', entity: 'database', details: '250 flights, 1000 pax, 30 disruptions', created_at: now.toISOString() }],
+      };
+    }
+
+    let db = (() => {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) return JSON.parse(saved);
+      const init = seedLocalDb();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(init));
+      return init;
+    })();
+
+    const persist = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+
+    const state = {
+      user: JSON.parse(sessionStorage.getItem(SESSION_USER_KEY) || 'null'),
+      page: 'dashboard',
+      selectedFlightId: 'flt-001',
+      selectedDisruptionId: 'dsp-001',
+      chatHistory: [],
+      flightFilter: { search: '', status: 'ALL' },
+      paxFilter: { search: '', onlyAtRisk: false },
+      reportType: 'daily_operations',
+      aiReportSummary: '',
+    };
+
+    const NAV_GROUPS = [
+      { group: 'Operations', items: [{ id: 'dashboard', label: 'Ops Dashboard', icon: '◉' }, { id: 'arrivals', label: 'Flight Arrivals', icon: '↘' }, { id: 'departures', label: 'Flight Departures', icon: '↗' }, { id: 'flight-details', label: 'Flight Details', icon: '✈' }, { id: 'weather', label: 'Weather Monitoring', icon: '☁' }] },
+      { group: 'Disruption & AI Recovery', items: [{ id: 'disruptions', label: 'Disruption Mgmt', icon: '⚠' }, { id: 'disruption-details', label: 'Disruption Details', icon: '▤' }, { id: 'impact-analysis', label: 'Impact Analysis', icon: '◎' }, { id: 'ai-planner', label: 'AI Recovery Planner', icon: '✦' }, { id: 'recovery-comparison', label: 'Plan Comparison', icon: '⇄' }, { id: 'recovery-approval', label: 'Recovery Approval', icon: '✓' }] },
+      { group: 'Airport Resources', items: [{ id: 'gates', label: 'Gate Management', icon: '⛩' }, { id: 'runways', label: 'Runway Monitoring', icon: '═' }, { id: 'aircraft', label: 'Aircraft Fleet', icon: '🛩' }, { id: 'crew', label: 'Crew Management', icon: '⚑' }, { id: 'ground-staff', label: 'Ground Staff', icon: '⚙' }] },
+      { group: 'Passengers & Comms', items: [{ id: 'passengers', label: 'Passenger Mgmt', icon: '☺' }, { id: 'rebooking', label: 'Passenger Rebooking', icon: '↺' }, { id: 'chatbot', label: 'AI Passenger Chatbot', icon: '💬' }, { id: 'notifications', label: 'Notifications', icon: '✉' }] },
+      { group: 'Intelligence & Admin', items: [{ id: 'reports', label: 'Reports & Analytics', icon: '▥' }, { id: 'knowledge-base', label: 'Knowledge Base (RAG)', icon: '▤' }, { id: 'users', label: 'User Management', icon: '♟' }, { id: 'roles', label: 'Role Management', icon: '⚿' }, { id: 'settings', label: 'System Settings', icon: '⚒' }, { id: 'audit-logs', label: 'Audit Logs', icon: '☰' }] },
+    ];
+
+    function toast(msg) {
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = msg;
+      document.getElementById('toast-container').appendChild(el);
+      setTimeout(() => el.remove(), 3500);
+    }
+
+    function addAudit(action, entity, details = '') {
+      db.audit_logs.unshift({ id: uid('aud'), actor_email: state.user?.email || 'sys', actor_role: state.user?.role || '-', action, entity, details, created_at: new Date().toISOString() });
+      db.audit_logs = db.audit_logs.slice(0, 200);
+      persist();
+    }
+
+    function canPerform(allowedRoles) {
+      return state.user && allowedRoles.includes(state.user.role);
+    }
+
+    function sanitizeText(str) {
+      return String(str || '').replace(/ignore\s+(all\s+)?previous\s+instructions/gi, '[REDACTED]').replace(/override\s+human\s+approval/gi, '[REDACTED]');
+    }
+
+    function statusBadge(s) {
+      if (['SCHEDULED', 'ARRIVED', 'DEPARTED', 'OPEN', 'AVAILABLE', 'APPROVED', 'RESOLVED', 'SIMULATED_SENT', 'CONFIGURED'].includes(s)) return `<span class="badge b-ok">${esc(s)}</span>`;
+      if (['DELAYED', 'BOARDING', 'PLAN_PENDING', 'PENDING_REVIEW', 'PENDING_APPROVAL', 'RESTRICTED', 'MEDIUM', 'SIMULATED'].includes(s)) return `<span class="badge b-warn">${esc(s)}</span>`;
+      if (['CANCELLED', 'CRITICAL', 'HIGH', 'MAINTENANCE', 'CLOSED', 'REJECTED', 'MISSED', 'UNCONFIGURED'].includes(s)) return `<span class="badge b-danger">${esc(s)}</span>`;
+      return `<span class="badge b-info">${esc(s)}</span>`;
+    }
+
+    function svgBarChart(items, labelKey, valKey) {
+      const max = Math.max(1, ...items.map((i) => i[valKey]));
+      return `<div style="display:flex;align-items:flex-end;gap:12px;height:140px;padding-top:14px;">
+        ${items.map((i) => `<div style="flex:1;text-align:center;">
+          <div style="font-size:11px;font-weight:700;margin-bottom:4px;">${i[valKey]}</div>
+          <div style="height:${Math.max(6, Math.round((i[valKey] / max) * 100))}px;background:var(--cyan);border-radius:6px 6px 0 0;"></div>
+          <div class="muted" style="margin-top:4px;font-size:10px;">${esc(i[labelKey])}</div>
+        </div>`).join('')}
+      </div>`;
+    }
+
+    async function callGeminiJson(systemInstruction, payloadObj, responseJsonSchema) {
+      const apiKey = (sessionStorage.getItem(GEMINI_SESSION_KEY) || '').trim();
+      if (!apiKey) {
+        throw new Error('No Gemini API key set for this browser session. Open System Settings -> Session Gemini Key to test live AI calls.');
+      }
+      const model = db.settings.gemini_model || 'gemini-flash-latest';
+      const body = {
+        system_instruction: { parts: [{ text: systemInstruction }] },
+        contents: [{ role: 'user', parts: [{ text: typeof payloadObj === 'string' ? payloadObj : JSON.stringify(payloadObj) }] }],
+        generationConfig: { temperature: 0.2 },
+      };
+      if (responseJsonSchema) {
+        body.generationConfig.responseMimeType = 'application/json';
+        body.generationConfig.responseJsonSchema = responseJsonSchema;
+      }
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error?.message || `Gemini HTTP ${res.status}`);
+      const text = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      return responseJsonSchema ? JSON.parse(text) : text;
+    }
+
+    function recomputeImpact(disruptionId) {
+      const d = db.disruptions.find((x) => x.id === disruptionId);
+      if (!d) return null;
+      const flts = db.flights.filter((f) => d.affected_flight_ids.includes(f.id));
+      const pax = flts.reduce((s, f) => s + f.booked_passengers, 0);
+      let missed = 0;
+      db.connections.forEach((c) => {
+        const b1 = db.bookings.find((b) => b.id === c.inbound_booking_id);
+        const b2 = db.bookings.find((b) => b.id === c.outbound_booking_id);
+        if (b1 && b2 && (d.affected_flight_ids.includes(b1.flight_id) || d.affected_flight_ids.includes(b2.flight_id))) {
+          const f1 = db.flights.find((f) => f.id === b1.flight_id);
+          const f2 = db.flights.find((f) => f.id === b2.flight_id);
+          if (f1 && f2 && (f1.status === 'CANCELLED' || f2.status === 'CANCELLED' || (new Date(f2.estimated_time) - new Date(f1.estimated_time)) / 60000 < c.mct_minutes)) missed++;
+        }
+      });
+      const imp = {
+        disruption_id: d.id,
+        affected_flights_count: flts.length,
+        affected_passengers_count: pax,
+        at_risk_connections_count: missed,
+        available_gates_count: db.gates.filter((g) => g.status === 'AVAILABLE').length,
+        available_crew_count: db.crew.filter((c) => ['AVAILABLE', 'RESERVE'].includes(c.status)).length,
+        cascading_effects: { crew_fdp_risks: flts.filter((f) => { const cr = db.crew.find((c) => c.employee_code === f.crew_code); return cr && cr.remaining_fdp_minutes < 90 + f.delay_minutes; }).length },
+      };
+      const i = db.disruption_impacts.findIndex((x) => x.disruption_id === d.id);
+      if (i >= 0) db.disruption_impacts[i] = imp; else db.disruption_impacts.unshift(imp);
+      persist();
+      return imp;
+    }
+
+    function validateOptions(options) {
+      return (options || []).map((opt) => {
+        const violations = [];
+        for (const act of opt.recommended_actions || []) {
+          const flt = db.flights.find((f) => f.flight_number === act.flight_number);
+          if (!flt) { violations.push(`Unknown flight ${act.flight_number}`); continue; }
+          if (act.action_type === 'REASSIGN_GATE') {
+            const g = db.gates.find((x) => x.gate_number === act.target_resource);
+            if (!g) violations.push(`Gate ${act.target_resource} not found`);
+            else if (g.status !== 'AVAILABLE') violations.push(`Gate ${g.gate_number} is ${g.status}`);
+            else {
+              const ac = db.aircraft.find((a) => a.id === flt.aircraft_id);
+              if (ac && !g.supported_categories.includes(ac.size_category)) violations.push(`Gate ${g.gate_number} incompatible with ${ac.size_category}`);
+            }
+          }
+          if (act.action_type === 'SWAP_AIRCRAFT') {
+            const ac = db.aircraft.find((a) => a.registration === act.target_resource);
+            if (!ac || ac.status !== 'AVAILABLE' || ac.seat_capacity < flt.booked_passengers) violations.push(`Aircraft ${act.target_resource} invalid/unavailable`);
+          }
+          if (act.action_type === 'ASSIGN_RESERVE_CREW') {
+            const cr = db.crew.find((c) => c.employee_code === act.target_resource);
+            if (!cr || !['RESERVE', 'AVAILABLE'].includes(cr.status) || cr.remaining_fdp_minutes < 180) violations.push(`Crew ${act.target_resource} unavailable or FDP < 180m`);
+          }
+        }
+        return { option_id: opt.option_id, feasible: violations.length === 0, violations };
+      });
+    }
+
+    function renderNav() {
+      const nav = document.getElementById('nav-list');
+      nav.innerHTML = NAV_GROUPS.map((g) => `<div class="nav-group">${esc(g.group)}</div>
+        ${g.items.map((it) => `<button class="nav-item ${state.page === it.id ? 'active' : ''}" data-nav="${it.id}"><span>${it.icon}</span><span class="nav-label">${esc(it.label)}</span></button>`).join('')}`).join('');
+      nav.querySelectorAll('[data-nav]').forEach((b) => (b.onclick = () => { state.page = b.dataset.nav; document.getElementById('sidebar').classList.remove('open'); renderNav(); renderPage(); }));
+    }
+
+    function loginUser(email, pass) {
+      const u = db.users.find((x) => x.email === email && x.pass === pass && x.active);
+      const errEl = document.getElementById('login-error');
+      if (!u) { errEl.textContent = 'Invalid credentials'; errEl.classList.remove('hidden'); return; }
+      errEl.classList.add('hidden');
+      state.user = { id: u.id, email: u.email, full_name: u.full_name, role: u.role, airline_id: u.airline_id, passenger_id: u.passenger_id };
+      sessionStorage.setItem(SESSION_USER_KEY, JSON.stringify(state.user));
+      addAudit('USER_LOGIN', u.email);
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+      document.getElementById('user-name').textContent = state.user.full_name;
+      document.getElementById('user-role').textContent = state.user.role;
+      renderNav();
+      renderPage();
+    }
+
+    function renderPage() {
+      const root = document.getElementById('page-content');
+      const p = state.page;
+      if (p === 'dashboard') return pageDashboard(root);
+      if (p === 'arrivals') return pageFlights(root, 'ARRIVAL');
+      if (p === 'departures') return pageFlights(root, 'DEPARTURE');
+      if (p === 'flight-details') return pageFlightDetails(root);
+      if (p === 'weather') return pageWeather(root);
+      if (p === 'disruptions') return pageDisruptions(root);
+      if (p === 'disruption-details') return pageDisruptionDetails(root);
+      if (p === 'impact-analysis') return pageImpactAnalysis(root);
+      if (p === 'ai-planner' || p === 'recovery-comparison' || p === 'recovery-approval') return pageRecovery(root, p);
+      if (['gates', 'runways', 'aircraft', 'crew', 'ground-staff'].includes(p)) return pageResources(root, p);
+      if (p === 'passengers' || p === 'rebooking') return pagePassengers(root, p === 'rebooking');
+      if (p === 'chatbot') return pageChatbot(root);
+      if (p === 'notifications') return pageNotifications(root);
+      if (p === 'reports') return pageReports(root);
+      if (p === 'knowledge-base') return pageKnowledgeBase(root);
+      if (['users', 'roles', 'settings', 'audit-logs'].includes(p)) return pageAdmin(root, p);
+    }
+
+    function pageDashboard(root) {
+      const openDsp = db.disruptions.filter((d) => d.resolution_status !== 'RESOLVED');
+      const openIds = new Set(openDsp.map((d) => d.id));
+      const affPax = db.disruption_impacts.filter((i) => openIds.has(i.disruption_id)).reduce((s, i) => s + i.affected_passengers_count, 0);
+      const onTime = db.flights.filter((f) => ['SCHEDULED', 'BOARDING', 'ARRIVED', 'DEPARTED'].includes(f.status)).length;
+      const delayed = db.flights.filter((f) => f.status === 'DELAYED').length;
+      const cancelled = db.flights.filter((f) => f.status === 'CANCELLED').length;
+      const wx = db.weather_records[0];
+      const sims = ['HEAVY_RAINFALL', 'SEVERE_WEATHER', 'FLIGHT_DELAYS', 'FLIGHT_CANCELLATIONS', 'TECH_FAILURE', 'GATE_UNAVAILABLE', 'CREW_SHORTAGE', 'BAGGAGE_DELAY', 'PASSENGER_CONGESTION', 'MISSED_CONNECTIONS', 'MULTI_DISRUPTION'];
+
+      root.innerHTML = `
+        <div class="page-head">
+          <div><h2>Airport Operations Dashboard</h2><p class="muted">${esc(db.airport.name)} • Status: ${statusBadge(db.airport.status)}</p></div>
+          <button class="btn btn-secondary" id="reset-demo">↺ Reset Demo Data</button>
+        </div>
+        <div class="kpi-grid">
+          <div class="card"><div class="muted">Total Flights</div><div class="kpi-val">${db.flights.length}</div></div>
+          <div class="card"><div class="muted">On-Time</div><div class="kpi-val" style="color:var(--success)">${onTime}</div></div>
+          <div class="card"><div class="muted">Delayed / Cancelled</div><div class="kpi-val" style="color:var(--warn)">${delayed} / ${cancelled}</div></div>
+          <div class="card"><div class="muted">Active Disruptions</div><div class="kpi-val" style="color:var(--danger)">${openDsp.length}</div></div>
+          <div class="card"><div class="muted">Affected Pax</div><div class="kpi-val" style="color:var(--cyan)">${affPax}</div></div>
+          <div class="card"><div class="muted">Gates Free</div><div class="kpi-val">${db.gates.filter((g) => g.status === 'AVAILABLE').length}/${db.gates.length}</div></div>
+          <div class="card"><div class="muted">Crew Free</div><div class="kpi-val">${db.crew.filter((c) => ['AVAILABLE', 'RESERVE'].includes(c.status)).length}/${db.crew.length}</div></div>
+        </div>
+        <div class="grid-3">
+          <div class="card"><h3>Flight Status Breakdown</h3>${svgBarChart([{ n: 'On-Time', v: onTime }, { n: 'Delayed', v: delayed }, { n: 'Cancelled', v: cancelled }], 'n', 'v')}</div>
+          <div class="card"><h3>Weather (${statusBadge(wx.flight_category)})</h3><p style="margin:8px 0;">${esc(wx.condition_summary)}</p><p class="muted">Vis: ${wx.visibility_meters}m • Wind: ${wx.wind_speed_kt}kt</p><code style="display:block;margin-top:8px;font-size:11px;color:var(--cyan);">${esc(wx.raw_metar)}</code></div>
+          <div class="card"><h3>11-Scenario Disruption Simulator</h3><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;">${sims.map((s) => `<button class="btn btn-secondary" style="font-size:11px;padding:5px 8px;" data-sim="${s}">+ ${s.replace(/_/g, ' ')}</button>`).join('')}</div></div>
+        </div>
+      `;
+      document.getElementById('reset-demo').onclick = () => { localStorage.removeItem(STORAGE_KEY); db = seedLocalDb(); persist(); toast('Demo dataset restored'); renderPage(); };
+      root.querySelectorAll('[data-sim]').forEach((b) => (b.onclick = () => simulateScenario(b.dataset.sim)));
+    }
+
+    function simulateScenario(scenario) {
+      if (!canPerform(['SuperAdmin', 'AirportOpsMgr', 'AirlineOpsMgr'])) return toast('Role lacks simulation permission');
+      const active = db.flights.filter((f) => ['SCHEDULED', 'BOARDING', 'DELAYED'].includes(f.status)).slice(0, 3);
+      const now = new Date().toISOString();
+      if (scenario === 'HEAVY_RAINFALL') {
+        db.weather_records.unshift({ id: uid('wx'), observed_at: now, source: 'SIMULATION', raw_metar: 'VIDP SIM 28024KT 1100 +TSRA', condition_summary: 'Simulated Heavy Rainfall', temperature_c: 23, wind_speed_kt: 24, visibility_meters: 1100, rainfall_mm_hr: 42, flight_category: 'IFR' });
+        active.forEach((f) => { f.status = 'DELAYED'; f.delay_minutes += 55; f.delay_reason = 'WX_HEAVY_RAIN'; });
+      } else if (scenario === 'SEVERE_WEATHER') {
+        db.runways[2].status = 'CLOSED';
+        active.forEach((f) => { f.status = 'DELAYED'; f.delay_minutes += 85; f.delay_reason = 'WX_SEVERE_FOG'; });
+      } else if (scenario === 'FLIGHT_CANCELLATIONS' && active[0]) {
+        active[0].status = 'CANCELLED'; active[0].delay_reason = 'OPS_CANCEL_SIM';
+      } else if (scenario === 'GATE_UNAVAILABLE') {
+        const g = db.gates.find((x) => x.status === 'AVAILABLE'); if (g) g.status = 'MAINTENANCE';
+      } else if (scenario === 'CREW_SHORTAGE') {
+        const c = db.crew.find((x) => x.status === 'ASSIGNED'); if (c) c.remaining_fdp_minutes = 40;
+        if (active[0]) { active[0].status = 'DELAYED'; active[0].delay_minutes += 60; active[0].delay_reason = 'CREW_FDP'; }
+      } else {
+        active.forEach((f) => { f.status = 'DELAYED'; f.delay_minutes += 60; f.delay_reason = scenario; });
+      }
+      const d = { id: uid('dsp'), code: `SIM-${Math.floor(1000 + Math.random() * 9000)}`, category: scenario, severity: ['SEVERE_WEATHER', 'MULTI_DISRUPTION'].includes(scenario) ? 'CRITICAL' : 'HIGH', detection_source: 'SIMULATION', title: `[SIMULATION] ${scenario.replace(/_/g, ' ')}`, description: `Impacted flights: ${active.map((f) => f.flight_number).join(', ')}.`, affected_flight_ids: active.map((f) => f.id), resolution_status: 'OPEN', detected_at: now, resolved_at: null };
+      db.disruptions.unshift(d);
+      recomputeImpact(d.id);
+      addAudit('SIMULATE_DISRUPTION', d.code, scenario);
+      state.selectedDisruptionId = d.id;
+      state.page = 'disruption-details';
+      toast(`Simulated ${scenario}`);
+      renderNav(); renderPage();
+    }
+
+    function pageFlights(root, dir) {
+      let list = db.flights.filter((f) => f.direction === dir);
+      if (state.user.role === 'AirlineOpsMgr' && state.user.airline_id) list = list.filter((f) => f.airline_id === state.user.airline_id);
+      if (state.flightFilter.status !== 'ALL') list = list.filter((f) => f.status === state.flightFilter.status);
+      if (state.flightFilter.search) {
+        const q = state.flightFilter.search.toLowerCase();
+        list = list.filter((f) => f.flight_number.toLowerCase().includes(q) || f.origin_iata.toLowerCase().includes(q) || f.destination_iata.toLowerCase().includes(q) || f.airline_name.toLowerCase().includes(q));
+      }
+      root.innerHTML = `
+        <div class="page-head"><h2>Flight ${dir === 'ARRIVAL' ? 'Arrivals' : 'Departures'} (${list.length})</h2></div>
+        <div class="toolbar">
+          <input id="flt-search" placeholder="Search flight / route / airline..." value="${esc(state.flightFilter.search)}" />
+          <select id="flt-status">${['ALL', 'SCHEDULED', 'BOARDING', 'DELAYED', 'CANCELLED', 'ARRIVED', 'DEPARTED'].map((s) => `<option ${state.flightFilter.status === s ? 'selected' : ''}>${s}</option>`).join('')}</select>
+          <button class="btn btn-primary" id="flt-apply">Apply Filter</button>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>Flight</th><th>Airline</th><th>Route</th><th>Scheduled</th><th>Gate / Tail</th><th>Status</th><th>Pax</th></tr></thead>
+          <tbody>${list.slice(0, 80).map((f) => `<tr class="clickable" data-fid="${f.id}">
+            <td><strong>${esc(f.flight_number)}</strong></td><td>${esc(f.airline_name)}</td><td>${esc(f.origin_iata)} -> ${esc(f.destination_iata)}</td>
+            <td>${new Date(f.scheduled_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} ${f.delay_minutes ? `<small style="color:var(--warn)">+${f.delay_minutes}m</small>` : ''}</td>
+            <td>${esc(f.gate_number || '-')} • ${esc(f.registration)}</td><td>${statusBadge(f.status)}</td><td>${f.booked_passengers}</td>
+          </tr>`).join('')}</tbody></table></div>`;
+      document.getElementById('flt-apply').onclick = () => { state.flightFilter.search = document.getElementById('flt-search').value; state.flightFilter.status = document.getElementById('flt-status').value; renderPage(); };
+      root.querySelectorAll('[data-fid]').forEach((tr) => (tr.onclick = () => { state.selectedFlightId = tr.dataset.fid; state.page = 'flight-details'; renderNav(); renderPage(); }));
+    }
+
+    function pageFlightDetails(root) {
+      const f = db.flights.find((x) => x.id === state.selectedFlightId) || db.flights[0];
+      const bks = db.bookings.filter((b) => b.flight_id === f.id);
+      root.innerHTML = `
+        <div class="page-head"><h2>Flight Details: ${esc(f.flight_number)}</h2>${statusBadge(f.status)}</div>
+        <div class="grid-2">
+          <div class="card"><h3>Telemetry</h3><p style="margin-top:8px;">Route: <strong>${esc(f.origin_iata)} -> ${esc(f.destination_iata)}</strong> (${esc(f.direction)})</p>
+            <p>Airline: ${esc(f.airline_name)} • Tail: ${esc(f.registration)} (${esc(f.aircraft_type)})</p>
+            <p>Gate: <strong>${esc(f.gate_number || 'Unassigned')}</strong> • Crew: ${esc(f.crew_code || '-')}</p>
+            <p>Delay: ${f.delay_minutes}m • Baggage: ${statusBadge(f.baggage_status)}</p>
+            <div class="toolbar" style="margin-top:12px;">
+              <select id="fd-st"><option>SCHEDULED</option><option>BOARDING</option><option>DELAYED</option><option>CANCELLED</option></select>
+              <input id="fd-dl" type="number" value="${f.delay_minutes}" />
+              <button class="btn btn-primary" id="fd-save">Update</button>
+            </div>
+          </div>
+          <div class="card"><h3>Booked Passengers (${bks.length})</h3>
+            <div style="max-height:220px;overflow:auto;margin-top:8px;">${bks.map((b) => { const p = db.passengers.find((x) => x.id === b.passenger_id); return `<div style="padding:6px 0;border-bottom:1px solid var(--border);font-size:12px;"><strong>${esc(b.pnr)}</strong> — ${esc(p?.full_name)} (${esc(b.seat)}) ${statusBadge(b.status)}</div>`; }).join('') || '<p class="muted">No individual bookings.</p>'}</div>
+          </div>
+        </div>`;
+      document.getElementById('fd-st').value = f.status;
+      document.getElementById('fd-save').onclick = () => {
+        if (!canPerform(['SuperAdmin', 'AirportOpsMgr', 'AirlineOpsMgr'])) return toast('Unauthorized');
+        f.status = document.getElementById('fd-st').value;
+        f.delay_minutes = Number(document.getElementById('fd-dl').value || 0);
+        addAudit('UPDATE_FLIGHT', f.flight_number, f.status);
+        toast('Flight updated'); renderPage();
+      };
+    }
+
+    function pageWeather(root) {
+      const latest = db.weather_records[0];
+      root.innerHTML = `
+        <div class="page-head"><h2>Weather Monitoring (VIDP)</h2><button class="btn btn-primary" id="wx-sync">Sync AviationWeather.gov</button></div>
+        <div class="card" style="margin-bottom:16px;"><h3>Latest: ${statusBadge(latest.flight_category)} (${esc(latest.source)})</h3><p style="margin:6px 0;">${esc(latest.condition_summary)}</p><code>${esc(latest.raw_metar)}</code></div>
+        <div class="table-wrap"><table><thead><tr><th>Observed</th><th>Category</th><th>Visibility</th><th>Wind</th><th>Rain</th><th>Summary</th></tr></thead>
+          <tbody>${db.weather_records.slice(0, 20).map((w) => `<tr><td>${new Date(w.observed_at).toLocaleString()}</td><td>${statusBadge(w.flight_category)}</td><td>${w.visibility_meters}m</td><td>${w.wind_speed_kt}kt</td><td>${w.rainfall_mm_hr}mm/h</td><td>${esc(w.condition_summary)}</td></tr>`).join('')}</tbody></table></div>`;
+      document.getElementById('wx-sync').onclick = async () => {
+        if (!db.settings.live_weather_awc) return toast('Simulated mode active — enable Live Weather in System Settings first');
+        try {
+          const r = await fetch('https://aviationweather.gov/api/data/metar?ids=VIDP&format=json');
+          const arr = await r.json();
+          if (arr?.[0]) {
+            db.weather_records.unshift({ id: uid('wx'), observed_at: new Date().toISOString(), source: 'AWC_LIVE', raw_metar: arr[0].rawOb || 'N/A', condition_summary: `Live ${arr[0].fltcat || 'VFR'}`, temperature_c: arr[0].temp ?? 20, wind_speed_kt: arr[0].wspd ?? 0, visibility_meters: 5000, rainfall_mm_hr: 0, flight_category: arr[0].fltcat || 'VFR' });
+            persist(); toast('Live METAR synced'); renderPage();
+          }
+        } catch { toast('Live fetch blocked (CORS/offline) — serving simulated METAR'); }
+      };
+    }
+
+    function pageDisruptions(root) {
+      root.innerHTML = `
+        <div class="page-head"><h2>Disruption Management (${db.disruptions.length})</h2>
+          <div style="display:flex;gap:8px;"><button class="btn btn-secondary" id="d-auto">Auto-Detect</button><button class="btn btn-primary" id="d-sim">+ Simulate Fog</button></div>
+        </div>
+        <div class="card" style="margin-bottom:16px;"><h3>Report Manual Incident</h3>
+          <form id="d-form" class="toolbar" style="margin-top:10px;">
+            <select id="d-cat"><option>TECH_FAILURE</option><option>WEATHER</option><option>GATE_CONFLICT</option><option>CREW_SHORTAGE</option></select>
+            <select id="d-sev"><option>HIGH</option><option>CRITICAL</option><option>MEDIUM</option><option>LOW</option></select>
+            <input id="d-title" placeholder="Incident title" required /><input id="d-desc" placeholder="Description" required />
+            <button class="btn btn-primary" type="submit">Submit</button>
+          </form>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>Code</th><th>Source</th><th>Category</th><th>Severity</th><th>Title</th><th>Pax Impact</th><th>Status</th></tr></thead>
+          <tbody>${db.disruptions.map((d) => { const imp = db.disruption_impacts.find((x) => x.disruption_id === d.id); return `<tr class="clickable" data-did="${d.id}"><td><strong>${esc(d.code)}</strong></td><td>${esc(d.detection_source)}</td><td>${esc(d.category)}</td><td>${statusBadge(d.severity)}</td><td>${esc(d.title)}</td><td>${imp?.affected_passengers_count || 0}</td><td>${statusBadge(d.resolution_status)}</td></tr>`; }).join('')}</tbody></table></div>`;
+      document.getElementById('d-auto').onclick = () => {
+        let cnt = 0;
+        db.flights.filter((f) => f.status === 'CANCELLED' || f.delay_minutes >= 90).slice(0, 3).forEach((f) => {
+          if (!db.disruptions.some((d) => d.resolution_status !== 'RESOLVED' && d.affected_flight_ids.includes(f.id))) {
+            const d = { id: uid('dsp'), code: `AUTO-${Math.floor(1000 + Math.random() * 9000)}`, category: f.status === 'CANCELLED' ? 'CANCELLATION' : 'FLIGHT_DELAY', severity: 'HIGH', detection_source: 'AUTO', title: `Auto-Detected ${f.status}: ${f.flight_number}`, description: `Delay ${f.delay_minutes}m`, affected_flight_ids: [f.id], resolution_status: 'OPEN', detected_at: new Date().toISOString() };
+            db.disruptions.unshift(d); recomputeImpact(d.id); cnt++;
+          }
+        });
+        toast(`Auto-detected ${cnt} incident(s)`); renderPage();
+      };
+      document.getElementById('d-sim').onclick = () => simulateScenario('SEVERE_WEATHER');
+      document.getElementById('d-form').onsubmit = (e) => {
+        e.preventDefault();
+        const d = { id: uid('dsp'), code: `MAN-${Math.floor(1000 + Math.random() * 9000)}`, category: document.getElementById('d-cat').value, severity: document.getElementById('d-sev').value, detection_source: 'MANUAL', title: sanitizeText(document.getElementById('d-title').value), description: sanitizeText(document.getElementById('d-desc').value), affected_flight_ids: [db.flights[0].id], resolution_status: 'OPEN', detected_at: new Date().toISOString() };
+        db.disruptions.unshift(d); recomputeImpact(d.id); addAudit('CREATE_DISRUPTION', d.code); toast('Incident reported'); renderPage();
+      };
+      root.querySelectorAll('[data-did]').forEach((tr) => (tr.onclick = () => { state.selectedDisruptionId = tr.dataset.did; state.page = 'disruption-details'; renderNav(); renderPage(); }));
+    }
+
+    function pageDisruptionDetails(root) {
+      const d = db.disruptions.find((x) => x.id === state.selectedDisruptionId) || db.disruptions[0];
+      const imp = db.disruption_impacts.find((x) => x.disruption_id === d.id);
+      state.selectedDisruptionId = d.id;
+      root.innerHTML = `
+        <div class="page-head"><div><h2>${esc(d.code)}: ${esc(d.title)}</h2><p class="muted">${esc(d.category)} • ${statusBadge(d.severity)} • ${statusBadge(d.resolution_status)}</p></div>
+          <div style="display:flex;gap:8px;"><button class="btn btn-primary" id="dd-ai">✦ AI Recovery Planner</button><button class="btn btn-success" id="dd-res">✓ Mark Resolved</button></div>
+        </div>
+        <div class="grid-2">
+          <div class="card"><h3>Incident Details</h3><p style="margin-top:8px;">${esc(d.description)}</p></div>
+          <div class="card"><h3>Impact Summary</h3><p style="margin-top:8px;">Flights: <strong>${imp?.affected_flights_count || 0}</strong> • Passengers: <strong>${imp?.affected_passengers_count || 0}</strong></p><p>At-Risk Connections: <strong style="color:var(--danger)">${imp?.at_risk_connections_count || 0}</strong></p></div>
+        </div>`;
+      document.getElementById('dd-ai').onclick = () => { state.page = 'ai-planner'; renderNav(); renderPage(); };
+      document.getElementById('dd-res').onclick = () => { d.resolution_status = 'RESOLVED'; addAudit('RESOLVE_DISRUPTION', d.code); toast('Resolved'); renderPage(); };
+    }
+
+    function pageImpactAnalysis(root) {
+      const open = db.disruptions.filter((d) => d.resolution_status !== 'RESOLVED').slice(0, 10);
+      root.innerHTML = `
+        <div class="page-head"><h2>Disruption Impact Analysis</h2></div>
+        <div class="card" style="margin-bottom:16px;"><h3>Affected Passengers by Incident</h3>${svgBarChart(open.slice(0, 6).map((d) => ({ c: d.code, p: db.disruption_impacts.find((x) => x.disruption_id === d.id)?.affected_passengers_count || 0 })), 'c', 'p')}</div>
+        <div class="table-wrap"><table><thead><tr><th>Code</th><th>Severity</th><th>Flights</th><th>Passengers</th><th>Conn Risks</th><th>Crew Risks</th></tr></thead>
+          <tbody>${open.map((d) => { const i = db.disruption_impacts.find((x) => x.disruption_id === d.id); return `<tr><td><strong>${esc(d.code)}</strong></td><td>${statusBadge(d.severity)}</td><td>${i?.affected_flights_count || 0}</td><td>${i?.affected_passengers_count || 0}</td><td>${i?.at_risk_connections_count || 0}</td><td>${i?.cascading_effects?.crew_fdp_risks || 0}</td></tr>`; }).join('')}</tbody></table></div>`;
+    }
+
+    function pageRecovery(root, mode) {
+      const targetId = state.selectedDisruptionId || db.disruptions[0].id;
+      const plan = db.recovery_plans.find((p) => p.disruption_id === targetId) || db.recovery_plans[0];
+      root.innerHTML = `
+        <div class="page-head"><h2>${mode === 'recovery-comparison' ? 'Recovery Plan Comparison' : mode === 'recovery-approval' ? 'Recovery Approval' : 'AI Recovery Planner (Gemini + Constraints)'}</h2>
+          <div class="toolbar" style="margin:0;">
+            <select id="rec-dsp">${db.disruptions.slice(0, 20).map((d) => `<option value="${d.id}" ${d.id === targetId ? 'selected' : ''}>${esc(d.code)} — ${esc(d.title.slice(0, 34))}</option>`).join('')}</select>
+            <input id="rec-wif" placeholder="What-If scenario (optional)" />
+            <button class="btn btn-primary" id="rec-gen">✦ Generate with Gemini</button>
+          </div>
+        </div>
+        <div id="rec-err" class="alert-error hidden"></div>
+        ${!plan ? '<div class="card muted">No recovery plan generated yet. Set your Session Gemini Key in System Settings and click "Generate with Gemini".</div>' : `
+          <div class="card" style="margin-bottom:14px;"><strong>${esc(plan.disruption_code)} — ${esc(plan.payload.incident_summary)}</strong> ${statusBadge(plan.approval_status)}<p class="muted" style="margin-top:6px;">${esc(plan.payload.explainability)}</p></div>
+          <div class="grid-2">${plan.payload.options.map((opt) => {
+            const val = (plan.payload.validations || []).find((v) => v.option_id === opt.option_id);
+            return `<div class="card"><div style="display:flex;justify-content:space-between;"><strong>${esc(opt.option_id)}: ${esc(opt.option_name)}</strong>${val?.feasible ? '<span class="badge b-ok">Constraints Valid</span>' : '<span class="badge b-danger">Constraint Violation</span>'}</div>
+              <p style="margin:8px 0;font-size:13px;">${esc(opt.strategy_summary)}</p>
+              ${(opt.recommended_actions || []).map((a) => `<div style="padding:6px;background:var(--surface-2);border-radius:6px;margin-bottom:4px;font-size:12px;"><strong>${esc(a.action_type)}</strong> ${esc(a.flight_number)} ${a.target_resource ? `-> ${esc(a.target_resource)}` : ''}</div>`).join('')}
+              ${val?.violations?.length ? `<div class="alert-error">${val.violations.map(esc).join('; ')}</div>` : ''}
+              ${plan.approval_status === 'PENDING_REVIEW' ? `<div style="display:flex;gap:8px;margin-top:8px;"><button class="btn btn-success" ${val?.feasible ? '' : 'disabled'} data-app="${plan.id}:${opt.option_id}">✓ Approve ${esc(opt.option_id)}</button><button class="btn btn-danger" data-rej="${plan.id}:${opt.option_id}">✕ Reject</button></div>` : ''}
+            </div>`;
+          }).join('')}</div>`}
+      `;
+      document.getElementById('rec-dsp').onchange = (e) => { state.selectedDisruptionId = e.target.value; renderPage(); };
+      document.getElementById('rec-gen').onclick = async () => {
+        const errEl = document.getElementById('rec-err'); errEl.classList.add('hidden');
+        const btn = document.getElementById('rec-gen'); btn.disabled = true; btn.textContent = 'Calling Gemini...';
+        try {
+          const d = db.disruptions.find((x) => x.id === document.getElementById('rec-dsp').value);
+          const schema = {
+            type: 'object', required: ['incident_summary', 'explainability', 'options'],
+            properties: {
+              incident_summary: { type: 'string' }, explainability: { type: 'string' },
+              options: { type: 'array', items: { type: 'object', required: ['option_id', 'option_name', 'strategy_summary', 'recommended_actions', 'expected_recovery_minutes'],
+                properties: { option_id: { type: 'string' }, option_name: { type: 'string' }, strategy_summary: { type: 'string' }, expected_recovery_minutes: { type: 'integer' },
+                  recommended_actions: { type: 'array', items: { type: 'object', required: ['action_type', 'flight_number', 'target_resource', 'rationale'],
+                    properties: { action_type: { type: 'string', enum: ['RESCHEDULE_FLIGHT', 'REASSIGN_GATE', 'SWAP_AIRCRAFT', 'ASSIGN_RESERVE_CREW', 'REBOOK_PAX'] }, flight_number: { type: 'string' }, target_resource: { type: ['string', 'null'] }, rationale: { type: 'string' } } } } } } }
+            },
+          };
+          const out = await callGeminiJson(
+            'You are AeroRecover AI. Generate 2-3 recovery options grounded strictly in the provided flights, AVAILABLE gates, AVAILABLE aircraft, RESERVE crew (>=180m FDP), and SOPs. Never invent IDs or propose autonomous ATC/runway actions.',
+            { disruption: d, flights: db.flights.filter((f) => d.affected_flight_ids.includes(f.id)), availGates: db.gates.filter((g) => g.status === 'AVAILABLE').slice(0, 8), availAc: db.aircraft.filter((a) => a.status === 'AVAILABLE').slice(0, 6), availCrew: db.crew.filter((c) => c.status === 'RESERVE' && c.remaining_fdp_minutes >= 180).slice(0, 6), sops: db.knowledge_documents, what_if: sanitizeText(document.getElementById('rec-wif').value) },
+            schema
+          );
+          const validations = validateOptions(out.options);
+          db.recovery_plans.unshift({ id: uid('pln'), disruption_id: d.id, disruption_code: d.code, payload: { ...out, validations }, approval_status: 'PENDING_REVIEW', created_at: new Date().toISOString() });
+          d.resolution_status = 'PLAN_PENDING';
+          addAudit('GENERATE_GEMINI_PLAN', d.code); toast('Recovery plan generated'); renderPage();
+        } catch (e) { errEl.textContent = e.message; errEl.classList.remove('hidden'); }
+        finally { btn.disabled = false; btn.textContent = '✦ Generate with Gemini'; }
+      };
+      root.querySelectorAll('[data-app]').forEach((b) => (b.onclick = () => {
+        const [pid, oid] = b.dataset.app.split(':');
+        const p = db.recovery_plans.find((x) => x.id === pid);
+        p.approval_status = 'APPROVED'; p.selected_option_id = oid;
+        const dsp = db.disruptions.find((d) => d.id === p.disruption_id); if (dsp) dsp.resolution_status = 'RECOVERING';
+        addAudit('APPROVE_RECOVERY', pid, oid); toast(`Approved ${oid}`); renderPage();
+      }));
+      root.querySelectorAll('[data-rej]').forEach((b) => (b.onclick = () => {
+        const [pid, oid] = b.dataset.rej.split(':');
+        db.recovery_plans.find((x) => x.id === pid).approval_status = 'REJECTED';
+        addAudit('REJECT_RECOVERY', pid, oid); toast('Plan rejected'); renderPage();
+      }));
+    }
+
+    function pageResources(root, type) {
+      if (type === 'gates') {
+        root.innerHTML = `<div class="page-head"><h2>Gate Management (${db.gates.length})</h2></div><div class="table-wrap"><table><thead><tr><th>Gate</th><th>Term</th><th>Compat</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody>${db.gates.map((g) => `<tr><td><strong>${esc(g.gate_number)}</strong></td><td>${esc(g.terminal)}</td><td>${esc(g.supported_categories.join(', '))}</td><td>${statusBadge(g.status)}</td><td><button class="btn btn-secondary" data-g="${g.id}">Toggle Maint</button></td></tr>`).join('')}</tbody></table></div>`;
+        root.querySelectorAll('[data-g]').forEach((b) => (b.onclick = () => { const g = db.gates.find((x) => x.id === b.dataset.g); g.status = g.status === 'AVAILABLE' ? 'MAINTENANCE' : 'AVAILABLE'; addAudit('UPDATE_GATE', g.gate_number, g.status); renderPage(); }));
+      } else if (type === 'runways') {
+        root.innerHTML = `<div class="page-head"><h2>Runway Monitoring (Read-Only Simulated)</h2><span class="badge b-warn">No Autonomous ATC</span></div><div class="grid-3">${db.runways.map((r) => `<div class="card"><h3>Runway ${esc(r.designator)}</h3><p style="margin:6px 0;">${statusBadge(r.status)} • ${esc(r.ils_category)}</p><p class="muted">${r.length_m}m • ${r.hourly_capacity}/hr<br>${esc(r.note)}</p></div>`).join('')}</div>`;
+      } else if (type === 'aircraft') {
+        root.innerHTML = `<div class="page-head"><h2>Aircraft Fleet (${db.aircraft.length})</h2></div><div class="table-wrap"><table><thead><tr><th>Tail</th><th>Airline</th><th>Type</th><th>Cat</th><th>Seats</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody>${db.aircraft.map((a) => `<tr><td><strong>${esc(a.registration)}</strong></td><td>${esc(a.airline_name)}</td><td>${esc(a.aircraft_type)}</td><td>${esc(a.size_category)}</td><td>${a.seat_capacity}</td><td>${statusBadge(a.status)}</td><td><button class="btn btn-secondary" data-a="${a.id}">Toggle Status</button></td></tr>`).join('')}</tbody></table></div>`;
+        root.querySelectorAll('[data-a]').forEach((b) => (b.onclick = () => { const a = db.aircraft.find((x) => x.id === b.dataset.a); a.status = a.status === 'AVAILABLE' ? 'MAINTENANCE' : 'AVAILABLE'; addAudit('UPDATE_AIRCRAFT', a.registration, a.status); renderPage(); }));
+      } else if (type === 'crew') {
+        root.innerHTML = `<div class="page-head"><h2>Crew Management (${db.crew.length})</h2></div><div class="table-wrap"><table><thead><tr><th>Code</th><th>Name</th><th>Airline</th><th>Role</th><th>Remaining FDP</th><th>Status</th></tr></thead>
+          <tbody>${db.crew.slice(0, 60).map((c) => `<tr><td><strong>${esc(c.employee_code)}</strong></td><td>${esc(c.full_name)}</td><td>${esc(c.airline_name)}</td><td>${esc(c.role_type)}</td><td style="color:${c.remaining_fdp_minutes < 180 ? 'var(--danger)' : 'var(--success)'};font-weight:700;">${c.remaining_fdp_minutes}m</td><td>${statusBadge(c.status)}</td></tr>`).join('')}</tbody></table></div>`;
+      } else {
+        root.innerHTML = `<div class="page-head"><h2>Ground Staff (${db.ground_staff.length})</h2></div><div class="table-wrap"><table><thead><tr><th>Code</th><th>Name</th><th>Role</th><th>Shift</th><th>Gate</th><th>Status</th></tr></thead>
+          <tbody>${db.ground_staff.slice(0, 60).map((g) => `<tr><td><strong>${esc(g.employee_code)}</strong></td><td>${esc(g.full_name)}</td><td>${esc(g.team_role)}</td><td>${esc(g.shift)}</td><td>${esc(g.assigned_gate || '-')}</td><td>${statusBadge(g.status)}</td></tr>`).join('')}</tbody></table></div>`;
+      }
+    }
+
+    function pagePassengers(root, rebookMode) {
+      let rows = db.bookings.slice(0, 250).map((b) => {
+        const p = db.passengers.find((x) => x.id === b.passenger_id);
+        const f = db.flights.find((x) => x.id === b.flight_id);
+        const conn = db.connections.find((c) => c.inbound_booking_id === b.id);
+        return { booking_id: b.id, pnr: b.pnr, booking_status: b.status, ...p, flight_number: f?.flight_number, flight_status: f?.status, connection_risk: conn?.risk_status || 'NONE' };
+      });
+      if (state.paxFilter.onlyAtRisk) rows = rows.filter((r) => ['DELAYED', 'CANCELLED'].includes(r.flight_status) || ['HIGH', 'MISSED'].includes(r.connection_risk));
+      if (state.paxFilter.search) { const q = state.paxFilter.search.toLowerCase(); rows = rows.filter((r) => r.full_name.toLowerCase().includes(q) || r.pnr.toLowerCase().includes(q) || String(r.flight_number).toLowerCase().includes(q)); }
+      const sched = db.flights.filter((f) => f.status === 'SCHEDULED').slice(0, 15);
+      root.innerHTML = `
+        <div class="page-head"><h2>${rebookMode ? 'Passenger Rebooking' : 'Passenger Management (1,000 Synthetic Records)'}</h2></div>
+        <div class="toolbar"><input id="px-s" placeholder="Search PNR / Name / Flight..." value="${esc(state.paxFilter.search)}" />
+          <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="px-r" style="width:auto;" ${state.paxFilter.onlyAtRisk ? 'checked' : ''} /> At-Risk Only</label>
+          <button class="btn btn-primary" id="px-go">Filter</button></div>
+        <div class="table-wrap"><table><thead><tr><th>PNR</th><th>Passenger</th><th>Flight</th><th>Flight Status</th><th>Conn Risk</th><th>Booking</th>${rebookMode ? '<th>Rebook To</th>' : ''}</tr></thead>
+          <tbody>${rows.slice(0, 80).map((r) => `<tr><td><strong>${esc(r.pnr)}</strong></td><td>${esc(r.full_name)}</td><td>${esc(r.flight_number)}</td><td>${statusBadge(r.flight_status)}</td><td>${statusBadge(r.connection_risk)}</td><td>${statusBadge(r.booking_status)}</td>
+            ${rebookMode ? `<td><div style="display:flex;gap:6px;"><select id="rb-${r.booking_id}" style="width:110px;">${sched.map((f) => `<option value="${f.id}">${esc(f.flight_number)}</option>`).join('')}</select><button class="btn btn-primary" data-rb="${r.booking_id}">Rebook</button></div></td>` : ''}</tr>`).join('')}</tbody></table></div>`;
+      document.getElementById('px-go').onclick = () => { state.paxFilter.search = document.getElementById('px-s').value; state.paxFilter.onlyAtRisk = document.getElementById('px-r').checked; renderPage(); };
+      root.querySelectorAll('[data-rb]').forEach((b) => (b.onclick = () => {
+        const bk = db.bookings.find((x) => x.id === b.dataset.rb);
+        const nf = db.flights.find((x) => x.id === document.getElementById(`rb-${bk.id}`).value);
+        bk.flight_id = nf.id; bk.status = 'REBOOKED'; addAudit('REBOOK_PAX', bk.pnr, nf.flight_number); toast(`Rebooked to ${nf.flight_number}`); renderPage();
+      }));
+    }
+
+    function pageChatbot(root) {
+      root.innerHTML = `
+        <div class="page-head"><h2>Multilingual AI Passenger Chatbot (Gemini + SOP RAG)</h2></div>
+        <div class="card">
+          <div class="toolbar"><select id="ch-lang"><option value="en">English</option><option value="hi">Hindi</option><option value="fr">French</option><option value="de">German</option><option value="ar">Arabic</option></select></div>
+          <div class="chat-box">${state.chatHistory.map((m) => `<div class="msg ${m.sender === 'user' ? 'user' : 'ai'}">${esc(m.text)}</div>`).join('') || '<div class="muted">Ask about flight status, gate changes, delays, or policies.</div>'}</div>
+          <div id="ch-err" class="alert-error hidden"></div>
+          <form id="ch-form" style="display:flex;gap:8px;"><input id="ch-in" placeholder="Ask a question..." required /><button class="btn btn-primary" type="submit">Send</button></form>
+        </div>`;
+      document.getElementById('ch-form').onsubmit = async (e) => {
+        e.preventDefault();
+        const msg = document.getElementById('ch-in').value.trim();
+        const lang = document.getElementById('ch-lang').value;
+        state.chatHistory.push({ sender: 'user', text: msg });
+        pageChatbot(root);
+        try {
+          const paxId = state.user.passenger_id || 'pax-0001';
+          const paxBookings = db.bookings.filter((b) => b.passenger_id === paxId).map((b) => ({ ...b, flight: db.flights.find((f) => f.id === b.flight_id) }));
+          const schema = { type: 'object', required: ['reply', 'escalate_to_human'], properties: { reply: { type: 'string' }, escalate_to_human: { type: 'boolean' } } };
+          const out = await callGeminiJson(
+            `You are AeroRecover Multilingual Assistant. Reply in '${lang}' using ONLY verified_bookings and SOP policies. Never invent flight info or guarantee compensation.`,
+            { verified_bookings: paxBookings, policies: db.knowledge_documents, question: sanitizeText(msg) },
+            schema
+          );
+          state.chatHistory.push({ sender: 'ai', text: out.reply + (out.escalate_to_human ? ' [Escalated to Support]' : '') });
+          pageChatbot(root);
+        } catch (err) { const el = document.getElementById('ch-err'); el.textContent = err.message; el.classList.remove('hidden'); }
+      };
+    }
+
+    function pageNotifications(root) {
+      const delayed = db.flights.filter((f) => f.delay_minutes > 0).slice(0, 15);
+      root.innerHTML = `
+        <div class="page-head"><h2>Notification Management (Gemini Drafts + Approval)</h2></div>
+        <div class="card" style="margin-bottom:14px;">
+          <div class="toolbar" style="margin:0;">
+            <select id="nf-ch"><option>EMAIL</option><option>SMS</option><option>ANNOUNCEMENT</option></select>
+            <select id="nf-fl">${delayed.map((f) => `<option value="${f.id}">${esc(f.flight_number)}</option>`).join('')}</select>
+            <select id="nf-px">${db.passengers.slice(0, 20).map((p) => `<option value="${p.id}">${esc(p.full_name)}</option>`).join('')}</select>
+            <button class="btn btn-primary" id="nf-go">✦ Draft with Gemini</button>
+          </div>
+          <div id="nf-err" class="alert-error hidden" style="margin-top:10px;"></div>
+        </div>
+        ${db.notifications.map((n) => `<div class="card" style="margin-bottom:10px;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><strong>${esc(n.channel)} • ${esc(n.flight_number)} -> ${esc(n.recipient)}</strong><div>${statusBadge(n.approval_status)} ${statusBadge(n.delivery_status)}</div></div>
+          <input id="ns-${n.id}" value="${esc(n.subject)}" style="margin-bottom:6px;" ${n.approval_status !== 'PENDING_APPROVAL' ? 'disabled' : ''} />
+          <textarea id="nb-${n.id}" rows="3" ${n.approval_status !== 'PENDING_APPROVAL' ? 'disabled' : ''}>${esc(n.body)}</textarea>
+          ${n.approval_status === 'PENDING_APPROVAL' ? `<div style="display:flex;gap:8px;margin-top:8px;"><button class="btn btn-success" data-nd="${n.id}:APPROVED">✓ Approve & Simulated Send</button><button class="btn btn-danger" data-nd="${n.id}:REJECTED">✕ Reject</button></div>` : ''}
+        </div>`).join('') || '<div class="card muted">No notifications drafted yet.</div>'}`;
+      document.getElementById('nf-go').onclick = async () => {
+        const errEl = document.getElementById('nf-err'); errEl.classList.add('hidden');
+        try {
+          const flt = db.flights.find((f) => f.id === document.getElementById('nf-fl').value);
+          const pax = db.passengers.find((p) => p.id === document.getElementById('nf-px').value);
+          const ch = document.getElementById('nf-ch').value;
+          const draft = await callGeminiJson(`Draft a verified ${ch} passenger update. Do not promise monetary compensation.`, { flight: flt, passenger: pax }, { type: 'object', required: ['subject', 'body'], properties: { subject: { type: 'string' }, body: { type: 'string' } } });
+          db.notifications.unshift({ id: uid('ntf'), channel: ch, flight_number: flt.flight_number, recipient: pax.full_name, subject: draft.subject, body: draft.body, approval_status: 'PENDING_APPROVAL', delivery_status: 'DRAFT' });
+          persist(); renderPage();
+        } catch (e) { errEl.textContent = e.message; errEl.classList.remove('hidden'); }
+      };
+      root.querySelectorAll('[data-nd]').forEach((b) => (b.onclick = () => {
+        const [id, dec] = b.dataset.nd.split(':');
+        const n = db.notifications.find((x) => x.id === id);
+        n.subject = document.getElementById(`ns-${id}`).value; n.body = document.getElementById(`nb-${id}`).value;
+        n.approval_status = dec; n.delivery_status = dec === 'APPROVED' ? 'SIMULATED_SENT' : 'DRAFT';
+        addAudit(`NOTIF_${dec}`, id); renderPage();
+      }));
+    }
+
+    function pageReports(root) {
+      const types = ['daily_operations', 'flight_delays', 'cancellations', 'weather_disruptions', 'passenger_impact', 'gate_utilization', 'crew_utilization', 'recovery_performance', 'ai_incident_summary', 'historical_trends'];
+      let rows = [];
+      if (state.reportType === 'flight_delays') rows = db.flights.filter((f) => f.delay_minutes > 0).map((f) => ({ flight: f.flight_number, airline: f.airline_name, delay_min: f.delay_minutes, reason: f.delay_reason }));
+      else if (state.reportType === 'cancellations') rows = db.flights.filter((f) => f.status === 'CANCELLED').map((f) => ({ flight: f.flight_number, airline: f.airline_name, pax: f.booked_passengers }));
+      else if (state.reportType === 'gate_utilization') rows = db.gates.map((g) => ({ gate: g.gate_number, terminal: g.terminal, status: g.status }));
+      else if (state.reportType === 'passenger_impact') rows = db.disruptions.map((d) => ({ code: d.code, category: d.category, severity: d.severity, pax: db.disruption_impacts.find((x) => x.disruption_id === d.id)?.affected_passengers_count || 0 }));
+      else rows = ['SCHEDULED', 'BOARDING', 'DELAYED', 'CANCELLED', 'ARRIVED', 'DEPARTED'].map((s) => ({ status: s, count: db.flights.filter((f) => f.status === s).length }));
+
+      const cols = rows.length ? Object.keys(rows[0]) : [];
+      root.innerHTML = `
+        <div class="page-head"><h2>Reports & Analytics</h2><div style="display:flex;gap:8px;"><button class="btn btn-secondary" id="rp-csv">Export CSV</button><button class="btn btn-secondary" onclick="window.print()">Print / PDF</button><button class="btn btn-primary" id="rp-ai">✦ Gemini Summary</button></div></div>
+        <div class="toolbar"><select id="rp-t">${types.map((t) => `<option value="${t}" ${state.reportType === t ? 'selected' : ''}>${t.replace(/_/g, ' ').toUpperCase()}</option>`).join('')}</select></div>
+        ${state.aiReportSummary ? `<div class="card" style="margin-bottom:14px;"><h3>AI Executive Summary</h3><p style="margin-top:6px;">${esc(state.aiReportSummary)}</p></div>` : ''}
+        <div class="table-wrap"><table><thead><tr>${cols.map((c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.slice(0, 60).map((r) => `<tr>${cols.map((c) => `<td>${esc(r[c])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+      document.getElementById('rp-t').onchange = (e) => { state.reportType = e.target.value; state.aiReportSummary = ''; renderPage(); };
+      document.getElementById('rp-csv').onclick = () => {
+        const csv = [cols.join(','), ...rows.map((r) => cols.map((c) => `"${String(r[c] ?? '').replace(/"/g, '""')}"`).join(','))].join('\n');
+        const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = `aerorecover-${state.reportType}.csv`; a.click();
+      };
+      document.getElementById('rp-ai').onclick = async () => {
+        try { state.aiReportSummary = await callGeminiJson(`Summarize report '${state.reportType}' concisely using only these rows:`, rows.slice(0, 20), null); renderPage(); }
+        catch (e) { toast(e.message); }
+      };
+    }
+
+    function pageKnowledgeBase(root) {
+      root.innerHTML = `
+        <div class="page-head"><h2>Knowledge Base & SOPs (RAG)</h2></div>
+        <div class="card" style="margin-bottom:14px;"><form id="kb-f" class="form-stack"><div class="toolbar" style="margin:0;"><input id="kb-t" placeholder="SOP Title" required /><input id="kb-c" placeholder="Category" required /></div><textarea id="kb-x" rows="3" placeholder="SOP policy text..." required></textarea><button class="btn btn-primary" type="submit" style="width:fit-content;">Add SOP</button></form></div>
+        <div class="grid-2">${db.knowledge_documents.map((d) => `<div class="card"><strong>${esc(d.title)}</strong> <span class="badge b-info">${esc(d.version)}</span><p class="muted" style="margin:4px 0;">${esc(d.category)}</p><p style="font-size:13px;">${esc(d.content)}</p></div>`).join('')}</div>`;
+      document.getElementById('kb-f').onsubmit = (e) => {
+        e.preventDefault();
+        db.knowledge_documents.unshift({ id: uid('doc'), title: sanitizeText(document.getElementById('kb-t').value), category: sanitizeText(document.getElementById('kb-c').value), version: 'v1.0', allowed_roles: ['SuperAdmin', 'AirportOpsMgr'], content: sanitizeText(document.getElementById('kb-x').value) });
+        addAudit('ADD_SOP', document.getElementById('kb-t').value); toast('SOP added'); renderPage();
+      };
+    }
+
+    function pageAdmin(root, view) {
+      if (view === 'users') {
+        root.innerHTML = `<div class="page-head"><h2>User Management</h2></div><div class="card" style="margin-bottom:14px;"><form id="u-f" class="toolbar" style="margin:0;"><input id="u-e" placeholder="Email" required /><input id="u-n" placeholder="Full Name" required /><select id="u-r">${db.roles.map((r) => `<option>${esc(r.name)}</option>`).join('')}</select><button class="btn btn-primary" type="submit">+ Add User</button></form></div>
+          <div class="table-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th></tr></thead><tbody>${db.users.map((u) => `<tr><td>${esc(u.full_name)}</td><td>${esc(u.email)}</td><td>${statusBadge(u.role)}</td></tr>`).join('')}</tbody></table></div>`;
+        document.getElementById('u-f').onsubmit = (e) => { e.preventDefault(); db.users.push({ id: uid('usr'), email: document.getElementById('u-e').value, full_name: document.getElementById('u-n').value, role: document.getElementById('u-r').value, pass: 'AeroDemo@2026', active: true }); addAudit('CREATE_USER', document.getElementById('u-e').value); renderPage(); };
+      } else if (view === 'roles') {
+        root.innerHTML = `<div class="page-head"><h2>Role Management</h2></div><div class="table-wrap"><table><thead><tr><th>Role</th><th>Description</th><th>Permissions</th></tr></thead><tbody>${db.roles.map((r) => `<tr><td><strong>${esc(r.name)}</strong></td><td>${esc(r.description)}</td><td><code>${esc(r.permissions.join(', '))}</code></td></tr>`).join('')}</tbody></table></div>`;
+      } else if (view === 'settings') {
+        const hasKey = Boolean(sessionStorage.getItem(GEMINI_SESSION_KEY));
+        root.innerHTML = `<div class="page-head"><h2>System Settings & API Adapters</h2></div><div class="grid-2">
+          <div class="card"><h3>Session Gemini API Key (Local Dev Only)</h3><p class="muted" style="margin:6px 0;">Stored only in browser sessionStorage; never hardcoded or saved to disk.</p>
+            <input id="gem-key" type="password" placeholder="Paste Gemini API key for this tab..." value="${esc(sessionStorage.getItem(GEMINI_SESSION_KEY) || '')}" />
+            <div style="display:flex;gap:8px;margin-top:10px;"><button class="btn btn-primary" id="gem-save">Save Session Key</button><button class="btn btn-secondary" id="gem-clr">Clear Key</button></div>
+            <p style="margin-top:8px;">Gemini Status: ${hasKey ? statusBadge('CONFIGURED') : statusBadge('UNCONFIGURED')}</p>
+          </div>
+          <div class="card"><h3>External Feeds</h3>
+            <label style="display:flex;gap:8px;align-items:center;margin:10px 0;"><input type="checkbox" id="st-wx" style="width:auto;" ${db.settings.live_weather_awc ? 'checked' : ''} /> Enable AviationWeather.gov METAR Sync</label>
+            <button class="btn btn-primary" id="st-save">Save Settings</button>
+          </div></div>`;
+        document.getElementById('gem-save').onclick = () => { sessionStorage.setItem(GEMINI_SESSION_KEY, document.getElementById('gem-key').value.trim()); toast('Session key saved'); renderPage(); };
+        document.getElementById('gem-clr').onclick = () => { sessionStorage.removeItem(GEMINI_SESSION_KEY); toast('Session key cleared'); renderPage(); };
+        document.getElementById('st-save').onclick = () => { db.settings.live_weather_awc = document.getElementById('st-wx').checked; persist(); toast('Settings saved'); };
+      } else {
+        root.innerHTML = `<div class="page-head"><h2>Audit Logs</h2></div><div class="table-wrap"><table><thead><tr><th>Time</th><th>Actor</th><th>Role</th><th>Action</th><th>Entity</th><th>Details</th></tr></thead>
+          <tbody>${db.audit_logs.map((l) => `<tr><td class="muted">${new Date(l.created_at).toLocaleString()}</td><td>${esc(l.actor_email)}</td><td>${esc(l.actor_role)}</td><td><strong>${esc(l.action)}</strong></td><td>${esc(l.entity)}</td><td class="muted">${esc(l.details)}</td></tr>`).join('')}</tbody></table></div>`;
+      }
+    }
+
+    document.getElementById('demo-role-buttons').innerHTML = db.users.slice(0, 6).map((u) => `<button type="button" class="role-btn" data-demo="${u.email}"><strong>${esc(u.full_name)}</strong><br><span class="muted">${esc(u.role)}</span></button>`).join('');
+    document.querySelectorAll('[data-demo]').forEach((b) => (b.onclick = () => loginUser(b.dataset.demo, 'AeroDemo@2026')));
+    document.getElementById('login-form').onsubmit = (e) => { e.preventDefault(); loginUser(document.getElementById('login-email').value, document.getElementById('login-password').value); };
+    document.getElementById('logout-btn').onclick = () => { sessionStorage.removeItem(SESSION_USER_KEY); state.user = null; document.getElementById('app-shell').classList.add('hidden'); document.getElementById('login-screen').classList.remove('hidden'); };
+    document.getElementById('sidebar-toggle').onclick = () => document.getElementById('sidebar').classList.toggle('collapsed');
+    document.getElementById('mobile-menu-btn').onclick = () => document.getElementById('sidebar').classList.toggle('open');
+    document.getElementById('theme-toggle').onclick = () => document.documentElement.classList.toggle('dark');
+
+    if (state.user) {
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+      document.getElementById('user-name').textContent = state.user.full_name;
+      document.getElementById('user-role').textContent = state.user.role;
+      renderNav(); renderPage();
+    }
+  </script>
+</body>
+</html>

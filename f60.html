@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AeroNexus | Intelligent Airport AI</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root{
+  --bg:#050b18;
+  --panel:#0b162a;
+  --panel2:#101f38;
+  --blue:#168bff;
+  --cyan:#00d9ff;
+  --text:#edf6ff;
+  --muted:#91a8c4;
+  --green:#20e6a0;
+  --red:#ff5577;
+  --yellow:#ffc857;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+
+html{scroll-behavior:smooth}
+
+body{
+  font-family:Inter,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  overflow-x:hidden;
+}
+
+button,input,select{font:inherit}
+
+/* CINEMATIC INTRO */
+
+#intro{
+  position:fixed;
+  inset:0;
+  z-index:9999;
+  background:radial-gradient(ellipse at center,#12365d 0%,#071426 55%,#020711 100%);
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  perspective:900px;
+  animation:introOut 1.2s ease 8s forwards;
+}
+
+.intro-sky{
+  position:absolute;
+  inset:0;
+  background:
+  radial-gradient(circle at 20% 20%,#1b5b8a55,transparent 35%),
+  linear-gradient(180deg,#06162c,#0b2744 60%,#020813);
+}
+
+.intro-title{
+  position:absolute;
+  top:12%;
+  z-index:5;
+  text-align:center;
+  width:100%;
+  animation:titleReveal 1.5s ease both;
+}
+
+.intro-title h1{
+  font-family:Orbitron,sans-serif;
+  font-size:clamp(30px,6vw,66px);
+  letter-spacing:8px;
+  color:white;
+  text-shadow:0 0 30px var(--cyan);
+}
+
+.intro-title p{
+  color:#a9dfff;
+  letter-spacing:5px;
+  margin-top:12px;
+  font-size:12px;
+}
+
+.airport-scene{
+  position:absolute;
+  bottom:0;
+  width:100%;
+  height:65%;
+  transform-style:preserve-3d;
+}
+
+.terminal{
+  position:absolute;
+  bottom:28%;
+  left:8%;
+  width:84%;
+  height:24%;
+  background:linear-gradient(180deg,#23486b,#09192c);
+  border:1px solid #4a9acb;
+  transform:rotateX(5deg);
+  box-shadow:0 0 50px #087dff33;
+}
+
+.terminal:before{
+  content:"";
+  position:absolute;
+  inset:18% 3%;
+  background:repeating-linear-gradient(90deg,
+  #48baff55 0 3px,transparent 3px 48px);
+  border-top:2px solid #3dbaff;
+  border-bottom:2px solid #3dbaff;
+}
+
+.terminal:after{
+  content:"AERONEXUS INTERNATIONAL AIRPORT";
+  position:absolute;
+  top:-32px;
+  left:50%;
+  transform:translateX(-50%);
+  color:#bdeaff;
+  letter-spacing:4px;
+  font-size:11px;
+  white-space:nowrap;
+}
+
+.runway{
+  position:absolute;
+  bottom:-4%;
+  left:0;
+  width:100%;
+  height:34%;
+  background:linear-gradient(180deg,#18283a,#02050b);
+  transform:rotateX(55deg) scale(1.5);
+  transform-origin:bottom;
+  border-top:2px solid #6b9ab8;
+}
+
+.runway:before{
+  content:"";
+  position:absolute;
+  top:10%;
+  left:50%;
+  width:5px;
+  height:100%;
+  background:repeating-linear-gradient(180deg,#fff 0 28px,transparent 28px 65px);
+  transform:translateX(-50%);
+}
+
+.runway-light{
+  position:absolute;
+  bottom:10%;
+  width:100%;
+  height:5px;
+  background:repeating-linear-gradient(90deg,
+  #00d9ff 0 4px,transparent 4px 55px);
+  box-shadow:0 0 18px #00d9ff;
+}
+
+.intro-plane{
+  position:absolute;
+  z-index:4;
+  top:48%;
+  left:-35%;
+  font-size:90px;
+  filter:drop-shadow(0 0 22px #00aaff);
+  animation:planeFly 5s cubic-bezier(.2,.5,.4,1) 1.4s forwards;
+  transform:rotate(-5deg);
+}
+
+.intro-progress{
+  position:absolute;
+  bottom:9%;
+  left:50%;
+  transform:translateX(-50%);
+  width:220px;
+  text-align:center;
+  z-index:5;
+}
+
+.progress-track{
+  height:3px;
+  background:#ffffff22;
+  overflow:hidden;
+  margin-top:12px;
+}
+
+.progress-fill{
+  height:100%;
+  width:0;
+  background:var(--cyan);
+  box-shadow:0 0 15px var(--cyan);
+  animation:loading 7s linear forwards;
+}
+
+.intro-progress small{
+  color:#b5d8f2;
+  letter-spacing:3px;
+  font-size:10px;
+}
+
+@keyframes planeFly{
+  0%{left:-35%;transform:translateY(70px) rotate(-8deg) scale(.5)}
+  60%{transform:translateY(-30px) rotate(-4deg) scale(1.1)}
+  100%{left:115%;transform:translateY(-100px) rotate(-5deg) scale(.8)}
+}
+@keyframes loading{to{width:100%}}
+@keyframes titleReveal{
+  from{opacity:0;transform:translateY(25px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes introOut{
+  to{opacity:0;visibility:hidden;pointer-events:none}
+}
+
+/* MAIN WEBSITE */
+
+#website{
+  opacity:0;
+  animation:websiteIn 1.5s ease 8.3s forwards;
+}
+@keyframes websiteIn{to{opacity:1}}
+
+header{
+  height:76px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:0 5%;
+  background:#071225ee;
+  border-bottom:1px solid #1b4166;
+  position:sticky;
+  top:0;
+  z-index:100;
+  backdrop-filter:blur(16px);
+}
+
+.logo{
+  font-family:Orbitron,sans-serif;
+  font-weight:800;
+  letter-spacing:2px;
+  font-size:21px;
+}
+.logo span{color:var(--cyan)}
+
+nav{
+  display:flex;
+  gap:22px;
+  align-items:center;
+}
+nav a{
+  color:#b5c8df;
+  text-decoration:none;
+  font-size:12px;
+  transition:.3s;
+}
+nav a:hover{color:var(--cyan)}
+
+.menu-btn{
+  display:none;
+  background:none;
+  color:white;
+  border:0;
+  font-size:26px;
+}
+
+.premium-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  width:max-content;
+  padding:7px 12px;
+  margin-bottom:18px;
+  border:1px solid #4fdcff;
+  border-radius:999px;
+  background:#00d9ff12;
+  color:#dff8ff;
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:2px;
+  box-shadow:0 0 24px #00d9ff16;
+}
+
+.premium-pill:before{
+  content:"";
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:var(--green);
+  box-shadow:0 0 12px var(--green);
+}
+
+section{
+  padding:85px 7%;
+  scroll-margin-top:75px;
+}
+
+.section-label{
+  color:var(--cyan);
+  font-size:11px;
+  letter-spacing:4px;
+  margin-bottom:12px;
+}
+.section-title{
+  font-family:Orbitron,sans-serif;
+  font-size:clamp(24px,4vw,38px);
+  margin-bottom:15px;
+}
+.section-desc{
+  color:var(--muted);
+  line-height:1.7;
+  max-width:650px;
+  font-size:14px;
+}
+
+.hero{
+  min-height:560px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:35px;
+  background:
+  radial-gradient(circle at 80% 40%,#006dba33,transparent 35%),
+  linear-gradient(120deg,#071326,#0c1e37);
+  overflow:hidden;
+}
+
+.hero-content{max-width:620px}
+.hero h1{
+  font-family:Orbitron,sans-serif;
+  font-size:clamp(35px,5vw,65px);
+  line-height:1.15;
+  margin:20px 0;
+}
+.hero h1 span{
+  color:var(--cyan);
+  text-shadow:0 0 20px #00cfff55;
+}
+.hero p{
+  color:var(--muted);
+  line-height:1.8;
+  max-width:550px;
+}
+
+.hero-plane{
+  font-size:clamp(100px,18vw,220px);
+  filter:drop-shadow(0 0 35px #008cff);
+  animation:floatPlane 4s ease-in-out infinite;
+}
+@keyframes floatPlane{
+  50%{transform:translateY(-22px) rotate(-5deg)}
+}
+
+.btn{
+  display:inline-block;
+  padding:13px 21px;
+  border:1px solid var(--blue);
+  border-radius:7px;
+  background:linear-gradient(110deg,#0874db,#00b9ed);
+  color:white;
+  font-weight:700;
+  font-size:12px;
+  cursor:pointer;
+  text-decoration:none;
+  transition:.3s;
+}
+.btn:hover{
+  box-shadow:0 0 25px #008cff77;
+  transform:translateY(-2px);
+}
+.btn-outline{
+  background:transparent;
+  border-color:#35648f;
+}
+.hero-buttons{display:flex;gap:12px;margin-top:28px;flex-wrap:wrap}
+
+/* CARDS */
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:17px;
+  margin-top:35px;
+}
+
+.card{
+  background:linear-gradient(145deg,#10213a,#091426);
+  border:1px solid #1b4165;
+  border-radius:13px;
+  padding:22px;
+  transition:.3s;
+}
+.card:hover{
+  transform:translateY(-5px);
+  border-color:var(--cyan);
+  box-shadow:0 12px 35px #007dff18;
+}
+.card-icon{font-size:27px;margin-bottom:16px}
+.card h3{font-size:15px;margin-bottom:10px}
+.card p{font-size:12px;color:var(--muted);line-height:1.7}
+
+.stat{
+  font-family:Orbitron,sans-serif;
+  font-size:29px;
+  color:var(--cyan);
+  margin:12px 0;
+}
+.status{
+  display:inline-block;
+  border-radius:30px;
+  padding:5px 10px;
+  font-size:10px;
+  font-weight:700;
+  background:#20e6a022;
+  color:var(--green);
+}
+.status.busy{background:#ff557722;color:var(--red)}
+.status.maint{background:#ffc85722;color:var(--yellow)}
+
+/* DASHBOARD */
+
+.dashboard{
+  background:#071225;
+}
+.panel-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:17px;
+  margin-top:30px;
+}
+.panel{
+  background:#0d1b31;
+  border:1px solid #1a3b5b;
+  border-radius:12px;
+  padding:22px;
+}
+.panel h3{font-size:14px;color:#cce8ff}
+.panel .big{
+  font-family:Orbitron,sans-serif;
+  color:var(--cyan);
+  font-size:30px;
+  margin:15px 0 5px;
+}
+.panel small{color:var(--muted)}
+
+.table-wrap{
+  overflow-x:auto;
+  margin-top:25px;
+  border:1px solid #1a3b5b;
+  border-radius:10px;
+}
+table{
+  border-collapse:collapse;
+  width:100%;
+  min-width:600px;
+  font-size:12px;
+}
+th,td{
+  padding:15px;
+  text-align:left;
+  border-bottom:1px solid #1a304b;
+}
+th{color:var(--cyan);background:#10213a}
+td{color:#c7d8e9}
+
+/* BOOKING */
+
+.booking{
+  background:linear-gradient(120deg,#071326,#0b1d35);
+}
+.booking-form{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:15px;
+  margin-top:30px;
+  background:#0d1b31;
+  padding:25px;
+  border-radius:13px;
+  border:1px solid #1a4266;
+}
+.field label{
+  display:block;
+  color:#a9c5e2;
+  font-size:11px;
+  margin-bottom:8px;
+}
+.field input,.field select{
+  width:100%;
+  padding:13px;
+  color:white;
+  background:#071326;
+  border:1px solid #284c70;
+  border-radius:6px;
+  outline:none;
+}
+.field input:focus,.field select:focus{border-color:var(--cyan)}
+.field select option{background:#071326}
+.booking-results{margin-top:20px;display:grid;gap:12px}
+.result{
+  padding:17px;
+  border:1px solid #244a70;
+  background:#10213a;
+  border-radius:9px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  flex-wrap:wrap;
+}
+.result strong{color:var(--cyan)}
+
+/* RUNWAY MANAGEMENT */
+
+.runway-section{
+  background:
+  radial-gradient(circle at 80% 20%,#064c7b22,transparent 40%),
+  #071225;
+}
+.runway-card{
+  position:relative;
+  overflow:hidden;
+}
+.runway-visual{
+  height:95px;
+  margin:15px 0;
+  background:linear-gradient(180deg,#182a3e,#08111d);
+  border:1px solid #36536d;
+  border-radius:8px;
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.runway-visual:before{
+  content:"";
+  height:3px;
+  width:85%;
+  background:repeating-linear-gradient(90deg,#fff 0 22px,transparent 22px 43px);
+  box-shadow:0 0 8px #fff;
+}
+.runway-visual:after{
+  content:"";
+  position:absolute;
+  width:90%;
+  height:5px;
+  top:10px;
+  background:repeating-linear-gradient(90deg,var(--cyan) 0 3px,transparent 3px 30px);
+  box-shadow:0 0 12px #00d9ff;
+}
+.runway-actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.runway-actions button{
+  padding:8px 10px;
+  background:#142c49;
+  color:#cdeaff;
+  border:1px solid #315b81;
+  border-radius:5px;
+  cursor:pointer;
+  font-size:10px;
+}
+.runway-actions button:hover{border-color:var(--cyan)}
+
+/* ANALYTICS */
+
+.analytics{background:#081426}
+.analytics-grid{
+  display:grid;
+  grid-template-columns:1.3fr 1fr;
+  gap:20px;
+  margin-top:30px;
+}
+.chart-card{
+  background:#0d1b31;
+  border:1px solid #1d4164;
+  padding:22px;
+  border-radius:12px;
+}
+.chart-card h3{font-size:14px;margin-bottom:20px}
+canvas{width:100%;height:240px;display:block}
+.bars{
+  display:flex;
+  align-items:end;
+  justify-content:space-around;
+  height:190px;
+  border-bottom:1px solid #35516d;
+  gap:10px;
+  padding:10px;
+}
+.bar-group{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:end;
+  height:100%;
+  flex:1;
+  gap:8px;
+}
+.bar{
+  width:70%;
+  min-width:15px;
+  background:linear-gradient(180deg,#00d9ff,#0874db);
+  border-radius:5px 5px 0 0;
+  box-shadow:0 0 12px #008cff33;
+}
+.bar-group span{font-size:10px;color:var(--muted)}
+.metric-line{
+  display:flex;
+  justify-content:space-between;
+  padding:15px 0;
+  border-bottom:1px solid #233b55;
+  font-size:12px;
+}
+.metric-line strong{color:var(--cyan)}
+
+/* AI RECOVERY */
+
+.recovery{
+  background:linear-gradient(120deg,#081426,#0b1e36);
+}
+.ai-box{
+  background:#0d1b31;
+  border:1px solid #1d4770;
+  border-radius:13px;
+  padding:28px;
+  margin-top:30px;
+}
+.ai-output{
+  min-height:95px;
+  padding:18px;
+  margin-top:18px;
+  border-radius:8px;
+  background:#061326;
+  color:#b6d9f6;
+  font-size:13px;
+  line-height:1.8;
+  border:1px solid #173b5c;
+}
+
+/* CONTROL CENTER */
+
+.agents{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:15px;
+  margin-top:30px;
+}
+.agent{
+  padding:20px;
+  background:#0d1b31;
+  border:1px solid #1c4162;
+  border-radius:10px;
+}
+.agent span{font-size:25px}
+.agent h3{font-size:13px;margin:12px 0 8px}
+.agent p{font-size:11px;color:var(--muted);line-height:1.6}
+
+/* FOOTER */
+
+footer{
+  text-align:center;
+  padding:35px 15px;
+  background:#040914;
+  border-top:1px solid #183552;
+}
+footer h2{
+  font-family:Orbitron,sans-serif;
+  letter-spacing:3px;
+  font-size:20px;
+}
+footer h2 span{color:var(--cyan)}
+footer p{color:#7d96b1;font-size:11px;margin-top:12px}
+
+@media(max-width:950px){
+  nav{gap:12px}
+  nav a{font-size:10px}
+  .grid{grid-template-columns:repeat(2,1fr)}
+  .panel-grid{grid-template-columns:repeat(2,1fr)}
+  .agents{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:700px){
+  header{padding:0 5%;height:65px}
+  .menu-btn{display:block}
+  nav{
+    display:none;
+    position:absolute;
+    top:65px;
+    left:0;
+    width:100%;
+    background:#071225;
+    padding:20px;
+    flex-direction:column;
+    align-items:flex-start;
+    border-bottom:1px solid #234765;
+  }
+  nav.open{display:flex}
+  nav a{font-size:13px}
+  section{padding:65px 5%}
+  .hero{min-height:540px;flex-direction:column;align-items:flex-start;justify-content:center}
+  .hero-plane{align-self:center}
+  .grid,.panel-grid,.agents{grid-template-columns:1fr}
+  .booking-form{grid-template-columns:1fr}
+  .analytics-grid{grid-template-columns:1fr}
+  .intro-title h1{letter-spacing:3px}
+  .terminal{left:3%;width:94%}
+}
+</style>
+</head>
+
+<body>
+
+<!-- CINEMATIC AIRPORT INTRO -->
+<div id="intro">
+  <div class="intro-sky"></div>
+
+  <div class="intro-title">
+    <h1>AERONEXUS</h1>
+    <p>PREMIUM FLIGHT LAUNCH EXPERIENCE</p>
+  </div>
+
+  <div class="airport-scene">
+    <div class="terminal"></div>
+    <div class="runway"></div>
+    <div class="runway-light"></div>
+  </div>
+
+  <div class="intro-plane">✈</div>
+
+  <div class="intro-progress">
+    <small>INITIALIZING AIRPORT SYSTEM</small>
+    <div class="progress-track"><div class="progress-fill"></div></div>
+  </div>
+</div>
+
+<div id="website">
+
+<header>
+  <div class="logo">AERO<span>NEXUS</span></div>
+
+  <button class="menu-btn" onclick="toggleMenu()">☰</button>
+
+  <nav id="nav">
+    <a href="#home" onclick="closeMenu()">Home</a>
+    <a href="#dashboard" onclick="closeMenu()">Dashboard</a>
+    <a href="#booking" onclick="closeMenu()">Booking</a>
+    <a href="#runway" onclick="closeMenu()">Runways</a>
+    <a href="#analytics" onclick="closeMenu()">Analytics</a>
+    <a href="#recovery" onclick="closeMenu()">AI Recovery</a>
+  </nav>
+</header>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-content">
+    <div class="premium-pill">AERONEXUS PREMIERE</div>
+    <div class="section-label">NEXT-GENERATION AVIATION INTELLIGENCE</div>
+    <h1>SMARTER AIRPORTS.<br><span>BETTER FLIGHTS.</span></h1>
+    <p>
+      An intelligent airport disruption management platform powered by
+      Generative AI and Multi-Agent Systems. Predict disruptions,
+      coordinate recovery and improve airport operations.
+    </p>
+    <div class="hero-buttons">
+      <a href="#dashboard" class="btn">EXPLORE DASHBOARD</a>
+      <a href="#recovery" class="btn btn-outline">AI CONTROL CENTER</a>
+    </div>
+  </div>
+
+  <div class="hero-plane">✈</div>
+</section>
+
+<!-- DASHBOARD -->
+<section class="dashboard" id="dashboard">
+  <div class="section-label">01 / FLIGHT OPERATIONS</div>
+  <h2 class="section-title">Airport Dashboard</h2>
+  <p class="section-desc">A unified overview of simulated airport operations and flight performance.</p>
+
+  <div class="panel-grid">
+    <div class="panel">
+      <h3>Total Flights</h3>
+      <div class="big" id="totalFlights">248</div>
+      <small>Today's demo schedule</small>
+    </div>
+    <div class="panel">
+      <h3>On-Time Flights</h3>
+      <div class="big">92%</div>
+      <small>Illustrative performance</small>
+    </div>
+    <div class="panel">
+      <h3>Delayed Flights</h3>
+      <div class="big" style="color:var(--yellow)">18</div>
+      <small>Demo disruption count</small>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Flight</th><th>Route</th><th>Departure</th><th>Gate</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>AN 204</td><td>Tirupati → Hyderabad</td><td>10:30</td><td>A12</td><td><span class="status">ON TIME</span></td></tr>
+        <tr><td>AN 318</td><td>Delhi → Mumbai</td><td>11:15</td><td>B08</td><td><span class="status busy">DELAYED</span></td></tr>
+        <tr><td>AN 425</td><td>Bengaluru → Chennai</td><td>12:00</td><td>C04</td><td><span class="status">BOARDING</span></td></tr>
+        <tr><td>AN 510</td><td>Hyderabad → Kochi</td><td>12:45</td><td>A06</td><td><span class="status">ON TIME</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- BOOKING -->
+<section class="booking" id="booking">
+  <div class="section-label">02 / FLIGHT SERVICES</div>
+  <h2 class="section-title">Flight Booking Demo</h2>
+  <p class="section-desc">Try the sample flight search experience. This is a simulated booking interface, not a real ticketing service.</p>
+
+  <div class="booking-form">
+    <div class="field">
+      <label>FROM</label>
+      <select id="from">
+        <option value="Tirupati">Tirupati (TIR)</option>
+        <option value="Hyderabad">Hyderabad (HYD)</option>
+        <option value="Delhi">Delhi (DEL)</option>
+        <option value="Bengaluru">Bengaluru (BLR)</option>
+        <option value="Chennai">Chennai (MAA)</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>TO</label>
+      <select id="to">
+        <option value="Hyderabad">Hyderabad (HYD)</option>
+        <option value="Tirupati">Tirupati (TIR)</option>
+        <option value="Mumbai">Mumbai (BOM)</option>
+        <option value="Delhi">Delhi (DEL)</option>
+        <option value="Bengaluru">Bengaluru (BLR)</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>TRAVEL DATE</label>
+      <input type="date" id="travelDate">
+    </div>
+
+    <div class="field">
+      <label>PASSENGERS</label>
+      <select id="passengers">
+        <option>1</option><option>2</option><option>3</option><option>4</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>CLASS</label>
+      <select id="cabin">
+        <option>Economy</option><option>Premium Economy</option><option>Business</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>JOURNEY</label>
+      <select id="journey">
+        <option>One Way</option><option>Round Trip</option>
+      </select>
+    </div>
+
+    <button class="btn" onclick="searchFlights()" style="grid-column:1/-1">SEARCH DEMO FLIGHTS →</button>
+  </div>
+
+  <div class="booking-results" id="bookingResults"></div>
+</section>
+
+<!-- RUNWAY MANAGEMENT -->
+<section class="runway-section" id="runway">
+  <div class="section-label">03 / AIRPORT INFRASTRUCTURE</div>
+  <h2 class="section-title">Runway Management</h2>
+  <p class="section-desc">Monitor runway availability, operational status and simulated airport alerts.</p>
+
+  <div class="grid">
+    <div class="card runway-card">
+      <div class="card-icon">🛬</div>
+      <h3>RUNWAY 01</h3>
+      <div class="runway-visual"></div>
+      <span class="status" id="status1">AVAILABLE</span>
+      <div class="runway-actions">
+        <button onclick="setRunway(1,'AVAILABLE')">Available</button>
+        <button onclick="setRunway(1,'BUSY')">Busy</button>
+        <button onclick="setRunway(1,'MAINTENANCE')">Maintenance</button>
+      </div>
+    </div>
+
+    <div class="card runway-card">
+      <div class="card-icon">🛫</div>
+      <h3>RUNWAY 02</h3>
+      <div class="runway-visual"></div>
+      <span class="status busy" id="status2">BUSY</span>
+      <div class="runway-actions">
+        <button onclick="setRunway(2,'AVAILABLE')">Available</button>
+        <button onclick="setRunway(2,'BUSY')">Busy</button>
+        <button onclick="setRunway(2,'MAINTENANCE')">Maintenance</button>
+      </div>
+    </div>
+
+    <div class="card runway-card">
+      <div class="card-icon">🔧</div>
+      <h3>RUNWAY 03</h3>
+      <div class="runway-visual"></div>
+      <span class="status maint" id="status3">MAINTENANCE</span>
+      <div class="runway-actions">
+        <button onclick="setRunway(3,'AVAILABLE')">Available</button>
+        <button onclick="setRunway(3,'BUSY')">Busy</button>
+        <button onclick="setRunway(3,'MAINTENANCE')">Maintenance</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ANALYTICS -->
+<section class="analytics" id="analytics">
+  <div class="section-label">04 / PERFORMANCE INTELLIGENCE</div>
+  <h2 class="section-title">Flight Analytics</h2>
+  <p class="section-desc">Monitor live operating trends across the premium AeroNexus network.</p>
+
+  <div class="analytics-grid">
+    <div class="chart-card">
+      <h3>Weekly Flight Operations</h3>
+      <div class="bars">
+        <div class="bar-group"><div class="bar" style="height:58%"></div><span>MON</span></div>
+        <div class="bar-group"><div class="bar" style="height:72%"></div><span>TUE</span></div>
+        <div class="bar-group"><div class="bar" style="height:64%"></div><span>WED</span></div>
+        <div class="bar-group"><div class="bar" style="height:82%"></div><span>THU</span></div>
+        <div class="bar-group"><div class="bar" style="height:78%"></div><span>FRI</span></div>
+        <div class="bar-group"><div class="bar" style="height:92%"></div><span>SAT</span></div>
+        <div class="bar-group"><div class="bar" style="height:68%"></div><span>SUN</span></div>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <h3>Network Metrics</h3>
+      <div class="metric-line"><span>On-time performance</span><strong>92.4%</strong></div>
+      <div class="metric-line"><span>Average delay</span><strong>11 min</strong></div>
+      <div class="metric-line"><span>Baggage recovery</span><strong>99.1%</strong></div>
+      <div class="metric-line"><span>Passenger satisfaction</span><strong>4.8 / 5</strong></div>
+    </div>
+  </div>
+</section>
+
+<!-- AI RECOVERY -->
+<section class="recovery" id="recovery">
+  <div class="section-label">05 / AI CONTROL CENTER</div>
+  <h2 class="section-title">Premium Flight Recovery</h2>
+  <p class="section-desc">Coordinate agents to identify disruptions and launch a recovery plan.</p>
+
+  <div class="ai-box">
+    <button class="btn" onclick="runRecovery()">RUN AI RECOVERY PLAN</button>
+    <div class="ai-output" id="aiOutput">AI recovery systems are ready. Select an operation to begin the analysis.</div>
+  </div>
+
+  <div class="agents">
+    <div class="agent"><span>🌦️</span><h3>Weather Agent</h3><p>Monitors conditions and forecasts operational impact.</p></div>
+    <div class="agent"><span>🛫</span><h3>Flight Agent</h3><p>Coordinates schedules, gates and departure priority.</p></div>
+    <div class="agent"><span>👥</span><h3>Passenger Agent</h3><p>Plans passenger notifications and premium service updates.</p></div>
+    <div class="agent"><span>🛡️</span><h3>Safety Agent</h3><p>Validates every recovery action against safety rules.</p></div>
+  </div>
+</section>
+
+<footer>
+  <h2>AERO<span>NEXUS</span></h2>
+  <p>PREMIUM FLIGHT LAUNCH &amp; AIRPORT INTELLIGENCE</p>
+</footer>
+
+</div>
+
+<script>
+function toggleMenu(){
+  document.getElementById("nav").classList.toggle("open");
+}
+
+function closeMenu(){
+  document.getElementById("nav").classList.remove("open");
+}
+
+function setRunway(number,status){
+  const badge=document.getElementById("status"+number);
+  badge.textContent=status;
+  badge.className="status";
+  if(status==="BUSY") badge.classList.add("busy");
+  if(status==="MAINTENANCE") badge.classList.add("maint");
+}
+
+function searchFlights(){
+  const from=document.getElementById("from").value;
+  const to=document.getElementById("to").value;
+  const date=document.getElementById("travelDate").value || "Flexible date";
+  const passengers=document.getElementById("passengers").value;
+  const cabin=document.getElementById("cabin").value;
+  const journey=document.getElementById("journey").value;
+  const results=document.getElementById("bookingResults");
+
+  results.innerHTML=
+    '<div class="result"><div><strong>AN 204 · PREMIUM DIRECT</strong><br><small>'+from+' → '+to+' · '+date+' · '+journey+'</small></div><div><strong>₹4,850</strong><br><small>'+passengers+' passenger · '+cabin+'</small></div></div>'+
+    '<div class="result"><div><strong>AN 318 · FLEX EXPERIENCE</strong><br><small>'+from+' → '+to+' · '+date+' · '+journey+'</small></div><div><strong>₹6,250</strong><br><small>'+passengers+' passenger · '+cabin+'</small></div></div>';
+}
+
+function runRecovery(){
+  const output=document.getElementById("aiOutput");
+  output.innerHTML="<strong>Recovery plan generated.</strong><br>1. Reassign Gate A12 to priority departure.<br>2. Hold Runway 02 for the next premium arrival.<br>3. Notify passengers and activate the coordinated recovery team.";
+}
+
+document.querySelectorAll('a[href^="#"]').forEach(function(link){
+  link.addEventListener("click",function(event){
+    const target=document.querySelector(this.getAttribute("href"));
+    if(target){
+      event.preventDefault();
+      target.scrollIntoView({behavior:"smooth"});
+    }
+  });
+});
+</script>
+</body>
+</html>

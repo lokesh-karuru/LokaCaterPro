@@ -1,0 +1,871 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>AeroNexus | Intelligent Airport AI</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --blue: #00bfff;
+  --navy: #030b19;
+  --panel: #0b1c32;
+  --white: #f2f8ff;
+  --muted: #8da6bf;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--navy);
+  color: var(--white);
+  font-family: Inter, sans-serif;
+  overflow-x: hidden;
+}
+
+/* =================================
+   RED VELVET CURTAIN INTRO
+================================= */
+
+#opening {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  overflow: hidden;
+  background: #100006;
+}
+
+.curtain {
+  position: absolute;
+  top: 0;
+  width: 50.5%;
+  height: 100%;
+  overflow: hidden;
+
+  background:
+    repeating-linear-gradient(
+      90deg,
+      #350009 0%,
+      #720019 5%,
+      #c21842 10%,
+      #ef4269 13%,
+      #9b092d 18%,
+      #47000d 24%,
+      #250006 29%
+    );
+
+  box-shadow:
+    inset 0 0 60px #120004,
+    inset -12px 0 25px #ff567033,
+    0 0 35px #000;
+}
+
+.curtain::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+
+  background:
+    linear-gradient(
+      90deg,
+      transparent,
+      #ff8ca522,
+      transparent 50%,
+      #16000655
+    );
+
+  opacity: .8;
+}
+
+.curtain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+
+  background:
+    linear-gradient(
+      to bottom,
+      #16000555,
+      transparent 25%,
+      transparent 75%,
+      #16000588
+    );
+}
+
+.curtain-left {
+  left: 0;
+  z-index: 2;
+  border-right: 3px solid #ff486e;
+
+  animation:
+    openLeft 3s cubic-bezier(.76,0,.24,1) forwards;
+
+  animation-delay: 1s;
+}
+
+.curtain-right {
+  right: 0;
+  z-index: 2;
+  border-left: 3px solid #ff486e;
+
+  animation:
+    openRight 3s cubic-bezier(.76,0,.24,1) forwards;
+
+  animation-delay: 1s;
+}
+
+@keyframes openLeft {
+  0%, 15% {
+    transform: translateX(0);
+  }
+
+  100% {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes openRight {
+  0%, 15% {
+    transform: translateX(0);
+  }
+
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* INTRO BRAND */
+
+.intro-brand {
+  position: absolute;
+  top: 43%;
+  left: 50%;
+  transform: translate(-50%,-50%);
+  z-index: 5;
+  width: 100%;
+  text-align: center;
+
+  font-family: Orbitron, sans-serif;
+  font-size: clamp(27px,6vw,65px);
+  font-weight: 800;
+  letter-spacing: 5px;
+
+  text-shadow: 0 0 25px #ff1744;
+  animation: brandOut 3.7s forwards;
+}
+
+.intro-brand span {
+  color: #ff315b;
+}
+
+.intro-brand p {
+  font-family: Inter, sans-serif;
+  font-size: 10px;
+  letter-spacing: 4px;
+  color: #ffd3df;
+  margin-top: 20px;
+}
+
+@keyframes brandOut {
+  0%, 55% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+.intro-loader {
+  position: absolute;
+  z-index: 6;
+  bottom: 20%;
+  width: 100%;
+  text-align: center;
+  font-size: 10px;
+  letter-spacing: 4px;
+  color: #ffb8c8;
+  animation: brandOut 3.7s forwards;
+}
+
+/* =================================
+   WEBSITE
+================================= */
+
+#website {
+  opacity: 0;
+  animation: showWebsite 1s forwards;
+  animation-delay: 3.2s;
+}
+
+@keyframes showWebsite {
+  to {
+    opacity: 1;
+  }
+}
+
+/* HEADER */
+
+header {
+  height: 80px;
+  padding: 0 7%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  background: #061225;
+  border-bottom: 1px solid #163656;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.logo {
+  font-family: Orbitron, sans-serif;
+  font-weight: 800;
+  font-size: 21px;
+  letter-spacing: 2px;
+}
+
+.logo span {
+  color: var(--blue);
+}
+
+nav {
+  display: flex;
+  gap: 30px;
+}
+
+nav a {
+  color: #b8c8da;
+  font-size: 11px;
+  text-decoration: none;
+  transition: .3s;
+}
+
+nav a:hover {
+  color: var(--blue);
+}
+
+.menu {
+  display: none;
+  background: transparent;
+  color: white;
+  font-size: 25px;
+  border: none;
+  cursor: pointer;
+}
+
+/* HERO */
+
+.hero {
+  min-height: 600px;
+  display: flex;
+  align-items: center;
+  padding: 80px 8%;
+
+  background:
+    linear-gradient(
+      90deg,
+      #030b19 0%,
+      #030b19dd 45%,
+      #030b1955 100%
+    ),
+    url("https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=2000&q=85")
+    center/cover;
+}
+
+.hero-content {
+  max-width: 750px;
+  animation: heroUp 1s ease;
+}
+
+@keyframes heroUp {
+  from {
+    opacity: 0;
+    transform: translateY(35px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.eyebrow {
+  color: var(--blue);
+  letter-spacing: 4px;
+  font-size: 10px;
+  margin-bottom: 25px;
+}
+
+.hero h1 {
+  font-family: Orbitron, sans-serif;
+  font-size: clamp(32px,6vw,65px);
+  line-height: 1.3;
+}
+
+.hero h1 span {
+  color: var(--blue);
+  text-shadow: 0 0 30px #008cff77;
+}
+
+.hero p {
+  max-width: 550px;
+  margin-top: 25px;
+  line-height: 1.9;
+  font-size: 14px;
+  color: #b2c4d8;
+}
+
+.btn {
+  border: 1px solid var(--blue);
+  padding: 15px 23px;
+  background: transparent;
+  color: white;
+  font-weight: 600;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: .3s;
+}
+
+.btn:hover {
+  background: var(--blue);
+  color: #001020;
+  box-shadow: 0 0 25px #00bfff66;
+}
+
+.btn-primary {
+  background: #0079bd;
+}
+
+.hero-actions {
+  display: flex;
+  gap: 15px;
+  margin-top: 35px;
+  flex-wrap: wrap;
+}
+
+/* SECTIONS */
+
+section.content {
+  padding: 75px 7%;
+}
+
+.section-label {
+  color: var(--blue);
+  font-size: 10px;
+  letter-spacing: 4px;
+}
+
+.section-title {
+  font-family: Orbitron, sans-serif;
+  font-size: clamp(20px,3vw,30px);
+  margin-top: 15px;
+  margin-bottom: 35px;
+}
+
+/* CARDS */
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 20px;
+}
+
+.card {
+  padding: 25px;
+  border: 1px solid #163d5d;
+  background: linear-gradient(145deg,#10243c,#071426);
+  border-radius: 12px;
+  transition: .3s;
+}
+
+.card:hover {
+  transform: translateY(-8px);
+  border-color: var(--blue);
+  box-shadow: 0 12px 30px #008cff22;
+}
+
+.card-icon {
+  font-size: 30px;
+  margin-bottom: 20px;
+}
+
+.card h3 {
+  color: #a9dfff;
+  font-size: 12px;
+  margin-bottom: 18px;
+}
+
+.card strong {
+  font-family: Orbitron, sans-serif;
+  font-size: 27px;
+}
+
+.card p {
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 12px;
+}
+
+/* DISRUPTION */
+
+.alert-box {
+  background: #091a2e;
+  border: 1px solid #153956;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.alert {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding: 23px;
+  border-bottom: 1px solid #19354e;
+}
+
+.alert:last-child {
+  border-bottom: 0;
+}
+
+.alert h3 {
+  font-size: 13px;
+}
+
+.alert p {
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 8px;
+}
+
+.status {
+  padding: 8px 13px;
+  border-radius: 20px;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.high {
+  color: #ff8585;
+  background: #ff303022;
+}
+
+.medium {
+  color: #ffce73;
+  background: #ffb30022;
+}
+
+.low {
+  color: #64e8af;
+  background: #00c77a22;
+}
+
+/* AI ENGINE */
+
+.ai-panel {
+  padding: 40px;
+  background:
+    radial-gradient(circle at top right,#10406a55,transparent 50%),
+    #091a2e;
+  border: 1px solid #14608c;
+  border-radius: 15px;
+}
+
+.ai-panel h2 {
+  font-family: Orbitron, sans-serif;
+  color: var(--blue);
+  font-size: 21px;
+}
+
+.ai-panel p {
+  margin-top: 20px;
+  line-height: 1.9;
+  color: #9cb1c7;
+  font-size: 13px;
+}
+
+.ai-panel button {
+  margin-top: 25px;
+}
+
+#result {
+  color: #8be0ff;
+  padding: 15px;
+  border-left: 3px solid var(--blue);
+  background: #061225;
+}
+
+/* FOOTER */
+
+footer {
+  padding: 35px 15px;
+  text-align: center;
+  border-top: 1px solid #163656;
+  color: #8095aa;
+  font-size: 11px;
+}
+
+footer span {
+  color: var(--blue);
+}
+
+/* RESPONSIVE */
+
+@media(max-width:900px) {
+  .cards {
+    grid-template-columns: repeat(2,1fr);
+  }
+}
+
+@media(max-width:600px) {
+  header {
+    padding: 0 5%;
+    height: 70px;
+  }
+
+  .logo {
+    font-size: 17px;
+  }
+
+  .menu {
+    display: block;
+  }
+
+  nav {
+    display: none;
+    position: absolute;
+    right: 10px;
+    top: 65px;
+    padding: 25px;
+    flex-direction: column;
+    background: #091a2e;
+    border: 1px solid var(--blue);
+  }
+
+  nav.active {
+    display: flex;
+  }
+
+  .hero {
+    min-height: 550px;
+    padding: 60px 6%;
+  }
+
+  section.content {
+    padding: 55px 5%;
+  }
+
+  .cards {
+    grid-template-columns: repeat(2,1fr);
+    gap: 10px;
+  }
+
+  .card {
+    padding: 16px;
+  }
+
+  .card strong {
+    font-size: 20px;
+  }
+
+  .alert {
+    align-items: flex-start;
+  }
+
+  .ai-panel {
+    padding: 23px;
+  }
+
+  .intro-brand {
+    letter-spacing: 2px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- RED CURTAIN OPENING -->
+
+<div id="opening">
+
+  <div class="curtain curtain-left"></div>
+
+  <div class="curtain curtain-right"></div>
+
+  <div class="intro-brand">
+    AERO<span>NEXUS</span>
+    <p>INTELLIGENT AIRPORT OPERATIONS</p>
+  </div>
+
+  <div class="intro-loader">
+    INITIALIZING AI INTELLIGENCE SYSTEM...
+  </div>
+
+</div>
+
+<!-- MAIN WEBSITE -->
+
+<div id="website">
+
+<header>
+
+  <div class="logo">
+    AERO<span>NEXUS</span>
+  </div>
+
+  <nav id="navigation">
+    <a href="#home">HOME</a>
+    <a href="#dashboard">DASHBOARD</a>
+    <a href="#disruptions">DISRUPTIONS</a>
+    <a href="#recovery">AI RECOVERY</a>
+  </nav>
+
+  <button class="menu" onclick="toggleMenu()">☰</button>
+
+</header>
+
+<!-- HERO -->
+
+<section class="hero" id="home">
+
+  <div class="hero-content">
+
+    <div class="eyebrow">
+      ✦ NEXT GENERATION AIRPORT INTELLIGENCE
+    </div>
+
+    <h1>
+      Smarter Airports.<br>
+      <span>Intelligent Recovery.</span>
+    </h1>
+
+    <p>
+      Transform airport operations through Generative AI
+      and Multi-Agent Intelligence. Detect disruptions,
+      predict challenges and coordinate smarter recovery
+      decisions with AeroNexus.
+    </p>
+
+    <div class="hero-actions">
+
+      <button class="btn btn-primary"
+      onclick="goTo('dashboard')">
+        EXPLORE DASHBOARD →
+      </button>
+
+      <button class="btn"
+      onclick="goTo('recovery')">
+        AI RECOVERY
+      </button>
+
+    </div>
+
+  </div>
+
+</section>
+
+<!-- DASHBOARD -->
+
+<section class="content" id="dashboard">
+
+  <div class="section-label">
+    LIVE OPERATIONAL OVERVIEW
+  </div>
+
+  <h2 class="section-title">
+    Airport Intelligence Dashboard
+  </h2>
+
+  <div class="cards">
+
+    <div class="card">
+      <div class="card-icon">✈️</div>
+      <h3>TOTAL FLIGHTS</h3>
+      <strong>248</strong>
+      <p>Illustrative flight data</p>
+    </div>
+
+    <div class="card">
+      <div class="card-icon">⏱️</div>
+      <h3>DELAYED FLIGHTS</h3>
+      <strong>18</strong>
+      <p>Sample disruption data</p>
+    </div>
+
+    <div class="card">
+      <div class="card-icon">🛬</div>
+      <h3>ON-TIME ARRIVALS</h3>
+      <strong>92%</strong>
+      <p>Illustrative performance</p>
+    </div>
+
+    <div class="card">
+      <div class="card-icon">🤖</div>
+      <h3>AI AGENTS</h3>
+      <strong>06</strong>
+      <p>Conceptual agent network</p>
+    </div>
+
+  </div>
+
+</section>
+
+<!-- DISRUPTION CENTER -->
+
+<section class="content" id="disruptions">
+
+  <div class="section-label">
+    SMART AIRPORT MONITORING
+  </div>
+
+  <h2 class="section-title">
+    Disruption Management Center
+  </h2>
+
+  <div class="alert-box">
+
+    <div class="alert">
+      <div>
+        <h3>🌧 Weather Disruption</h3>
+        <p>Weather conditions require operational review.</p>
+      </div>
+      <span class="status high">HIGH PRIORITY</span>
+    </div>
+
+    <div class="alert">
+      <div>
+        <h3>✈ Flight Schedule Change</h3>
+        <p>Flight schedule requires coordination.</p>
+      </div>
+      <span class="status medium">MEDIUM</span>
+    </div>
+
+    <div class="alert">
+      <div>
+        <h3>🧳 Baggage Processing</h3>
+        <p>Ground handling coordination required.</p>
+      </div>
+      <span class="status low">LOW</span>
+    </div>
+
+  </div>
+
+</section>
+
+<!-- AI RECOVERY -->
+
+<section class="content" id="recovery">
+
+  <div class="section-label">
+    GENERATIVE AI + MULTI-AGENT SYSTEM
+  </div>
+
+  <div class="ai-panel">
+
+    <h2>Intelligent Recovery Engine</h2>
+
+    <p>
+      AeroNexus combines intelligent agents for flight
+      monitoring, weather analysis, airport resource
+      coordination and recovery planning.
+    </p>
+
+    <button class="btn btn-primary" onclick="generateInsight()">
+      GENERATE AI INSIGHT →
+    </button>
+
+    <p id="result" aria-live="polite">
+      AI engine is ready. Click to generate a sample insight.
+    </p>
+
+  </div>
+
+</section>
+
+<footer>
+  <p>
+    © 2026 <span>AERONEXUS</span> |
+    Intelligent Airport Management System
+  </p>
+
+  <p style="margin-top:12px">
+    Powered by Generative AI & Multi-Agent Intelligence
+  </p>
+</footer>
+
+</div>
+
+<script>
+
+/* OPENING ANIMATION */
+
+window.addEventListener("load", function() {
+
+  setTimeout(function() {
+
+    const opening = document.getElementById("opening");
+
+    opening.style.display = "none";
+
+  }, 4100);
+
+});
+
+/* NAVIGATION */
+
+function toggleMenu() {
+
+  document.getElementById("navigation")
+  .classList.toggle("active");
+
+}
+
+function goTo(id) {
+
+  document.getElementById(id)
+  .scrollIntoView({behavior:"smooth"});
+
+  document.getElementById("navigation")
+  .classList.remove("active");
+
+}
+
+/* SAMPLE AI INSIGHT */
+
+function generateInsight() {
+
+  const result = document.getElementById("result");
+
+  result.innerHTML =
+  "⏳ Analyzing airport disruption data...";
+
+  setTimeout(function() {
+
+    result.innerHTML =
+    "✓ SAMPLE AI INSIGHT: Review alternative flight " +
+    "schedules, check available airport resources, " +
+    "coordinate ground operations and obtain approval " +
+    "before implementing a recovery plan.";
+
+  }, 1500);
+
+}
+
+</script>
+
+</body>
+</html>

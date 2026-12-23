@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TOLLYWOOD FUN ZONE</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:Arial,sans-serif;
+    background:radial-gradient(circle,#38205b,#100b24,#080714);
+    color:white;
+    min-height:100vh;
+}
+
+header{
+    padding:18px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    background:#211638;
+    border-bottom:1px solid #8d65b5;
+}
+
+.logo{
+    color:#ffd45a;
+    font-size:23px;
+    font-weight:bold;
+    letter-spacing:2px;
+}
+
+.logo span{
+    color:#ff5bc8;
+}
+
+button{
+    cursor:pointer;
+    font-family:inherit;
+}
+
+.sound{
+    background:#30204c;
+    color:white;
+    border:1px solid #8c6bb2;
+    padding:10px;
+    border-radius:10px;
+}
+
+.hud{
+    display:flex;
+    justify-content:center;
+    gap:12px;
+    padding:15px;
+    flex-wrap:wrap;
+}
+
+.stat{
+    background:#211638;
+    border:1px solid #8061a9;
+    border-radius:12px;
+    padding:10px 20px;
+    text-align:center;
+    min-width:85px;
+}
+
+.stat small{
+    display:block;
+    color:#c5afd9;
+}
+
+.stat b{
+    color:#ffd45a;
+    font-size:20px;
+}
+
+.game{
+    width:95%;
+    max-width:1000px;
+    min-height:550px;
+    margin:10px auto;
+    padding:20px;
+    border:2px solid #a36bd5;
+    border-radius:22px;
+    background:linear-gradient(145deg,#38235c,#171534,#101024);
+    box-shadow:0 0 35px #ff5bc833;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+}
+
+.page{
+    width:100%;
+}
+
+.hidden{
+    display:none;
+}
+
+h1{
+    font-size:clamp(30px,6vw,55px);
+    color:#ffd45a;
+    margin:15px 0;
+    text-shadow:0 0 20px #ffbd4b88;
+}
+
+.subtitle{
+    color:#e7dafa;
+    line-height:1.8;
+    margin:15px auto;
+}
+
+.btn{
+    background:linear-gradient(110deg,#ffd45a,#ff9f62);
+    color:#24132b;
+    border:0;
+    padding:14px 25px;
+    border-radius:12px;
+    font-weight:bold;
+    font-size:16px;
+    margin:8px;
+}
+
+.btn:hover{
+    transform:scale(1.04);
+}
+
+.secondary{
+    background:#30204c;
+    color:white;
+    border:1px solid #8c6bb2;
+}
+
+.heroes{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:15px;
+    max-width:800px;
+    margin:25px auto;
+}
+
+.hero{
+    background:#211638;
+    border:2px solid #795da2;
+    padding:15px;
+    border-radius:15px;
+    color:white;
+}
+
+.hero.selected{
+    border-color:#ffd45a;
+    background:#49305b;
+    box-shadow:0 0 20px #ffd45a55;
+}
+
+.avatar{
+    font-size:45px;
+    margin-bottom:10px;
+}
+
+.hero strong{
+    display:block;
+    margin:5px;
+}
+
+.hero small{
+    color:#d2c1e5;
+}
+
+.dialogue{
+    background:#211638;
+    border:2px solid #8c6bb2;
+    padding:25px;
+    border-radius:18px;
+    margin:20px auto;
+    max-width:750px;
+    font-size:clamp(18px,3vw,26px);
+    font-weight:bold;
+    line-height:1.8;
+}
+
+.answers{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:12px;
+    max-width:750px;
+    margin:auto;
+}
+
+.answer{
+    padding:15px;
+    border-radius:12px;
+    border:1px solid #8061a9;
+    background:#30204c;
+    color:white;
+    font-size:15px;
+    line-height:1.6;
+}
+
+.answer:hover{
+    background:#60417d;
+    border-color:#ffd45a;
+}
+
+.answer:disabled{
+    opacity:.65;
+    cursor:default;
+}
+
+.feedback{
+    color:#ffd45a;
+    font-weight:bold;
+    margin:20px;
+    line-height:1.8;
+    min-height:30px;
+}
+
+footer{
+    text-align:center;
+    color:#b9a9d0;
+    padding:15px;
+    font-size:12px;
+}
+
+@media(max-width:650px){
+
+    .game{
+        min-height:600px;
+        padding:12px;
+    }
+
+    .heroes{
+        grid-template-columns:repeat(2,1fr);
+        gap:8px;
+    }
+
+    .hero{
+        padding:10px;
+    }
+
+    .answers{
+        grid-template-columns:1fr;
+    }
+
+    .stat{
+        min-width:70px;
+        padding:8px;
+    }
+
+}
+</style>
+</head>
+
+<body>
+
+<header>
+
+    <div class="logo">
+        TOLLYWOOD <span>FUN ZONE 😂</span>
+    </div>
+
+    <button class="sound" id="soundBtn">
+        🔊 SOUND ON
+    </button>
+
+</header>
+
+<div class="hud">
+
+    <div class="stat">
+        <small>COINS</small>
+        <b id="coins">000</b>
+    </div>
+
+    <div class="stat">
+        <small>MISSION</small>
+        <b id="mission">01</b>
+    </div>
+
+    <div class="stat">
+        <small>WINS</small>
+        <b id="wins">00</b>
+    </div>
+
+    <div class="stat">
+        <small>BEST</small>
+        <b id="best">00</b>
+    </div>
+
+</div>
+
+<div class="game">
+
+<!-- HOME PAGE -->
+
+<div class="page" id="home">
+
+    <h1>నవ్వులే నీ సూపర్ పవర్! 😂</h1>
+
+    <p class="subtitle">
+        Welcome to Tollywood Fun Zone!<br>
+        తెలుగు కామెడీ డైలాగ్స్‌తో ఛాలెంజ్ గెలుచుకో!
+    </p>
+
+    <button class="btn" id="play">
+        START GAME
+    </button>
+
+    <button class="btn secondary" id="help">
+        HOW TO PLAY
+    </button>
+
+</div>
+
+<!-- HERO SELECTION -->
+
+<div class="page hidden" id="selection">
+
+    <h1>నీ హీరోని ఎంచుకో!</h1>
+
+    <p class="subtitle">
+        నీకు నచ్చిన కామెడీ క్యారెక్టర్ సెలెక్ట్ చేసుకో.
+    </p>
+
+    <div class="heroes" id="heroList"></div>
+
+    <button class="btn" id="startMission">
+        START MISSION
+    </button>
+
+    <button class="btn secondary" id="back">
+        BACK
+    </button>
+
+</div>
+
+<!-- GAME BATTLE -->
+
+<div class="page hidden" id="battle">
+
+    <h1>COMEDY BATTLE 😂</h1>
+
+    <p id="roundTitle" class="subtitle">
+        MISSION 01
+    </p>
+
+    <h3 id="speaker">
+        టీ కొట్టు తాత
+    </h3>
+
+    <div class="dialogue" id="question"></div>
+
+    <p class="subtitle" id="prompt"></p>
+
+    <div class="answers" id="answers"></div>
+
+    <div class="feedback" id="feedback"></div>
+
+    <button class="btn hidden" id="next">
+        NEXT ROUND →
+    </button>
+
+</div>
+
+<!-- RESULT PAGE -->
+
+<div class="page hidden" id="result">
+
+    <h1>మిషన్ పూర్తి! 🎉</h1>
+
+    <p class="subtitle" id="resultText"></p>
+
+    <button class="btn" id="continue">
+        PLAY NEXT
+    </button>
+
+    <button class="btn secondary" id="homeBtn">
+        HOME
+    </button>
+
+</div>
+
+<!-- HELP PAGE -->
+
+<div class="page hidden" id="helpPage">
+
+    <h1>HOW TO PLAY</h1>
+
+    <p class="subtitle">
+        1. ముందుగా హీరోని ఎంచుకో.<br>
+        2. స్క్రీన్‌పై వచ్చే ప్రశ్న చదువు.<br>
+        3. నాలుగు సమాధానాల్లో ఒకటి ఎంచుకో.<br>
+        4. సరైన సమాధానానికి 10 Coins వస్తాయి.<br>
+        5. అన్ని మిషన్స్ గెలిచి కామెడీ కింగ్ అవ్వు!
+    </p>
+
+    <button class="btn" id="helpBack">
+        BACK TO GAME
+    </button>
+
+</div>
+
+</div>
+
+<footer>
+    TOLLYWOOD FUN ZONE | Original Telugu Comedy Game
+</footer>
+
+<script>
+
+// GAME DATA
+
+const heroes = [
+
+    {
+        name:"స్టైలిష్ సూరి",
+        emoji:"😎",
+        desc:"స్టైల్ ఎక్కువ!"
+    },
+
+    {
+        name:"డార్లింగ్ దాము",
+        emoji:"🤠",
+        desc:"కూల్ కామెడీ!"
+    },
+
+    {
+        name:"సైలెంట్ శేఖర్",
+        emoji:"🕶️",
+        desc:"తక్కువ మాటలు!"
+    },
+
+    {
+        name:"పవర్ ప్రసాద్",
+        emoji:"⚡",
+        desc:"ఫుల్ ఎనర్జీ!"
+    },
+
+    {
+        name:"టైగర్ తేజ",
+        emoji:"🐯",
+        desc:"స్పీడ్ కామెడీ!"
+    },
+
+    {
+        name:"మెగా మణి",
+        emoji:"🕺",
+        desc:"డాన్స్ కింగ్!"
+    }
+
+];
+
+// ORIGINAL TELUGU DIALOGUES
+
+const questions = [
+
+    {
+        speaker:"టీ కొట్టు తాత",
+        q:"తాత: టీ తాగుతావా, లేక నా అప్పుల లిస్ట్ చూస్తావా?",
+
+        options:[
+            "టీ చాలు తాత… అప్పులకి Wi-Fi వద్దు!",
+            "రెండూ కలిపి ఒక కప్పులో పోయ్!",
+            "నేను బిల్లు తాగుతా!",
+            "అప్పుల లిస్ట్‌కి చక్కెర వేయ్!"
+        ],
+
+        answer:0,
+
+        success:"సూపర్! టీ తాగి అప్పుల Wi-Fi నుంచి తప్పించుకున్నావు!"
+    },
+
+    {
+        speaker:"జిమ్ జగ్గు",
+        q:"జగ్గు: రోజూ జిమ్‌కి వస్తావా?",
+
+        options:[
+            "అవును… Google Maps లో రోజూ చూస్తా!",
+            "డంబెల్స్‌కి మోటివేషన్ ఇస్తా!",
+            "జిమ్ నా ఇంటికి రావాలి!",
+            "కలలో మూడు సార్లు వచ్చా!"
+        ],
+
+        answer:0,
+
+        success:"అదిరింది! మ్యాప్‌లో జిమ్‌కి వెళ్లడం కూడా ప్రయాణమే!"
+    },
+
+    {
+        speaker:"ఎగ్జామ్ ఎల్లయ్య",
+        q:"ఎల్లయ్య: పరీక్షకి చదివావా?",
+
+        options:[
+            "పుస్తకం ఓపెన్ చేశా… అది నన్ను చూసి క్లోజ్ అయింది!",
+            "పరీక్షే నన్ను చదువుతుంది!",
+            "పెన్‌కి సిలబస్ నేర్పించా!",
+            "ప్రశ్నలతో పాత గొడవ ఉంది!"
+        ],
+
+        answer:0,
+
+        success:"హాహా! పుస్తకానికే షాక్ ఇచ్చావు!"
+    },
+
+    {
+        speaker:"ఆటో అంకుల్",
+        q:"అంకుల్: ఎక్కడికి వెళ్లాలి బాబు?",
+
+        options:[
+            "మీటర్ ఎక్కడ ఆగుతుందో అక్కడికి!",
+            "ముందు ఆటోకి అడ్రస్ చెప్పండి!",
+            "చంద్రుడికి… UPI చేస్తా!",
+            "నేనే దారి తప్పుతా!"
+        ],
+
+        answer:2,
+
+        success:"చంద్రుడి ట్రిప్ బుక్ అయింది!"
+    },
+
+    {
+        speaker:"మొబైల్ మధు",
+        q:"మధు: నీ ఫోన్ బ్యాటరీ ఎంత ఉంది?",
+
+        options:[
+            "నా కాన్ఫిడెన్స్‌లా 100%… ఛార్జర్ కనిపించే వరకు!",
+            "బ్యాటరీకి సెలవు ఇచ్చా!",
+            "ఫోన్ నన్ను ఛార్జ్ చేస్తోంది!",
+            "ఒక శాతం ఉంది!"
+        ],
+
+        answer:0,
+
+        success:"హాహా! ఛార్జర్ కనిపించే వరకు అందరి కాన్ఫిడెన్స్ 100%!"
+    }
+
+];
+
+// VARIABLES
+
+let selectedHero = 0;
+let round = 0;
+let coins = Number(localStorage.getItem("tfzCoins") || 0);
+let wins = Number(localStorage.getItem("tfzWins") || 0);
+let best = Number(localStorage.getItem("tfzBest") || 0);
+
+let sound = true;
+let answered = false;
+
+const $ = id => document.getElementById(id);
+
+// PAGE CONTROL
+
+function showPage(page){
+
+    document.querySelectorAll(".page").forEach(p=>{
+
+        p.classList.add("hidden");
+
+    });
+
+    $(page).classList.remove("hidden");
+
+}
+
+// HUD UPDATE
+
+function updateHUD(){
+
+    $("coins").textContent = String(coins).padStart(3,"0");
+
+    $("mission").textContent = String(round+1).padStart(2,"0");
+
+    $("wins").textContent = String(wins).padStart(2,"0");
+
+    $("best").textContent = String(best).padStart(2,"0");
+
+}
+
+updateHUD();
+
+// SOUND EFFECTS
+
+function playSound(frequency=600){
+
+    if(!sound) return;
+
+    try{
+
+        const AudioContextClass =
+            window.AudioContext || window.webkitAudioContext;
+
+        const audio = new AudioContextClass();
+
+        const oscillator = audio.createOscillator();
+
+        const gain = audio.createGain();
+
+        oscillator.connect(gain);
+
+        gain.connect(audio.destination);
+
+        oscillator.frequency.value = frequency;
+
+        oscillator.type = "triangle";
+
+        gain.gain.value = 0.04;
+
+        oscillator.start();
+
+        oscillator.stop(audio.currentTime+0.12);
+
+        setTimeout(()=>audio.close(),300);
+
+    }catch(error){}
+
+}
+
+// SOUND BUTTON
+
+$("soundBtn").onclick = function(){
+
+    sound = !sound;
+
+    this.textContent = sound
+        ? "🔊 SOUND ON"
+        : "🔇 SOUND OFF";
+
+    playSound();
+
+};
+
+// HERO SELECTION
+
+function createHeroes(){
+
+    const list = $("heroList");
+
+    list.innerHTML = "";
+
+    heroes.forEach((hero,index)=>{
+
+        const card = document.createElement("button");
+
+        card.className =
+            "hero" + (selectedHero===index ? " selected" : "");
+
+        card.innerHTML = `
+            <div class="avatar">${hero.emoji}</div>
+            <strong>${hero.name}</strong>
+            <small>${hero.desc}</small>
+        `;
+
+        card.onclick = function(){
+
+            selectedHero = index;
+
+            createHeroes();
+
+            playSound(550);
+
+        };
+
+        list.appendChild(card);
+
+    });
+
+}
+
+// HOME BUTTONS
+
+$("play").onclick = function(){
+
+    createHeroes();
+
+    showPage("selection");
+
+};
+
+$("help").onclick = function(){
+
+    showPage("helpPage");
+
+};
+
+$("back").onclick = function(){
+
+    showPage("home");
+
+};
+
+$("helpBack").onclick = function(){
+
+    showPage("home");
+
+};
+
+// START MISSION
+
+$("startMission").onclick = function(){
+
+    round = 0;
+
+    loadQuestion();
+
+    playSound(700);
+
+};
+
+// LOAD QUESTION
+
+function loadQuestion(){
+
+    answered = false;
+
+    const q = questions[round % questions.length];
+
+    $("roundTitle").textContent =
+        "MISSION " + String(round+1).padStart(2,"0");
+
+    $("speaker").textContent = q.speaker;
+
+    $("question").textContent = q.q;
+
+    $("prompt").textContent =
+        heroes[selectedHero].name +
+        ": దీనికి ఫన్నీ రిప్లై ఏది?";
+
+    $("feedback").textContent = "";
+
+    $("next").classList.add("hidden");
+
+    const answerBox = $("answers");
+
+    answerBox.innerHTML = "";
+
+    q.options.forEach((option,index)=>{
+
+        const btn = document.createElement("button");
+
+        btn.className = "answer";
+
+        btn.textContent = (index+1) + ". " + option;
+
+        btn.onclick = function(){
+
+            checkAnswer(index,btn);
+
+        };
+
+        answerBox.appendChild(btn);
+
+    });
+
+    updateHUD();
+
+    showPage("battle");
+
+}
+
+// CHECK ANSWER
+
+function checkAnswer(index,button){
+
+    if(answered) return;
+
+    answered = true;
+
+    const q = questions[round % questions.length];
+
+    document.querySelectorAll(".answer").forEach(btn=>{
+
+        btn.disabled = true;
+
+    });
+
+    if(index === q.answer){
+
+        coins += 10;
+
+        wins++;
+
+        $("feedback").textContent =
+            "😂 కరెక్ట్! " + q.success;
+
+        playSound(900);
+
+    }else{
+
+        $("feedback").textContent =
+            "😅 మంచి ప్రయత్నం! సరైన జవాబు: " +
+            q.options[q.answer];
+
+        playSound(250);
+
+    }
+
+    best = Math.max(best,wins);
+
+    localStorage.setItem("tfzCoins",coins);
+
+    localStorage.setItem("tfzWins",wins);
+
+    localStorage.setItem("tfzBest",best);
+
+    updateHUD();
+
+    $("next").classList.remove("hidden");
+
+}
+
+// NEXT ROUND
+
+$("next").onclick = function(){
+
+    round++;
+
+    $("resultText").innerHTML =
+        heroes[selectedHero].name +
+        ", నీ కామెడీ పవర్ అదిరింది!<br>" +
+        "Wins: " + wins +
+        "<br>Coins: " + coins;
+
+    showPage("result");
+
+};
+
+// CONTINUE
+
+$("continue").onclick = function(){
+
+    loadQuestion();
+
+};
+
+// HOME
+
+$("homeBtn").onclick = function(){
+
+    showPage("home");
+
+};
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,685 @@
+ <!DOCTYPE html>
+<html lang="te">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Telugu Cricket Comedy League</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(#123d50, #061522);
+    color: white;
+    text-align: center;
+}
+
+.container {
+    max-width: 900px;
+    margin: auto;
+    padding: 15px;
+}
+
+h1 {
+    color: #ffd166;
+    font-size: 32px;
+}
+
+.subtitle {
+    color: #b9d8e8;
+}
+
+.scoreboard {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin: 20px 0;
+}
+
+.score {
+    background: #173d52;
+    padding: 15px;
+    border-radius: 12px;
+    border: 1px solid #47758b;
+}
+
+.score b {
+    display: block;
+    color: #ffd166;
+    font-size: 23px;
+    margin-top: 8px;
+}
+
+.stadium {
+    height: 260px;
+    position: relative;
+    overflow: hidden;
+    border-radius: 20px;
+    border: 4px solid #b5e6c8;
+    background: linear-gradient(
+        skyblue 0 40%,
+        #39a65b 40% 100%
+    );
+}
+
+.sun {
+    position: absolute;
+    right: 50px;
+    top: 20px;
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    background: yellow;
+}
+
+.stands {
+    position: absolute;
+    top: 80px;
+    width: 100%;
+    height: 40px;
+    background: repeating-linear-gradient(
+        90deg,
+        #e65b5b 0 25px,
+        #ffd166 25px 50px
+    );
+}
+
+.pitch {
+    position: absolute;
+    bottom: 0;
+    left: 33%;
+    width: 34%;
+    height: 60%;
+    background: #c6a16a;
+}
+
+.player {
+    position: absolute;
+    bottom: 25px;
+    left: 40%;
+    font-size: 65px;
+    z-index: 2;
+    transition: .3s;
+}
+
+.ball {
+    display: none;
+    position: absolute;
+    bottom: 100px;
+    left: 48%;
+    font-size: 25px;
+}
+
+.stumps {
+    position: absolute;
+    bottom: 30px;
+    left: 50%;
+    font-size: 30px;
+}
+
+.mini-score {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    background: #071b2b;
+    padding: 10px;
+    border-radius: 8px;
+}
+
+.commentary {
+    background: #173d52;
+    padding: 20px;
+    border-radius: 15px;
+    margin-top: 15px;
+    min-height: 110px;
+}
+
+#eventTitle {
+    color: #ffd166;
+    font-size: 25px;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+#eventText {
+    font-size: 17px;
+    line-height: 1.6;
+}
+
+.buttons {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 15px;
+}
+
+button {
+    padding: 15px 8px;
+    border: none;
+    border-radius: 12px;
+    background: #ffd166;
+    color: #102536;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    transform: scale(1.03);
+}
+
+.blue {
+    background: #a8dcff;
+}
+
+.green {
+    background: #69e3a4;
+}
+
+.modal-bg {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #000c;
+    justify-content: center;
+    align-items: center;
+    padding: 15px;
+}
+
+.modal {
+    background: #173d52;
+    border: 2px solid #ffd166;
+    padding: 25px;
+    border-radius: 20px;
+    max-width: 450px;
+    width: 100%;
+}
+
+.modal h2 {
+    color: #ffd166;
+}
+
+.dance {
+    font-size: 55px;
+    animation: dance .4s infinite alternate;
+}
+
+@keyframes dance {
+    to {
+        transform: rotate(10deg) translateY(-10px);
+    }
+}
+
+@media(max-width:600px) {
+    .scoreboard {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .buttons {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .stadium {
+        height: 220px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>🏏 TELUGU CRICKET COMEDY LEAGUE 😂</h1>
+
+    <p class="subtitle">
+        క్రికెట్ ఆడు... సిక్స్ కొట్టు... కామెడీ చూడు!
+    </p>
+
+    <div class="scoreboard">
+
+        <div class="score">
+            RUNS
+            <b id="runs">0</b>
+        </div>
+
+        <div class="score">
+            WICKETS
+            <b id="wickets">0 / 2</b>
+        </div>
+
+        <div class="score">
+            BALLS
+            <b id="balls">0 / 12</b>
+        </div>
+
+        <div class="score">
+            TARGET
+            <b>25</b>
+        </div>
+
+    </div>
+
+    <div class="stadium">
+
+        <div class="sun"></div>
+        <div class="stands"></div>
+
+        <div class="mini-score" id="miniScore">
+            YOU 0/0
+        </div>
+
+        <div class="pitch"></div>
+
+        <div class="player" id="player">
+            🏏
+        </div>
+
+        <div class="stumps">▥</div>
+
+        <div class="ball" id="ball">🔴</div>
+
+    </div>
+
+    <div class="commentary">
+
+        <div id="eventTitle">
+            మ్యాచ్ మొదలుపెడదామా?
+        </div>
+
+        <div id="eventText">
+            కింద ఉన్న షాట్ ఎంచుకో!
+        </div>
+
+    </div>
+
+    <div class="buttons">
+
+        <button onclick="play('six')">
+            💥 POWER SHOT
+        </button>
+
+        <button class="blue" onclick="play('safe')">
+            🏏 SAFE SHOT
+        </button>
+
+        <button class="green" onclick="play('run')">
+            🏃 RUN
+        </button>
+
+        <button class="blue" onclick="play('swing')">
+            🎯 TIMING SHOT
+        </button>
+
+        <button onclick="newMatch()">
+            🔄 NEW MATCH
+        </button>
+
+        <button class="green" onclick="toggleSound()" id="soundBtn">
+            🔊 SOUND ON
+        </button>
+
+    </div>
+
+</div>
+
+<div class="modal-bg" id="overlay">
+
+    <div class="modal">
+
+        <div class="dance" id="modalEmoji">
+            💃🕺🏆
+        </div>
+
+        <h2 id="modalTitle">
+            మ్యాచ్ గెలిచావ్!
+        </h2>
+
+        <p id="modalText"></p>
+
+        <button class="green" onclick="newMatch()">
+            మళ్లీ ఆడు 🏏
+        </button>
+
+    </div>
+
+</div>
+
+<script>
+
+let runs = 0;
+let wickets = 0;
+let balls = 0;
+let target = 25;
+let done = false;
+let sound = true;
+let audioCtx = null;
+
+function updateScore() {
+
+    document.getElementById("runs").textContent = runs;
+
+    document.getElementById("wickets").textContent =
+        wickets + " / 2";
+
+    document.getElementById("balls").textContent =
+        balls + " / 12";
+
+    document.getElementById("miniScore").textContent =
+        "YOU " + runs + "/" + wickets;
+
+}
+
+function say(title, text) {
+
+    document.getElementById("eventTitle").textContent = title;
+
+    document.getElementById("eventText").textContent = text;
+
+}
+
+function beep(freq = 500) {
+
+    if (!sound) return;
+
+    try {
+
+        audioCtx = audioCtx ||
+            new (window.AudioContext || window.webkitAudioContext)();
+
+        let oscillator = audioCtx.createOscillator();
+
+        let gain = audioCtx.createGain();
+
+        oscillator.connect(gain);
+
+        gain.connect(audioCtx.destination);
+
+        oscillator.frequency.value = freq;
+
+        gain.gain.value = 0.07;
+
+        oscillator.start();
+
+        oscillator.stop(audioCtx.currentTime + 0.15);
+
+    } catch(error) {}
+
+}
+
+function animate() {
+
+    let player = document.getElementById("player");
+
+    let ball = document.getElementById("ball");
+
+    player.style.transform = "rotate(-25deg) translateY(-8px)";
+
+    ball.style.display = "block";
+
+    setTimeout(() => {
+
+        player.style.transform = "";
+
+        ball.style.display = "none";
+
+    }, 500);
+
+}
+
+function play(choice) {
+
+    if (done) return;
+
+    if (balls >= 12 || wickets >= 2) {
+
+        finish(false);
+
+        return;
+
+    }
+
+    balls++;
+
+    let roll = Math.random();
+
+    let event;
+    let add = 0;
+
+    if (choice === "six" && roll < 0.43) {
+
+        event = "six";
+
+    } else if (choice === "six" && roll < 0.61) {
+
+        event = "catch";
+
+    } else if (choice === "run" && roll < 0.18) {
+
+        event = "runout";
+
+    } else if (choice === "swing" && roll < 0.20) {
+
+        event = "duck";
+
+    } else if (roll < 0.13) {
+
+        event = "out";
+
+    } else if (roll < 0.28) {
+
+        event = "catch";
+
+    } else if (roll < 0.43) {
+
+        event = "runout";
+
+    } else if (roll < 0.55) {
+
+        event = "dot";
+
+    } else {
+
+        event = "runs";
+
+        add = choice === "safe" ? 1 :
+              choice === "run" ? 2 :
+              choice === "swing" ? 4 : 2;
+
+    }
+
+    if (event === "six") {
+
+        runs += 6;
+
+        say(
+            "💥 SIXER! STADIUM DADARILLINDI!",
+            "బంతి ఆకాశంలో... మనోడు మాస్‌లో! 😎 హీరో స్టైల్ సెలబ్రేషన్!"
+        );
+
+        beep(880);
+
+    }
+
+    else if (event === "runs") {
+
+        runs += add;
+
+        say(
+            "👏 " + add + " RUNS!",
+            "బ్యాట్ మాట్లాడింది... బౌలర్ మౌనవ్రతం!"
+        );
+
+        beep(620);
+
+    }
+
+    else if (event === "dot") {
+
+        say(
+            "😅 DOT BALL!",
+            "బంతిని చూశాడు... బ్యాట్ మాత్రం సెలవులో ఉంది!"
+        );
+
+        beep(250);
+
+    }
+
+    else if (event === "out") {
+
+        wickets++;
+
+        say(
+            "😂 OUT AYYAV!",
+            "క్రీజులోకి హీరోలా వచ్చాడు... పెవిలియన్‌కి ఫాస్ట్‌గా వెళ్లాడు!"
+        );
+
+        beep(180);
+
+    }
+
+    else if (event === "catch") {
+
+        wickets++;
+
+        say(
+            "🤣 CATCH MISS!",
+            "ఫీల్డర్: బంతి చేతిలో పడాల్సింది... నా ప్లాన్‌లోనే లేదు!"
+        );
+
+        beep(220);
+
+    }
+
+    else if (event === "runout") {
+
+        wickets++;
+
+        say(
+            "🏃 RUN OUT!",
+            "బ్యాటర్ 1: రన్ అన్నా! బ్యాటర్ 2: నేను వాకింగ్ అనుకున్నా!"
+        );
+
+        beep(200);
+
+    }
+
+    else if (event === "duck") {
+
+        wickets++;
+
+        say(
+            "🦆 DUCK OUT!",
+            "స్కోర్ బోర్డుపై సున్నా... స్టైల్ మాత్రం వంద!"
+        );
+
+        beep(150);
+
+    }
+
+    animate();
+
+    updateScore();
+
+    if (runs >= target) {
+
+        finish(true);
+
+        return;
+
+    }
+
+    if (balls >= 12 || wickets >= 2) {
+
+        finish(false);
+
+    }
+
+}
+
+function finish(won) {
+
+    done = true;
+
+    let overlay = document.getElementById("overlay");
+
+    if (won) {
+
+        document.getElementById("modalEmoji").textContent =
+            "💃🕺🏆";
+
+        document.getElementById("modalTitle").textContent =
+            "మ్యాచ్ గెలిచావ్!";
+
+        document.getElementById("modalText").textContent =
+            runs + " పరుగులు చేసి టార్గెట్ అందుకున్నావ్! టీమ్ మొత్తం డాన్స్ చేస్తోంది! 🎉";
+
+        say(
+            "🏆 VICTORY DANCE!",
+            "టీమ్ మొత్తం: మనదే కప్... మనదే కామెడీ!"
+        );
+
+        beep(990);
+
+    } else {
+
+        document.getElementById("modalEmoji").textContent =
+            "😂🏏";
+
+        document.getElementById("modalTitle").textContent =
+            "మ్యాచ్ అయిపోయింది!";
+
+        document.getElementById("modalText").textContent =
+            "నీ స్కోర్: " + runs + "/" + wickets +
+            ". ఇంకోసారి ప్రయత్నించు!";
+
+    }
+
+    setTimeout(() => {
+
+        overlay.style.display = "flex";
+
+    }, 400);
+
+}
+
+function newMatch() {
+
+    runs = 0;
+
+    wickets = 0;
+
+    balls = 0;
+
+    done = false;
+
+    updateScore();
+
+    say(
+        "మ్యాచ్ మొదలైంది! 🏏",
+        "షాట్ ఎంచుకో... ప్రతి బంతికి కొత్త కామెడీ!"
+    );
+
+    document.getElementById("overlay").style.display = "none";
+
+}
+
+function toggleSound() {
+
+    sound = !sound;
+
+    document.getElementById("soundBtn").textContent =
+        sound ? "🔊 SOUND ON" : "🔇 SOUND OFF";
+
+}
+
+updateScore();
+
+</script>
+
+</body>
+</html>

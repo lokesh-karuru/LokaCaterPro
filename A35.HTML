@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AeroRecover AI — Cinematic Real Aircraft &amp; Sky Animation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #0b3d75;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      color: #f8fafc;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* =========================================================================
+       FULL-SCREEN DOCUMENTARY SKY & CAMERA STAGE
+       ========================================================================= */
+    .cinema-viewport {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: linear-gradient(180deg, #0b417c 0%, #1c6ec0 46%, #6cb5eb 82%, #cce7fb 100%);
+    }
+
+    /* Subtle chase-plane camera stabilization float */
+    .camera-rig {
+      position: absolute;
+      inset: -2.5%;
+      width: 105%;
+      height: 105%;
+      will-change: transform;
+    }
+
+    /* LAYER 1: Real 9200x2800 Photographic Blue Sky Panorama (Seamless Dual-Tile) */
+    .sky-panorama-track {
+      position: absolute;
+      inset: 0;
+      width: 240%;
+      height: 100%;
+      display: flex;
+      will-change: transform;
+      z-index: 1;
+    }
+
+    .sky-panorama-tile {
+      width: 50%;
+      height: 100%;
+      background-image:
+        url('https://upload.wikimedia.org/wikipedia/commons/c/cb/Photomerge_of_a_blue_sky_with_clouds_9200x2800_%282476109235%29.jpg'),
+        url('https://upload.wikimedia.org/wikipedia/commons/thumb/e/eb/Sky_over_Munich_02.jpg/1280px-Sky_over_Munich_02.jpg');
+      background-size: cover;
+      background-position: center bottom;
+      filter: saturate(1.08) contrast(1.04) brightness(0.96);
+    }
+
+    .sky-panorama-tile.mirrored {
+      transform: scaleX(-1);
+    }
+
+    /* LAYER 2: Real In-Flight Atmospheric Cloud Video Depth (Seamless Crossfade) */
+    .sky-video-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      mix-blend-mode: screen;
+      opacity: 0.24;
+    }
+
+    .sky-video-layer video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transition: opacity 1.2s ease-in-out;
+    }
+
+    .sky-video-layer video.active {
+      opacity: 1;
+    }
+
+    /* LAYER 3 & 7: Real Photographic Transparent Cloud Cutouts (Behind & In Front) */
+    .cloud-plane {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .cloud-plane.far-clouds { z-index: 3; }
+    .cloud-plane.mid-clouds { z-index: 4; }
+    .cloud-plane.front-clouds { z-index: 7; }
+
+    .real-cloud {
+      position: absolute;
+      will-change: transform, opacity;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    /* LAYER 5: Natural Sunlight Beams, Atmospheric Haze & Moving Cloud Shadows */
+    .sunlight-rays {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 56% 48% at 16% 12%, rgba(255, 252, 232, 0.42) 0%, rgba(255, 245, 214, 0.14) 38%, transparent 72%),
+        linear-gradient(122deg, rgba(255, 250, 228, 0.14) 0%, transparent 45%, rgba(6, 22, 48, 0.12) 100%);
+      mix-blend-mode: screen;
+    }
+
+    .cloud-shadow-sweep {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+      background: radial-gradient(ellipse 42% 35% at 50% 50%, rgba(7, 24, 52, 0.24) 0%, transparent 70%);
+      mix-blend-mode: multiply;
+      will-change: transform, opacity;
+    }
+
+    /* LAYER 6: Real High-Resolution Commercial Passenger Aircraft */
+    .aircraft-stage {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    .aircraft-rig {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: clamp(320px, 42vw, 700px);
+      transform-origin: 50% 52%;
+      will-change: transform, filter;
+    }
+
+    .aircraft-body-wrap {
+      position: relative;
+      width: 100%;
+    }
+
+    .aircraft-photo {
+      display: block;
+      width: 100%;
+      height: auto;
+      user-select: none;
+      pointer-events: none;
+      -webkit-user-drag: none;
+      /* Soft atmospheric grounding & realistic sunlight drop-shadow */
+      filter: drop-shadow(0 28px 34px rgba(7, 24, 50, 0.28));
+      transition: opacity 0.4s ease;
+    }
+
+    /* Subtle engine condensation trail behind turbofans */
+    .contrail {
+      position: absolute;
+      right: 68%;
+      height: 11px;
+      width: clamp(180px, 28vw, 460px);
+      border-radius: 9999px;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(240, 248, 255, 0.14) 55%, rgba(255, 255, 255, 0.34) 100%);
+      filter: blur(7px);
+      pointer-events: none;
+      transform-origin: right center;
+    }
+
+    .contrail.upper {
+      top: 56%;
+      transform: rotate(-4deg);
+    }
+
+    .contrail.lower {
+      top: 63%;
+      width: clamp(140px, 22vw, 360px);
+      opacity: 0.72;
+      transform: rotate(-3.5deg);
+    }
+
+    /* Subtle sunlight specular sheen across fuselage top */
+    .aircraft-sun-sheen {
+      position: absolute;
+      inset: 14% 18% 48% 24%;
+      border-radius: 9999px;
+      background: radial-gradient(ellipse at 60% 35%, rgba(255, 252, 236, 0.26) 0%, transparent 70%);
+      mix-blend-mode: screen;
+      pointer-events: none;
+      filter: blur(6px);
+    }
+
+    /* Realistic subtle optical beacon / strobe point glints */
+    .beacon-glint {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 9999px;
+      pointer-events: none;
+      opacity: 0;
+      transform: translate(-50%, -50%);
+    }
+
+    .beacon-glint.red-beacon {
+      left: 52%;
+      top: 34%;
+      background: radial-gradient(circle, rgba(255, 80, 80, 0.95) 0%, rgba(255, 30, 30, 0.45) 45%, transparent 75%);
+      box-shadow: 0 0 14px rgba(255, 40, 40, 0.8);
+    }
+
+    .beacon-glint.wing-strobe {
+      left: 44%;
+      top: 67%;
+      width: 12px;
+      height: 12px;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.98) 0%, rgba(220, 240, 255, 0.55) 45%, transparent 75%);
+      box-shadow: 0 0 16px rgba(255, 255, 255, 0.85);
+    }
+
+    /* LAYER 8: Subtle Optical Atmospheric Grading Vignette */
+    .atmosphere-vignette {
+      position: absolute;
+      inset: 0;
+      z-index: 8;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 48%, transparent 56%, rgba(4, 15, 34, 0.28) 100%),
+        linear-gradient(180deg, rgba(6, 24, 52, 0.14) 0%, transparent 22%, transparent 80%, rgba(6, 24, 52, 0.24) 100%);
+    }
+
+    /* Minimal, Hideable Documentary Preview HUD (Purely for Demo Inspection) */
+    .demo-hud {
+      position: fixed;
+      left: 1.25rem;
+      right: 1.25rem;
+      bottom: 1.25rem;
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      pointer-events: none;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .demo-hud.hidden {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+
+    .hud-pill {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.55rem 0.95rem;
+      border-radius: 9999px;
+      background: rgba(5, 14, 30, 0.56);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 210, 255, 0.24);
+      font-size: 0.76rem;
+      color: #e2e8f0;
+      box-shadow: 0 10px 28px rgba(3, 10, 22, 0.35);
+    }
+
+    .hud-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      background: #34d399;
+      box-shadow: 0 0 8px #34d399;
+    }
+
+    .hud-btn {
+      border: 1px solid rgba(148, 210, 255, 0.28);
+      background: rgba(14, 165, 233, 0.16);
+      color: #f8fafc;
+      font-family: inherit;
+      font-size: 0.73rem;
+      font-weight: 600;
+      padding: 0.34rem 0.72rem;
+      border-radius: 9999px;
+      cursor: pointer;
+      transition: background-color 0.2s, border-color 0.2s;
+    }
+
+    .hud-btn:hover {
+      background: rgba(14, 165, 233, 0.34);
+      border-color: rgba(125, 211, 252, 0.55);
+    }
+
+    .hud-btn.active {
+      background: #0284c7;
+      border-color: #38bdf8;
+    }
+
+    .hud-reopen {
+      position: fixed;
+      right: 1.25rem;
+      bottom: 1.25rem;
+      z-index: 21;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .hud-reopen.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    @media (max-width: 768px) {
+      .aircraft-rig {
+        width: clamp(260px, 72vw, 440px);
+      }
+      .demo-hud {
+        left: 0.75rem;
+        right: 0.75rem;
+        bottom: 0.75rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .camera-rig, .sky-panorama-track, .real-cloud, .aircraft-rig {
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="cinema-viewport" id="cinemaViewport">
+    <div class="camera-rig" id="cameraRig">
+      <!-- Layer 1: Photographic 9200x2800 Sky Panorama -->
+      <div class="sky-panorama-track" id="skyTrack">
+        <div class="sky-panorama-tile"></div>
+        <div class="sky-panorama-tile mirrored"></div>
+      </div>
+
+      <!-- Layer 2: Real Atmospheric In-Flight Cloud Footage (Seamless Dual-Buffer) -->
+      <div class="sky-video-layer" id="skyVideoLayer">
+        <video id="skyVidA" class="active" autoplay muted playsinline preload="auto"></video>
+        <video id="skyVidB" muted playsinline preload="auto"></video>
+      </div>
+
+      <!-- Layer 3: Far High-Altitude Clouds (Behind Aircraft) -->
+      <div class="cloud-plane far-clouds" id="farClouds"></div>
+
+      <!-- Layer 4: Mid-Distance Cumulus Clouds (Behind Aircraft) -->
+      <div class="cloud-plane mid-clouds" id="midClouds"></div>
+
+      <!-- Layer 5: Sunlight Glare & Moving Cloud Shadow Sweep -->
+      <div class="sunlight-rays" id="sunlightRays"></div>
+      <div class="cloud-shadow-sweep" id="cloudShadowSweep"></div>
+
+      <!-- Layer 6: Real Transparent Commercial Passenger Aircraft -->
+      <div class="aircraft-stage">
+        <div class="aircraft-rig" id="aircraftRig">
+          <div class="aircraft-body-wrap">
+            <div class="contrail upper" id="contrailUpper"></div>
+            <div class="contrail lower" id="contrailLower"></div>
+            <img
+              id="aircraftImg"
+              class="aircraft-photo"
+              src="https://pngimg.com/uploads/plane/plane_PNG101256.png"
+              alt="Commercial passenger airliner cruising through sunlit sky and clouds"
+            />
+            <div class="aircraft-sun-sheen" id="aircraftSunSheen"></div>
+            <div class="beacon-glint red-beacon" id="redBeacon"></div>
+            <div class="beacon-glint wing-strobe" id="wingStrobe"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Layer 7: Foreground Clouds Passing Directly In Front of the Aircraft -->
+      <div class="cloud-plane front-clouds" id="frontClouds"></div>
+
+      <!-- Layer 8: Atmospheric Depth Grading -->
+      <div class="atmosphere-vignette"></div>
+    </div>
+  </div>
+
+  <!-- Minimal Hideable Demo Controls -->
+  <div class="demo-hud" id="demoHud">
+    <div class="hud-pill">
+      <span class="hud-dot"></span>
+      <span><strong>AeroRecover AI</strong> &middot; Documentary Flight Sequence</span>
+      <span id="telemetryReadout" style="color:#93c5fd;font-variant-numeric:tabular-nums;">FL370 &middot; 472 KT</span>
+    </div>
+    <div class="hud-pill">
+      <button type="button" class="hud-btn active" id="modeCrossBtn">Cross-Sky Cruise</button>
+      <button type="button" class="hud-btn" id="modeChaseBtn">Alongside Chase</button>
+      <button type="button" class="hud-btn" id="pauseBtn">Pause</button>
+      <button type="button" class="hud-btn" id="hideHudBtn">Hide HUD (H)</button>
+    </div>
+  </div>
+
+  <button type="button" class="hud-btn hud-reopen" id="showHudBtn">Show HUD (H)</button>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+         1. REAL PHOTOGRAPHIC ASSET LISTS WITH RELIABLE FALLBACKS
+         ===================================================================== */
+      const AIRCRAFT_SOURCES = [
+        { url: 'https://pngimg.com/uploads/plane/plane_PNG101256.png', mirror: false }, // White airliner flying right (2218x749)
+        { url: 'https://pngimg.com/uploads/plane/plane_PNG5226.png', mirror: true },   // White airliner with teal nose (mirrored right)
+        { url: 'https://pngimg.com/uploads/boeing/boeing_PNG18.png', mirror: false }   // Boeing jet side view
+      ];
+
+      const CLOUD_SOURCES = {
+        cumulusMain: 'https://pngimg.com/uploads/cloud/cloud_PNG112233.png', // Crisp cumulus with shaded underside
+        wideBank:    'https://pngimg.com/uploads/cloud/cloud_PNG7.png',      // Expansive white cloud bank
+        softMass:    'https://pngimg.com/uploads/cloud/cloud_PNG16.png',     // Natural volumetric cloud mass
+        layered:     'https://pngimg.com/uploads/cloud/cloud_PNG11.png',     // Layered sunlit cloud
+        wisps:       'https://pngimg.com/uploads/cloud/cloud_PNG24.png',     // Horizontal cloud wisps
+        cleanPuff:   'https://pngimg.com/uploads/cloud/cloud_PNG32.png'      // Clean white cloud
+      };
+
+      const SKY_VIDEO_CLIPS = [
+        'https://assets.mixkit.co/videos/4368/4368-720.mp4',
+        'https://assets.mixkit.co/videos/2684/2684-720.mp4',
+        'https://assets.mixkit.co/videos/11303/11303-720.mp4'
+      ];
+
+      /* =====================================================================
+         2. AIRCRAFT IMAGE FALLBACK LOADER
+         ===================================================================== */
+      const aircraftImg = document.getElementById('aircraftImg');
+      let acIndex = 0;
+      let aircraftFacingMirror = false;
+
+      aircraftImg.addEventListener('error', function () {
+        acIndex++;
+        if (acIndex < AIRCRAFT_SOURCES.length) {
+          aircraftFacingMirror = AIRCRAFT_SOURCES[acIndex].mirror;
+          aircraftImg.style.transform = aircraftFacingMirror ? 'scaleX(-1)' : 'none';
+          aircraftImg.src = AIRCRAFT_SOURCES[acIndex].url;
+        }
+      });
+
+      /* =====================================================================
+         3. SEAMLESS DUAL-BUFFER SKY VIDEO DEPTH LAYER
+         ===================================================================== */
+      const vidA = document.getElementById('skyVidA');
+      const vidB = document.getElementById('skyVidB');
+      const vidLayer = document.getElementById('skyVideoLayer');
+      let clipIdx = 0;
+      let activeV = vidA;
+      let standbyV = vidB;
+      let swappingV = false;
+
+      function startSkyVideo(src) {
+        activeV.src = src;
+        standbyV.src = src;
+        activeV.load();
+        standbyV.load();
+        const p = activeV.play();
+        if (p && p.catch) p.catch(() => { vidLayer.style.display = 'none'; });
+      }
+
+      vidA.addEventListener('error', () => {
+        clipIdx++;
+        if (clipIdx < SKY_VIDEO_CLIPS.length) startSkyVideo(SKY_VIDEO_CLIPS[clipIdx]);
+        else vidLayer.style.display = 'none';
+      });
+
+      startSkyVideo(SKY_VIDEO_CLIPS[0]);
+
+      /* =====================================================================
+         4. MULTI-LAYER REAL PHOTOGRAPHIC CLOUDS (BEHIND & IN FRONT)
+         ===================================================================== */
+      const farHost = document.getElementById('farClouds');
+      const midHost = document.getElementById('midClouds');
+      const frontHost = document.getElementById('frontClouds');
+
+      const cloudEntities = [];
+
+      function createCloudLayer(host, configs) {
+        configs.forEach((cfg) => {
+          const img = document.createElement('img');
+          img.src = cfg.src;
+          img.alt = '';
+          img.className = 'real-cloud';
+          img.loading = 'eager';
+          img.style.width = cfg.width + 'vw';
+          img.style.opacity = String(cfg.opacity);
+          img.style.filter = cfg.filter;
+          host.appendChild(img);
+
+          cloudEntities.push({
+            el: img,
+            xVw: cfg.xVw,
+            yVh: cfg.yVh,
+            widthVw: cfg.width,
+            speedVw: cfg.speedVw, // viewport widths per second (moves right-to-left)
+            bobAmp: cfg.bobAmp,
+            phase: cfg.phase,
+            baseOpacity: cfg.opacity,
+            isForeground: cfg.isForeground || false
+          });
+        });
+      }
+
+      // Layer 3: Far High-Altitude Clouds (Slowest, subtle blue atmospheric perspective)
+      createCloudLayer(farHost, [
+        { src: CLOUD_SOURCES.wideBank, xVw: -10, yVh: 6,  width: 58, speedVw: 0.75, opacity: 0.44, bobAmp: 0.4, phase: 0.2, filter: 'blur(1.5px) brightness(1.04) saturate(0.88)' },
+        { src: CLOUD_SOURCES.wisps,    xVw: 46,  yVh: 14, width: 48, speedVw: 0.92, opacity: 0.42, bobAmp: 0.3, phase: 1.8, filter: 'blur(1px) brightness(1.06)' },
+        { src: CLOUD_SOURCES.layered,  xVw: 88,  yVh: 4,  width: 54, speedVw: 0.82, opacity: 0.46, bobAmp: 0.5, phase: 3.4, filter: 'blur(1.2px) brightness(1.03)' }
+      ]);
+
+      // Layer 4: Mid-Distance Cumulus Deck (Directly behind aircraft)
+      createCloudLayer(midHost, [
+        { src: CLOUD_SOURCES.cumulusMain, xVw: -18, yVh: 42, width: 62, speedVw: 1.75, opacity: 0.78, bobAmp: 0.6, phase: 0.9, filter: 'drop-shadow(0 12px 24px rgba(10,36,78,0.18))' },
+        { src: CLOUD_SOURCES.softMass,    xVw: 32,  yVh: 54, width: 52, speedVw: 2.15, opacity: 0.74, bobAmp: 0.5, phase: 2.5, filter: 'brightness(1.02)' },
+        { src: CLOUD_SOURCES.wideBank,    xVw: 78,  yVh: 38, width: 58, speedVw: 1.90, opacity: 0.70, bobAmp: 0.7, phase: 4.1, filter: 'brightness(1.03)' }
+      ]);
+
+      // Layer 7: Foreground Clouds (Pass cleanly IN FRONT OF the aircraft!)
+      createCloudLayer(frontHost, [
+        { src: CLOUD_SOURCES.softMass,    xVw: 18,  yVh: 26, width: 46, speedVw: 3.85, opacity: 0.42, bobAmp: 0.8, phase: 1.1, isForeground: true, filter: 'blur(1.6px) brightness(1.06)' },
+        { src: CLOUD_SOURCES.cleanPuff,   xVw: 72,  yVh: 52, width: 44, speedVw: 4.60, opacity: 0.52, bobAmp: 0.7, phase: 3.7, isForeground: true, filter: 'blur(1.2px) brightness(1.05)' },
+        { src: CLOUD_SOURCES.cumulusMain, xVw: 112, yVh: 64, width: 64, speedVw: 5.20, opacity: 0.64, bobAmp: 0.9, phase: 5.0, isForeground: true, filter: 'blur(1.8px) brightness(1.02)' }
+      ]);
+
+      /* =====================================================================
+         5. CONTINUOUS 60FPS PHYSICS & ATMOSPHERIC LIGHTING ENGINE
+         ===================================================================== */
+      const cameraRig = document.getElementById('cameraRig');
+      const skyTrack = document.getElementById('skyTrack');
+      const aircraftRig = document.getElementById('aircraftRig');
+      const contrailUpper = document.getElementById('contrailUpper');
+      const contrailLower = document.getElementById('contrailLower');
+      const sunSheen = document.getElementById('aircraftSunSheen');
+      const cloudShadowSweep = document.getElementById('cloudShadowSweep');
+      const redBeacon = document.getElementById('redBeacon');
+      const wingStrobe = document.getElementById('wingStrobe');
+      const telemetryReadout = document.getElementById('telemetryReadout');
+
+      const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      let flightMode = 'cross'; // 'cross' (slowly across sky left->right) | 'chase' (cruising alongside)
+      let isPaused = false;
+
+      // Cross-sky flight starts gracefully on the left and cruises continuously right
+      let simTime = 0;
+      let skyPanPct = 0;
+      let crossProgress = 0.24; // 0..1 spanning -38vw to +112vw so the plane is visible immediately on load
+      let lastTime = performance.now();
+
+      function animateFrame(now) {
+        requestAnimationFrame(animateFrame);
+
+        if (document.hidden || isPaused || reducedMotion) {
+          lastTime = now;
+          return;
+        }
+
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+        simTime += dt;
+
+        // 1. Seamless Sky Video Dual-Buffer Crossfade
+        if (activeV.duration && isFinite(activeV.duration) && activeV.duration > 2.4 && !swappingV && (activeV.duration - activeV.currentTime) <= 1.25) {
+          swappingV = true;
+          standbyV.currentTime = 0;
+          const p = standbyV.play();
+          if (p && p.catch) p.catch(() => {});
+          standbyV.classList.add('active');
+          activeV.classList.remove('active');
+          setTimeout(() => {
+            activeV.pause();
+            activeV.currentTime = 0;
+            const tmp = activeV;
+            activeV = standbyV;
+            standbyV = tmp;
+            swappingV = false;
+          }, 1200);
+        }
+
+        // 2. Slow Panoramic Sky Background Drift (seamless 50% loop)
+        skyPanPct = (skyPanPct + dt * 0.42) % 50;
+        skyTrack.style.transform = `translate3d(-${skyPanPct.toFixed(4)}%, 0, 0)`;
+
+        // 3. Multi-Depth Parallax Cloud Movement & Cloud-Over-Aircraft Shadow Calculation
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        let shadowOverlap = 0;
+
+        for (let i = 0; i < cloudEntities.length; i++) {
+          const c = cloudEntities[i];
+          c.xVw -= c.speedVw * dt;
+          if (c.xVw < -c.widthVw - 12) {
+            c.xVw = 108 + Math.random() * 14;
+          }
+          const yOffset = Math.sin(simTime * 0.28 + c.phase) * c.bobAmp;
+          c.el.style.transform = `translate3d(${c.xVw.toFixed(3)}vw, ${(c.yVh + yOffset).toFixed(3)}vh, 0)`;
+
+          // Detect foreground cloud passing over aircraft region for realistic shadow modulation
+          if (c.isForeground) {
+            const acCenterVw = flightMode === 'cross' ? (-38 + crossProgress * 150) + 18 : 34;
+            const cCenterVw = c.xVw + c.widthVw * 0.5;
+            const dist = Math.abs(cCenterVw - acCenterVw);
+            if (dist < c.widthVw * 0.45) {
+              shadowOverlap = Math.max(shadowOverlap, (1 - dist / (c.widthVw * 0.45)) * 0.26);
+            }
+          }
+        }
+
+        // 4. Moving Cloud Shadow Sweep Across Sky
+        const sweepX = Math.sin(simTime * 0.14) * 35;
+        const sweepY = Math.cos(simTime * 0.11) * 18;
+        cloudShadowSweep.style.transform = `translate3d(${sweepX.toFixed(2)}%, ${sweepY.toFixed(2)}%, 0)`;
+
+        // 5. Realistic Airborne Aircraft Flight Physics
+        let xVw, yVh, scaleVal, bankDeg, pitchDeg;
+
+        // Multi-harmonic aerodynamic air currents (never linear or mechanical)
+        const liftWave = Math.sin(simTime * 0.42) * 1.65 + Math.sin(simTime * 0.19 + 1.1) * 1.15;
+        const gentleBank = Math.sin(simTime * 0.31) * 2.4 + Math.cos(simTime * 0.17) * 1.1;
+        const trimPitch = Math.sin(simTime * 0.38 + 0.6) * 0.95;
+
+        if (flightMode === 'cross') {
+          // Slow, majestic pass from left side across the sky to the right (~42 seconds per full pass)
+          crossProgress += dt * 0.024;
+          if (crossProgress > 1) crossProgress = 0;
+
+          xVw = -38 + crossProgress * 150; // Smoothly enters off-screen left & exits off-screen right
+          // Gentle climb trajectory with natural atmospheric lift & descent
+          yVh = 38 - crossProgress * 11 + liftWave;
+          // Perspective depth: subtly approaches mid-pass then recedes slightly
+          scaleVal = 0.84 + Math.sin(crossProgress * Math.PI) * 0.24;
+          bankDeg = gentleBank - 1.2;
+          pitchDeg = -1.6 + trimPitch;
+        } else {
+          // Alongside Chase Documentary Perspective (cruising steadily on left-center frame)
+          xVw = 15 + Math.sin(simTime * 0.21) * 3.8 + Math.cos(simTime * 0.11) * 1.8;
+          yVh = 33 + liftWave * 1.1;
+          scaleVal = 1.02 + Math.sin(simTime * 0.18) * 0.04;
+          bankDeg = gentleBank;
+          pitchDeg = trimPitch * 0.85;
+        }
+
+        const pxX = (xVw / 100) * vw;
+        const pxY = (yVh / 100) * vh;
+
+        aircraftRig.style.transform =
+          `translate3d(${pxX.toFixed(2)}px, ${pxY.toFixed(2)}px, 0) ` +
+          `scale(${scaleVal.toFixed(4)}) ` +
+          `rotate(${(bankDeg + pitchDeg).toFixed(3)}deg)`;
+
+        // Dynamic sunlight + cloud shadow modulation on the aircraft fuselage
+        const sunBrightness = 1.02 - shadowOverlap * 0.55 + Math.sin(simTime * 0.35) * 0.025;
+        const sunContrast = 1.05 + shadowOverlap * 0.08;
+        aircraftRig.style.filter = `brightness(${sunBrightness.toFixed(3)}) contrast(${sunContrast.toFixed(3)})`;
+        sunSheen.style.opacity = String(Math.max(0.15, 0.88 - shadowOverlap * 2.2));
+
+        // Contrail responsiveness
+        const contrailScale = 0.92 + Math.sin(simTime * 1.1) * 0.08;
+        contrailUpper.style.transform = `rotate(-4deg) scaleX(${contrailScale.toFixed(3)})`;
+        contrailLower.style.transform = `rotate(-3.5deg) scaleX(${contrailScale.toFixed(3)})`;
+
+        // Authentic aviation anti-collision beacon & double wingtip strobe cadence
+        const strobeCycle = simTime % 1.45;
+        redBeacon.style.opacity = strobeCycle < 0.14 ? '0.92' : '0';
+        wingStrobe.style.opacity = ((strobeCycle > 0.55 && strobeCycle < 0.62) || (strobeCycle > 0.70 && strobeCycle < 0.77)) ? '0.95' : '0';
+
+        // 6. Subtle Chase-Camera Breathing
+        const camX = Math.sin(simTime * 0.27) * 0.55;
+        const camY = Math.cos(simTime * 0.33) * 0.45;
+        const camTilt = Math.sin(simTime * 0.19) * 0.18;
+        cameraRig.style.transform = `translate3d(${camX.toFixed(3)}%, ${camY.toFixed(3)}%, 0) rotate(${camTilt.toFixed(3)}deg)`;
+
+        // Update telemetry readout subtly
+        const flAlt = Math.round(370 + Math.sin(simTime * 0.25) * 1.5);
+        const gsKts = Math.round(472 + Math.cos(simTime * 0.4) * 3);
+        telemetryReadout.textContent = `FL${flAlt} · ${gsKts} KT`;
+      }
+
+      requestAnimationFrame(animateFrame);
+
+      /* =====================================================================
+         6. DEMO HUD CONTROLS (HIDEABLE FOR PURE FULL-SCREEN CINEMA)
+         ===================================================================== */
+      const modeCrossBtn = document.getElementById('modeCrossBtn');
+      const modeChaseBtn = document.getElementById('modeChaseBtn');
+      const pauseBtn = document.getElementById('pauseBtn');
+      const hideHudBtn = document.getElementById('hideHudBtn');
+      const showHudBtn = document.getElementById('showHudBtn');
+      const demoHud = document.getElementById('demoHud');
+
+      modeCrossBtn.addEventListener('click', () => {
+        flightMode = 'cross';
+        modeCrossBtn.classList.add('active');
+        modeChaseBtn.classList.remove('active');
+      });
+
+      modeChaseBtn.addEventListener('click', () => {
+        flightMode = 'chase';
+        modeChaseBtn.classList.add('active');
+        modeCrossBtn.classList.remove('active');
+      });
+
+      pauseBtn.addEventListener('click', () => {
+        isPaused = !isPaused;
+        pauseBtn.textContent = isPaused ? 'Resume' : 'Pause';
+        if (isPaused) { activeV.pause(); } else { activeV.play().catch(() => {}); }
+      });
+
+      function toggleHud() {
+        const hidden = demoHud.classList.toggle('hidden');
+        showHudBtn.classList.toggle('visible', hidden);
+      }
+
+      hideHudBtn.addEventListener('click', toggleHud);
+      showHudBtn.addEventListener('click', toggleHud);
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'h' || e.key === 'H') toggleHud();
+      });
+    })();
+  </script>
+</body>
+</html>

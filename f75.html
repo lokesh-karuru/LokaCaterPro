@@ -1,0 +1,3482 @@
+ Here is the complete combined single-file HTML code. It runs sequentially:
+
+1. **Red Curtain Intro (`Aero Nexus`)** plays first and fades out automatically.
+2. **SkyElite / AeroNexus Landing Page** appears with the background video and both CTA buttons:
+   - Tapping **Flight Tracking** opens the full **Aero Nexus — Enterprise Airport Operations & Safety Intelligence** website (with a `← SkyElite` button in its top bar and landing nav to return).
+   - Tapping **Flight Map** opens the **Halden Stories North America Flight Map** as before.
+
+Save this as `index.html` and open it in your browser:
+
+```html
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AeroNexus | SkyElite — Private Jets & Enterprise Operations</title>
+
+    <!-- Google Fonts: Orbitron & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- React 18 & ReactDOM 18 -->
+    <script
+      crossorigin
+      src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"
+    ></script>
+    <script
+      crossorigin
+      src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"
+    ></script>
+    <script>
+      window.react = window.React;
+    </script>
+
+    <!-- Lucide React UMD -->
+    <script src="https://cdn.jsdelivr.net/npm/lucide-react@0.468.0/dist/umd/lucide-react.min.js"></script>
+
+    <!-- Babel Standalone -->
+    <script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.26.2/babel.min.js"></script>
+
+    <style>
+      body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        margin: 0;
+        overflow-x: hidden;
+      }
+
+      /* ==================================
+         RED CURTAIN INTRO
+      ================================== */
+
+      #opening {
+        position: fixed;
+        inset: 0;
+        z-index: 99999;
+        overflow: hidden;
+        background: transparent;
+      }
+
+      .curtain {
+        position: absolute;
+        top: 0;
+        width: 50.5%;
+        height: 100%;
+        background: repeating-linear-gradient(
+          90deg,
+          #350009 0%,
+          #79001c 5%,
+          #e52b54 10%,
+          #fa6684 13%,
+          #9c092c 18%,
+          #42000c 24%,
+          #260006 29%
+        );
+        box-shadow: inset 0 0 80px #120004;
+      }
+
+      .curtain::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          to bottom,
+          #15000566,
+          transparent 30%,
+          transparent 75%,
+          #15000599
+        );
+      }
+
+      .curtain-left {
+        left: 0;
+        border-right: 3px solid #ff4269;
+        animation: leftOpen 2.8s cubic-bezier(.76, 0, .24, 1) forwards;
+        animation-delay: 1s;
+      }
+
+      .curtain-right {
+        right: 0;
+        border-left: 3px solid #ff4269;
+        animation: rightOpen 2.8s cubic-bezier(.76, 0, .24, 1) forwards;
+        animation-delay: 1s;
+      }
+
+      @keyframes leftOpen {
+        0%, 15% { transform: translateX(0); }
+        100% { transform: translateX(-100%); }
+      }
+
+      @keyframes rightOpen {
+        0%, 15% { transform: translateX(0); }
+        100% { transform: translateX(100%); }
+      }
+
+      .intro-logo {
+        position: absolute;
+        z-index: 5;
+        width: 100%;
+        top: 50%;
+        left: 0;
+        transform: translateY(-50%);
+        padding: 0 16px;
+        text-align: center;
+        color: #f2f8ff;
+        font-family: 'Orbitron', sans-serif;
+        font-size: clamp(25px, 6vw, 65px);
+        font-weight: 800;
+        letter-spacing: 5px;
+        text-shadow: 0 0 25px red;
+        animation: introFade 3.5s forwards;
+      }
+
+      .intro-logo span {
+        color: #ff4169;
+        margin-left: 0.2em;
+      }
+
+      .intro-logo p {
+        font-family: 'Inter', sans-serif;
+        font-size: 10px;
+        font-weight: 500;
+        letter-spacing: 4px;
+        margin-top: 18px;
+        color: #ffd0db;
+      }
+
+      @keyframes introFade {
+        0%, 55% { opacity: 1; }
+        100% { opacity: 0; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .curtain-left,
+        .curtain-right,
+        .intro-logo {
+          animation-duration: 1ms;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- RED CURTAINS INTRO -->
+    <div id="opening">
+      <div class="curtain curtain-left"></div>
+      <div class="curtain curtain-right"></div>
+
+      <div class="intro-logo">
+        AERO <span>NEXUS</span>
+        <p>INTELLIGENT AIRPORT OPERATIONS</p>
+      </div>
+    </div>
+
+    <!-- ISOLATED FLIGHT MAP HTML SOURCE -->
+    <textarea id="flight-map-source" style="display: none;" aria-hidden="true">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Halden Stories — Discover stories across North America</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Source+Sans+3:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #F6F3EA;
+      --ink: #1C1A17;
+      --ink-secondary: #3B3731;
+      --terracotta: #C35933;
+      --sans: 'Source Sans 3', -apple-system, BlinkMacSystemFont, sans-serif;
+      --mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+      --s: 1;
+      --bleed-left: 0px;
+      --bleed-top: 0px;
+      --bleed-w: 1440px;
+      --bleed-h: 810px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #grid-video {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 2px;
+      height: 2px;
+      opacity: 0.001;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .app {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      background: var(--paper);
+    }
+
+    .stage {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 1440px;
+      height: 810px;
+      transform: translate(-50%, -50%) scale(var(--s));
+      transform-origin: center center;
+      overflow: visible;
+    }
+
+    .map-layer {
+      position: absolute;
+      inset: 0;
+      width: 1440px;
+      height: 810px;
+      overflow: visible;
+      will-change: transform;
+    }
+
+    .map-visuals {
+      position: absolute;
+      inset: 0;
+      width: 1440px;
+      height: 810px;
+      overflow: visible;
+      pointer-events: none;
+    }
+
+    .region-photos {
+      position: absolute;
+      inset: 0;
+      width: 1440px;
+      height: 810px;
+      pointer-events: none;
+      overflow: visible;
+    }
+
+    .region-photo-wrap {
+      position: absolute;
+      inset: 0;
+      width: 1440px;
+      height: 810px;
+      opacity: 0;
+      will-change: opacity;
+      pointer-events: none;
+    }
+
+    .region-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    #map-svg {
+      position: absolute;
+      inset: 0;
+      width: 1440px;
+      height: 810px;
+      overflow: visible;
+      display: block;
+    }
+
+    .map-ink-line,
+    .map-lake-line {
+      fill: none;
+      stroke: var(--ink);
+      stroke-width: 1.4px;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      vector-effect: non-scaling-stroke;
+      pointer-events: none;
+    }
+
+    .map-hit {
+      fill: transparent;
+      stroke: none;
+      cursor: pointer;
+      pointer-events: all;
+    }
+
+    .map-dots {
+      position: absolute;
+      inset: 0;
+      width: 1440px;
+      height: 810px;
+      pointer-events: none;
+    }
+
+    .zone-dot-btn {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      transform: translate(-50%, -50%);
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      outline: none;
+      padding: 0;
+    }
+
+    .zone-dot-halo {
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: rgba(195, 89, 51, 0.35);
+      pointer-events: none;
+      animation: dotPulse 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+
+    .zone-dot-core {
+      position: relative;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--terracotta);
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
+      box-shadow: 0 0 0 1.5px rgba(246, 243, 234, 0.75);
+    }
+
+    .zone-dot-btn.is-active .zone-dot-halo,
+    .zone-dot-btn.is-active .zone-dot-core {
+      opacity: 0;
+      transform: scale(0.4);
+      pointer-events: none;
+    }
+
+    @keyframes dotPulse {
+      0% { transform: scale(1); opacity: 0.65; }
+      75% { transform: scale(2.45); opacity: 0; }
+      100% { transform: scale(2.45); opacity: 0; }
+    }
+
+    .active-ring-btn {
+      position: absolute;
+      width: 112px;
+      height: 112px;
+      transform: translate(-50%, -50%);
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      outline: none;
+      padding: 0;
+      z-index: 6;
+    }
+
+    .active-ring-pop {
+      position: relative;
+      width: 112px;
+      height: 112px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-origin: center center;
+    }
+
+    .active-ring-disc {
+      position: relative;
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      background: var(--paper);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 20px rgba(28, 26, 23, 0.14);
+      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 2;
+    }
+
+    .active-ring-btn:hover .active-ring-disc {
+      transform: scale(1.06);
+    }
+
+    .active-ring-plus {
+      width: 16px;
+      height: 16px;
+      position: relative;
+    }
+
+    .active-ring-plus::before,
+    .active-ring-plus::after {
+      content: '';
+      position: absolute;
+      background: var(--ink);
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    .active-ring-plus::before { width: 14px; height: 1.5px; }
+    .active-ring-plus::after { width: 1.5px; height: 14px; }
+
+    .active-ring-svg {
+      position: absolute;
+      inset: 0;
+      width: 112px;
+      height: 112px;
+      overflow: visible;
+      pointer-events: none;
+      animation: spin14 14s linear infinite;
+    }
+
+    .active-ring-text {
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      fill: var(--paper);
+      paint-order: stroke;
+      stroke: rgba(28, 26, 23, 0.55);
+      stroke-width: 2.4px;
+      stroke-linejoin: round;
+    }
+
+    @keyframes spin14 {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .intro-block {
+      position: absolute;
+      left: 60px;
+      top: 219px;
+      z-index: 8;
+      pointer-events: none;
+    }
+
+    .intro-eyebrow {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.24em;
+      color: var(--ink-secondary);
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    .intro-headline {
+      font-family: var(--sans);
+      font-weight: 700;
+      font-size: 54px;
+      line-height: 50px;
+      letter-spacing: -0.022em;
+      color: var(--ink);
+      margin-bottom: 22px;
+    }
+
+    .intro-headline .accent {
+      color: var(--terracotta);
+    }
+
+    .intro-copy {
+      font-family: var(--mono);
+      font-weight: 400;
+      font-size: 13.2px;
+      line-height: 24px;
+      color: var(--ink-secondary);
+    }
+
+    .coords-block {
+      position: absolute;
+      right: 60px;
+      top: 46px;
+      text-align: right;
+      font-family: var(--mono);
+      font-size: 10.2px;
+      line-height: 17px;
+      letter-spacing: 0.06em;
+      color: var(--ink-secondary);
+      z-index: 8;
+      pointer-events: none;
+    }
+
+    .coords-active {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .zone-panel {
+      position: absolute;
+      right: 60px;
+      top: 443px;
+      z-index: 9;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+    }
+
+    .zone-heading {
+      font-family: var(--mono);
+      font-size: 10.2px;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      color: var(--ink-secondary);
+      margin-bottom: 14px;
+      margin-right: 28px;
+      text-transform: uppercase;
+    }
+
+    .zone-list-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 20px;
+    }
+
+    .zone-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+    }
+
+    .zone-item-btn {
+      background: transparent;
+      border: 0;
+      font-family: var(--mono);
+      font-weight: 400;
+      font-size: 25px;
+      line-height: 45px;
+      color: var(--ink);
+      cursor: pointer;
+      text-align: right;
+      padding: 0;
+      transition: color 0.25s ease;
+      outline: none;
+    }
+
+    .zone-item-btn:hover,
+    .zone-item-btn:focus-visible,
+    .zone-item-btn.is-active {
+      color: var(--terracotta);
+    }
+
+    .zone-ruler {
+      position: relative;
+      width: 14px;
+      height: 230px;
+      margin-top: -2px;
+      flex-shrink: 0;
+    }
+
+    .zone-ruler-track {
+      position: absolute;
+      right: 0;
+      top: 0;
+      width: 1px;
+      height: 230px;
+      background: rgba(28, 26, 23, 0.22);
+    }
+
+    .zone-ruler-ticks {
+      position: absolute;
+      inset: 0;
+    }
+
+    .zone-tick {
+      position: absolute;
+      right: 0;
+      height: 1px;
+      background: rgba(28, 26, 23, 0.3);
+    }
+
+    .zone-tick.is-major {
+      width: 9px;
+      background: rgba(28, 26, 23, 0.52);
+    }
+
+    .zone-tick.is-minor {
+      width: 5px;
+    }
+
+    .zone-ruler-marker {
+      position: absolute;
+      right: 0;
+      top: 0;
+      width: 14px;
+      height: 3px;
+      background: var(--terracotta);
+      transform: translateY(22px);
+      will-change: transform;
+    }
+
+    .mobile-chips {
+      display: none;
+    }
+
+    .story-layer {
+      position: absolute;
+      left: var(--bleed-left);
+      top: var(--bleed-top);
+      width: var(--bleed-w);
+      height: var(--bleed-h);
+      pointer-events: none;
+      z-index: 20;
+      overflow: visible;
+      will-change: transform;
+    }
+
+    .story-layer.is-open {
+      pointer-events: auto;
+    }
+
+    .story-strip {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 72px;
+      height: 100%;
+      z-index: 5;
+      border-right: 1px solid rgba(28, 26, 23, 0.14);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 44px;
+      background: rgba(246, 243, 234, 0.18);
+      pointer-events: auto;
+    }
+
+    .back-btn {
+      background: var(--paper);
+      border: 1px solid rgba(28, 26, 23, 0.18);
+      border-radius: 999px;
+      padding: 7px 10px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--ink);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+      outline: none;
+    }
+
+    .back-btn:hover,
+    .back-btn:focus-visible {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--paper);
+    }
+
+    .slider-viewport {
+      position: absolute;
+      left: 72px;
+      top: 0;
+      right: 0;
+      height: 100%;
+      overflow: hidden;
+      background: var(--paper);
+      touch-action: pan-y;
+    }
+
+    @media (pointer: fine) {
+      .slider-viewport.is-interactive {
+        cursor: none;
+      }
+      .slider-viewport.is-interactive * {
+        cursor: none;
+      }
+    }
+
+    .slider-track {
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 100%;
+      display: flex;
+      flex-direction: row;
+      will-change: transform;
+    }
+
+    .story-slide {
+      display: flex;
+      flex-direction: row;
+      height: 100%;
+      flex-shrink: 0;
+    }
+
+    .story-photo-panel {
+      position: relative;
+      height: 100%;
+      overflow: hidden;
+      background: #1C1A17;
+      flex-shrink: 0;
+    }
+
+    .story-photo-inner {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      will-change: transform, clip-path;
+      transform-origin: center center;
+    }
+
+    .story-photo-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .story-card {
+      position: relative;
+      height: 100%;
+      padding: 46px 50px 44px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .story-card-top {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .story-counter {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+    }
+
+    .story-counter-line {
+      position: relative;
+      width: 84px;
+      height: 1px;
+      background: currentColor;
+      opacity: 0.28;
+    }
+
+    .story-counter-fill {
+      position: absolute;
+      left: 0;
+      top: -0.5px;
+      height: 2px;
+      background: currentColor;
+      opacity: 1;
+    }
+
+    .story-portrait-frame {
+      width: 240px;
+      aspect-ratio: 3 / 2;
+      overflow: hidden;
+      background: rgba(28, 26, 23, 0.15);
+      position: relative;
+    }
+
+    .story-portrait-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .story-card-body-group {
+      position: relative;
+      z-index: 2;
+      max-width: 440px;
+    }
+
+    .story-eyebrow {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      opacity: 0.78;
+      margin-bottom: 12px;
+    }
+
+    .story-city {
+      font-family: var(--mono);
+      font-weight: 600;
+      font-size: 42px;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      margin-bottom: 16px;
+    }
+
+    .story-desc {
+      font-family: var(--sans);
+      font-weight: 400;
+      font-size: 17px;
+      line-height: 1.48;
+      opacity: 0.92;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .story-card-bottom {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-top: 20px;
+    }
+
+    .card-badge {
+      position: relative;
+      width: 90px;
+      height: 90px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .card-badge-disc {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid currentColor;
+      opacity: 0.9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .card-badge-plus {
+      width: 12px;
+      height: 12px;
+      position: relative;
+    }
+
+    .card-badge-plus::before,
+    .card-badge-plus::after {
+      content: '';
+      position: absolute;
+      background: currentColor;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    .card-badge-plus::before { width: 12px; height: 1.5px; }
+    .card-badge-plus::after { width: 1.5px; height: 12px; }
+
+    .card-badge-svg {
+      position: absolute;
+      inset: 0;
+      width: 90px;
+      height: 90px;
+      overflow: visible;
+      animation: spin14 14s linear infinite;
+    }
+
+    .card-badge-text {
+      font-family: var(--mono);
+      font-size: 8px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      fill: currentColor;
+    }
+
+    .card-region-outline {
+      position: absolute;
+      right: 26px;
+      bottom: 24px;
+      width: 186px;
+      height: 152px;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.22;
+    }
+
+    .card-region-outline svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      display: block;
+    }
+
+    .card-region-outline path {
+      fill: currentColor;
+      fill-opacity: 0.14;
+      stroke: currentColor;
+      stroke-width: 1.3px;
+      vector-effect: non-scaling-stroke;
+    }
+
+    .drag-cursor {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 100;
+      box-shadow: 0 8px 26px rgba(28, 26, 23, 0.18);
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.75);
+      transition: opacity 0.18s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .drag-cursor.is-visible {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .drag-cursor.is-pressed {
+      transform: translate(-50%, -50%) scale(0.84);
+    }
+
+    @media (pointer: coarse) {
+      .drag-cursor { display: none !important; }
+    }
+
+    .stagger-item {
+      will-change: transform, opacity;
+    }
+
+    .mobile-story-bar {
+      display: none;
+    }
+
+    @media (max-width: 900px), (orientation: portrait) and (max-width: 1024px) {
+      .stage {
+        position: absolute;
+        inset: 0;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        transform: none !important;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      .map-layer {
+        position: relative;
+        inset: auto;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        overflow: hidden;
+      }
+
+      .intro-block {
+        position: relative;
+        left: auto;
+        top: auto;
+        padding: 22px 20px 26px;
+        z-index: 10;
+        background: linear-gradient(
+          to bottom,
+          #F6F3EA 0%,
+          #F6F3EA 74%,
+          rgba(246, 243, 234, 0) 100%
+        );
+      }
+
+      .intro-eyebrow {
+        font-size: 10px;
+        margin-bottom: 10px;
+      }
+
+      .intro-headline {
+        font-size: clamp(32px, 8.2vw, 44px);
+        line-height: 0.96;
+        margin-bottom: 12px;
+      }
+
+      .intro-copy {
+        font-size: 12px;
+        line-height: 19px;
+      }
+
+      .intro-copy br {
+        display: none;
+      }
+
+      .coords-block {
+        top: 22px;
+        right: 20px;
+        font-size: 9px;
+        line-height: 14px;
+      }
+
+      .coords-fixed {
+        display: none;
+      }
+
+      .map-visuals {
+        position: relative;
+        inset: auto;
+        flex: 1 1 auto;
+        width: 100%;
+        height: auto;
+        min-height: 0;
+        overflow: visible;
+        pointer-events: auto;
+      }
+
+      .map-mobile-fit {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 1440px;
+        height: 810px;
+        transform-origin: center center;
+      }
+
+      .zone-panel {
+        display: none;
+      }
+
+      .mobile-chips {
+        position: relative;
+        z-index: 12;
+        display: flex;
+        flex-direction: row;
+        gap: 10px;
+        padding: 14px 20px calc(18px + env(safe-area-inset-bottom, 0px));
+        overflow-x: auto;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+        background: linear-gradient(
+          to top,
+          #F6F3EA 0%,
+          #F6F3EA 72%,
+          rgba(246, 243, 234, 0) 100%
+        );
+      }
+
+      .mobile-chips::-webkit-scrollbar {
+        display: none;
+      }
+
+      .mobile-chip {
+        flex: 0 0 auto;
+        border: 1px solid rgba(28, 26, 23, 0.2);
+        background: var(--paper);
+        color: var(--ink);
+        border-radius: 999px;
+        padding: 10px 18px;
+        font-family: var(--mono);
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+        white-space: nowrap;
+      }
+
+      .mobile-chip.is-active {
+        background: var(--terracotta);
+        border-color: var(--terracotta);
+        color: var(--paper);
+      }
+
+      .story-layer {
+        position: fixed;
+        inset: 0;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100vw !important;
+        height: 100dvh !important;
+        background: var(--paper);
+      }
+
+      .story-strip {
+        display: none;
+      }
+
+      .mobile-story-bar {
+        display: flex;
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        z-index: 30;
+        padding: 14px 16px;
+        justify-content: space-between;
+        align-items: center;
+        pointer-events: none;
+      }
+
+      .mobile-story-bar .back-btn {
+        pointer-events: auto;
+        box-shadow: 0 4px 14px rgba(28, 26, 23, 0.14);
+      }
+
+      .slider-viewport {
+        left: 0;
+        width: 100%;
+        height: 100%;
+      }
+
+      .story-slide {
+        width: 100vw !important;
+        height: 100%;
+        flex-direction: column;
+      }
+
+      .story-photo-panel {
+        width: 100% !important;
+        height: 42% !important;
+      }
+
+      .story-card {
+        width: 100% !important;
+        height: 58% !important;
+        padding: 20px 22px calc(20px + env(safe-area-inset-bottom, 0px));
+      }
+
+      .story-card-top {
+        gap: 14px;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .story-portrait-frame {
+        width: 108px;
+        order: 2;
+      }
+
+      .story-counter {
+        order: 1;
+        font-size: 11px;
+        gap: 8px;
+      }
+
+      .story-counter-line {
+        width: 44px;
+      }
+
+      .story-eyebrow {
+        font-size: 9.5px;
+        margin-bottom: 6px;
+      }
+
+      .story-city {
+        font-size: 28px;
+        margin-bottom: 8px;
+      }
+
+      .story-desc {
+        font-size: 14.5px;
+        line-height: 1.4;
+      }
+
+      .story-card-bottom {
+        margin-top: 8px;
+      }
+
+      .card-badge {
+        width: 68px;
+        height: 68px;
+      }
+
+      .card-badge-svg {
+        width: 68px;
+        height: 68px;
+      }
+
+      .card-badge-disc {
+        width: 34px;
+        height: 34px;
+      }
+
+      .card-region-outline {
+        width: 120px;
+        height: 98px;
+        right: 14px;
+        bottom: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <video
+    id="grid-video"
+    src="https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/efc53bc3-598a-4b28-b2a1-e72355301bac.mp4"
+    muted
+    playsinline
+    loop
+    autoplay
+    preload="auto"
+  ></video>
+
+  <div class="app" id="app">
+    <div class="stage" id="stage">
+      <section class="map-layer" id="map-layer" aria-label="North America Climate Stories Map">
+        <div class="intro-block" id="intro-block">
+          <div class="intro-eyebrow">HALDEN STORIES</div>
+          <h1 class="intro-headline">
+            Discover <span class="accent">stories</span><br />
+            across North<br />
+            America
+          </h1>
+          <p class="intro-copy">
+            Five regions, five people cutting<br />
+            carbon where they live and work.<br />
+            Hover a zone to look closer, then<br />
+            open the story behind it.
+          </p>
+        </div>
+
+        <div class="coords-block" id="coords-block">
+          <div class="coords-active" id="coords-active">41° 35' 12" N, 93° 37' 15" W</div>
+          <div class="coords-fixed">48° 21' 36" N, 100° 27' 12" W</div>
+        </div>
+
+        <div class="map-visuals" id="map-visuals">
+          <div class="map-mobile-fit" id="map-mobile-fit">
+            <div class="region-photos" id="region-photos"></div>
+
+            <svg id="map-svg" viewBox="0 0 1440 810" overflow="visible" aria-hidden="true">
+              <defs id="map-defs">
+                <mask id="lake-mask" maskUnits="userSpaceOnUse" x="-600" y="-400" width="2640" height="1610">
+                  <rect x="-600" y="-400" width="2640" height="1610" fill="#ffffff" />
+                  <g id="lake-mask-shapes"></g>
+                </mask>
+              </defs>
+              <g id="map-lines-masked" mask="url(#lake-mask)"></g>
+              <g id="map-lakes"></g>
+              <g id="map-hit-areas"></g>
+            </svg>
+
+            <div class="map-dots" id="map-dots"></div>
+          </div>
+        </div>
+
+        <aside class="zone-panel" aria-label="Choose zone">
+          <div class="zone-heading">CHOOSE ZONE</div>
+          <div class="zone-list-row">
+            <ul class="zone-list" id="zone-list"></ul>
+            <div class="zone-ruler" aria-hidden="true">
+              <div class="zone-ruler-track"></div>
+              <div class="zone-ruler-ticks" id="zone-ruler-ticks"></div>
+              <div class="zone-ruler-marker" id="zone-ruler-marker"></div>
+            </div>
+          </div>
+        </aside>
+
+        <nav class="mobile-chips" id="mobile-chips" aria-label="Choose zone"></nav>
+      </section>
+
+      <section class="story-layer" id="story-layer" aria-label="Regional Climate Stories" aria-hidden="true">
+        <div class="story-strip" id="story-strip">
+          <button class="back-btn" id="back-btn" type="button" aria-label="Back to map">‹ Back</button>
+        </div>
+
+        <div class="mobile-story-bar">
+          <button class="back-btn" id="mobile-back-btn" type="button" aria-label="Back to map">‹ Back</button>
+        </div>
+
+        <div class="slider-viewport" id="slider-viewport">
+          <div class="slider-track" id="slider-track"></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="drag-cursor" id="drag-cursor" aria-hidden="true">‹ DRAG ›</div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const clockDummy = document.createElement('div');
+      clockDummy.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;opacity:0;pointer-events:none;';
+      document.body.appendChild(clockDummy);
+      const masterClock = clockDummy.animate(
+        [{ transform: 'translateX(0px)' }, { transform: 'translateX(1px)' }],
+        { duration: 86400000, iterations: Infinity, fill: 'both' }
+      );
+
+      function clockNow() {
+        const t = masterClock.currentTime;
+        return typeof t === 'number' && Number.isFinite(t) ? t : performance.now();
+      }
+
+      const STILL_GRID_URL =
+        'https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/1571669e-4604-4c0d-9e0d-5e50b819d55d.jpg';
+
+      const STILL_CELLS = {
+        west:      [0,    0,   766, 862],
+        midwest:   [786,  0,   765, 862],
+        south:     [1571, 0,   765, 862],
+        northeast: [0,    880, 766, 864],
+        canada:    [786,  880, 765, 864],
+      };
+
+      const VIDEO_CELLS = {
+        west:      [0,    0,   545, 615],
+        midwest:   [558,  0,   546, 615],
+        south:     [1117, 0,   546, 615],
+        northeast: [0,    626, 545, 617],
+        canada:    [558,  626, 546, 617],
+      };
+
+      const ZONES = [
+        {
+          id: 'midwest',
+          name: 'Midwest',
+          city: 'Des Moines',
+          coords: '41° 35\' 12" N, 93° 37\' 15" W',
+          dot: [808, 482],
+          cardBg: '#2F55D4',
+          cardInk: '#F6F3EA',
+          portraitUrl: 'https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/a72ef465-56f3-46e7-b441-8628db42c855.jpg',
+          body: 'Mapping soil carbon across Polk County watersheds, where cover crops and prairie strips turn row farmland into living sponges.',
+        },
+        {
+          id: 'canada',
+          name: 'Canada',
+          city: 'Québec',
+          coords: '46° 48\' 50" N, 71° 12\' 28" W',
+          dot: [668, 238],
+          cardBg: '#23201C',
+          cardInk: '#F6F3EA',
+          portraitUrl: 'https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/39c763e2-0cef-4ad2-ae51-fa174d35220d.jpg',
+          body: 'Following river-basin engineers modernizing northern hydro spillways for heavier spring thaws and shifting boreal runoff.',
+        },
+        {
+          id: 'west',
+          name: 'West',
+          city: 'Sacramento',
+          coords: '38° 34\' 54" N, 121° 29\' 40" W',
+          dot: [599, 492],
+          cardBg: '#C35933',
+          cardInk: '#F6F3EA',
+          portraitUrl: 'https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/91ef8d93-34e6-4167-93f5-db69e2be5c22.jpg',
+          body: 'Tracking groundwater recharge basins across the Central Valley, banking winter floodwaters beneath orchards for dry summers.',
+        },
+        {
+          id: 'south',
+          name: 'South',
+          city: 'Austin',
+          coords: '30° 16\' 02" N, 97° 44\' 35" W',
+          dot: [814, 626],
+          cardBg: '#1F4A35',
+          cardInk: '#F6F3EA',
+          portraitUrl: 'https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/b28bb368-0471-49a1-bb89-82fbd7898009.jpg',
+          body: 'Inside community microgrids pairing rooftop solar with battery storage to keep neighborhood cooling centers running through grid peaks.',
+        },
+        {
+          id: 'northeast',
+          name: 'Northeast',
+          city: 'Portland',
+          coords: '43° 39\' 33" N, 70° 15\' 19" W',
+          dot: [1022, 463],
+          cardBg: '#D99A2B',
+          cardInk: '#1C1A17',
+          portraitUrl: 'https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/eb40a5b6-5553-4d6a-8681-5dc064fbfbc4.jpg',
+          body: 'Documenting working-waterfront crews retrofitting Gulf of Maine fishing piers and tidal turbines for rising storm surges.',
+        },
+      ];
+
+      const ZONE_BY_ID = Object.fromEntries(ZONES.map((z, idx) => [z.id, { ...z, index: idx }]));
+
+      const CENSUS_REGIONS = {
+        west: new Set(['02', '04', '06', '08', '16', '30', '32', '35', '41', '49', '53', '56']),
+        midwest: new Set(['17', '18', '19', '20', '26', '27', '29', '31', '38', '39', '46', '55']),
+        south: new Set(['01', '05', '10', '11', '12', '13', '21', '22', '24', '28', '37', '40', '45', '47', '48', '51', '54']),
+        northeast: new Set(['09', '23', '25', '33', '34', '36', '42', '44', '50']),
+      };
+
+      const DEG = Math.PI / 180;
+      const PHI1 = 29.5 * DEG;
+      const PHI2 = 45.5 * DEG;
+      const LAM0 = -106 * DEG;
+
+      const LCC_N =
+        Math.log(Math.cos(PHI1) / Math.cos(PHI2)) /
+        Math.log(Math.tan(Math.PI / 4 + PHI2 / 2) / Math.tan(Math.PI / 4 + PHI1 / 2));
+      const LCC_F = (Math.cos(PHI1) * Math.pow(Math.tan(Math.PI / 4 + PHI1 / 2), LCC_N)) / LCC_N;
+
+      function projectRawLCC(lonDeg, latDeg) {
+        let lon = lonDeg;
+        if (lon > 40) lon -= 360;
+        const lat = Math.max(-80, Math.min(89.5, latDeg));
+        const phi = lat * DEG;
+        const lam = lon * DEG;
+        const rho = LCC_F / Math.pow(Math.tan(Math.PI / 4 + phi / 2), LCC_N);
+        const theta = LCC_N * (lam - LAM0);
+        return [rho * Math.sin(theta), rho * Math.cos(theta)];
+      }
+
+      const FIT_ANCHORS = [
+        { lon: -122.77, lat: 49.00, tx: 539,  ty: 343 },
+        { lon: -117.16, lat: 32.72, tx: 539,  ty: 600 },
+        { lon: -80.80,  lat: 25.13, tx: 1009, ty: 733 },
+        { lon: -66.95,  lat: 44.81, tx: 1107, ty: 402 },
+      ];
+
+      function solveSimilarityFit(anchors) {
+        const ata = Array.from({ length: 4 }, () => [0, 0, 0, 0]);
+        const atb = [0, 0, 0, 0];
+
+        const addEq = (row, rhs) => {
+          for (let i = 0; i < 4; i++) {
+            atb[i] += row[i] * rhs;
+            for (let j = 0; j < 4; j++) {
+              ata[i][j] += row[i] * row[j];
+            }
+          }
+        };
+
+        for (const pt of anchors) {
+          const [rx, ry] = projectRawLCC(pt.lon, pt.lat);
+          addEq([rx, -ry, 1, 0], pt.tx);
+          addEq([ry,  rx, 0, 1], pt.ty);
+        }
+
+        const M = ata.map((r, i) => [...r, atb[i]]);
+        for (let col = 0; col < 4; col++) {
+          let pivot = col;
+          for (let row = col + 1; row < 4; row++) {
+            if (Math.abs(M[row][col]) > Math.abs(M[pivot][col])) pivot = row;
+          }
+          [M[col], M[pivot]] = [M[pivot], M[col]];
+          const div = M[col][col];
+          for (let j = col; j < 5; j++) M[col][j] /= div;
+          for (let row = 0; row < 4; row++) {
+            if (row === col) continue;
+            const factor = M[row][col];
+            for (let j = col; j < 5; j++) M[row][j] -= factor * M[col][j];
+          }
+        }
+        return { a: M[0][4], b: M[1][4], tx: M[2][4], ty: M[3][4] };
+      }
+
+      const SIM = solveSimilarityFit(FIT_ANCHORS);
+
+      function projectPoint(lon, lat) {
+        const [rx, ry] = projectRawLCC(lon, lat);
+        return [
+          SIM.a * rx - SIM.b * ry + SIM.tx,
+          SIM.b * rx + SIM.a * ry + SIM.ty,
+        ];
+      }
+
+      function decodeTopoArcs(topology) {
+        const tr = topology.transform;
+        return topology.arcs.map((arc) => {
+          let x = 0;
+          let y = 0;
+          return arc.map((pt) => {
+            x += pt[0];
+            y += pt[1];
+            const lon = tr ? x * tr.scale[0] + tr.translate[0] : x;
+            const lat = tr ? y * tr.scale[1] + tr.translate[1] : y;
+            return [lon, lat];
+          });
+        });
+      }
+
+      function rawArcEndpoints(topology) {
+        return topology.arcs.map((arc) => {
+          let x = 0;
+          let y = 0;
+          let sx = 0;
+          let sy = 0;
+          for (let i = 0; i < arc.length; i++) {
+            x += arc[i][0];
+            y += arc[i][1];
+            if (i === 0) {
+              sx = x;
+              sy = y;
+            }
+          }
+          return { start: `${sx},${sy}`, end: `${x},${y}` };
+        });
+      }
+
+      function collectRingsFromGeom(geom, outRings) {
+        if (!geom) return;
+        if (geom.type === 'Polygon') {
+          for (const r of geom.arcs) outRings.push(r);
+        } else if (geom.type === 'MultiPolygon') {
+          for (const poly of geom.arcs) {
+            for (const r of poly) outRings.push(r);
+          }
+        } else if (geom.type === 'GeometryCollection') {
+          for (const g of geom.geometries) collectRingsFromGeom(g, outRings);
+        }
+      }
+
+      function mergeRegionArcs(topology, geometries, endpoints) {
+        const rings = [];
+        for (const g of geometries) collectRingsFromGeom(g, rings);
+
+        const counts = new Map();
+        const usages = [];
+        for (const ring of rings) {
+          for (const signedIdx of ring) {
+            const id = signedIdx >= 0 ? signedIdx : ~signedIdx;
+            counts.set(id, (counts.get(id) || 0) + 1);
+            usages.push({ id, signedIdx });
+          }
+        }
+
+        const boundaryArcs = [];
+        const seen = new Set();
+        for (const u of usages) {
+          if (counts.get(u.id) === 1 && !seen.has(u.id)) {
+            seen.add(u.id);
+            boundaryArcs.push(u);
+          }
+        }
+
+        const fragmentsByStart = new Map();
+        const fragmentsByEnd = new Map();
+        const frags = boundaryArcs.map((u, idx) => {
+          const ep = endpoints[u.id];
+          const forward = u.signedIdx >= 0;
+          const start = forward ? ep.start : ep.end;
+          const end = forward ? ep.end : ep.start;
+          const frag = { idx, signedIdx: u.signedIdx, start, end, used: false };
+          if (!fragmentsByStart.has(start)) fragmentsByStart.set(start, []);
+          fragmentsByStart.get(start).push(frag);
+          if (!fragmentsByEnd.has(end)) fragmentsByEnd.set(end, []);
+          fragmentsByEnd.get(end).push(frag);
+          return frag;
+        });
+
+        const stitchedRings = [];
+        for (const f of frags) {
+          if (f.used) continue;
+          f.used = true;
+          const seq = [f.signedIdx];
+          const ringStart = f.start;
+          let curEnd = f.end;
+
+          let guard = 0;
+          while (curEnd !== ringStart && guard++ < 20000) {
+            const candidates = fragmentsByStart.get(curEnd);
+            let next = candidates && candidates.find((c) => !c.used);
+            if (next) {
+              next.used = true;
+              seq.push(next.signedIdx);
+              curEnd = next.end;
+            } else {
+              const revCandidates = fragmentsByEnd.get(curEnd);
+              const rev = revCandidates && revCandidates.find((c) => !c.used);
+              if (!rev) break;
+              rev.used = true;
+              seq.push(~rev.signedIdx);
+              curEnd = rev.start;
+            }
+          }
+          stitchedRings.push(seq);
+        }
+
+        return { boundaryArcs, stitchedRings };
+      }
+
+      function stitchSignedRingCoords(ringArcs, decodedArcs) {
+        const coords = [];
+        for (const signedIdx of ringArcs) {
+          const id = signedIdx >= 0 ? signedIdx : ~signedIdx;
+          const arc = decodedArcs[id];
+          if (!arc || !arc.length) continue;
+          const forward = signedIdx >= 0;
+          const startK = coords.length === 0 ? 0 : 1;
+          if (forward) {
+            for (let i = startK; i < arc.length; i++) coords.push(arc[i]);
+          } else {
+            for (let i = arc.length - 1 - startK; i >= 0; i--) coords.push(arc[i]);
+          }
+        }
+        return coords;
+      }
+
+      function projectLonLatRing(ring) {
+        const out = [];
+        let prevLon = null;
+        for (let i = 0; i < ring.length; i++) {
+          let lon = ring[i][0];
+          const lat = ring[i][1];
+          if (lon > 40) lon -= 360;
+          if (prevLon !== null) {
+            while (lon - prevLon > 180) lon -= 360;
+            while (lon - prevLon < -180) lon += 360;
+          }
+          prevLon = lon;
+          out.push(projectPoint(lon, lat));
+        }
+        return out;
+      }
+
+      function sqDistToSeg(p, a, b) {
+        let x = a[0];
+        let y = a[1];
+        let dx = b[0] - x;
+        let dy = b[1] - y;
+        if (dx !== 0 || dy !== 0) {
+          const t = ((p[0] - x) * dx + (p[1] - y) * dy) / (dx * dx + dy * dy);
+          if (t > 1) {
+            x = b[0];
+            y = b[1];
+          } else if (t > 0) {
+            x += dx * t;
+            y += dy * t;
+          }
+        }
+        dx = p[0] - x;
+        dy = p[1] - y;
+        return dx * dx + dy * dy;
+      }
+
+      function simplifyRDP(pts, eps) {
+        if (pts.length <= 2) return pts;
+        const eps2 = eps * eps;
+        const keep = new Uint8Array(pts.length);
+        keep[0] = 1;
+        keep[pts.length - 1] = 1;
+        const stack = [[0, pts.length - 1]];
+        while (stack.length) {
+          const [first, last] = stack.pop();
+          let maxDist2 = 0;
+          let index = -1;
+          for (let i = first + 1; i < last; i++) {
+            const d2 = sqDistToSeg(pts[i], pts[first], pts[last]);
+            if (d2 > maxDist2) {
+              maxDist2 = d2;
+              index = i;
+            }
+          }
+          if (maxDist2 > eps2 && index !== -1) {
+            keep[index] = 1;
+            stack.push([first, index], [index, last]);
+          }
+        }
+        const res = [];
+        for (let i = 0; i < pts.length; i++) {
+          if (keep[i]) res.push(pts[i]);
+        }
+        return res;
+      }
+
+      function ringBBox(pts) {
+        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+        for (const p of pts) {
+          if (p[0] < minX) minX = p[0];
+          if (p[1] < minY) minY = p[1];
+          if (p[0] > maxX) maxX = p[0];
+          if (p[1] > maxY) maxY = p[1];
+        }
+        return { minX, minY, maxX, maxY, w: maxX - minX, h: maxY - minY };
+      }
+
+      function isSmallIsland(pts, minPx = 1.6) {
+        if (pts.length < 3) return true;
+        const b = ringBBox(pts);
+        return Math.max(b.w, b.h) < minPx;
+      }
+
+      function isOutsideBleed(pts) {
+        const b = ringBBox(pts);
+        return b.maxX < -650 || b.minX > 2100 || b.maxY < -450 || b.minY > 1250;
+      }
+
+      function isAlaskaYukonLine(lon0, lat0, lon1, lat1) {
+        return (
+          Math.abs(lon0 + 141.0) < 0.25 &&
+          Math.abs(lon1 + 141.0) < 0.25 &&
+          lat0 >= 60.0 && lat0 <= 70.0 &&
+          lat1 >= 60.0 && lat1 <= 70.0
+        );
+      }
+
+      function ptsToPathD(polylines, closed = false, normX = 1, normY = 1) {
+        let d = '';
+        for (const pts of polylines) {
+          if (pts.length < 2) continue;
+          const p0x = +(pts[0][0] / normX).toFixed(normX === 1 ? 2 : 6);
+          const p0y = +(pts[0][1] / normY).toFixed(normY === 1 ? 2 : 6);
+          d += `M${p0x},${p0y}`;
+          for (let i = 1; i < pts.length; i++) {
+            const px = +(pts[i][0] / normX).toFixed(normX === 1 ? 2 : 6);
+            const py = +(pts[i][1] / normY).toFixed(normY === 1 ? 2 : 6);
+            d += `L${px},${py}`;
+          }
+          if (closed) d += 'Z';
+        }
+        return d;
+      }
+
+      async function fetchWithFallback(urls) {
+        for (const url of urls) {
+          try {
+            const res = await fetch(url);
+            if (res.ok) return await res.json();
+          } catch (_) {
+            // Try next URL
+          }
+        }
+        throw new Error('Failed to load ' + urls[0]);
+      }
+
+      async function buildVectorMap() {
+        const [usTopo, worldTopo, lakesGeo] = await Promise.all([
+          fetchWithFallback([
+            'https://cdn.jsdelivr.net/npm/us-atlas@3/states-10m.json',
+            'https://unpkg.com/us-atlas@3/states-10m.json',
+          ]),
+          fetchWithFallback([
+            'https://cdn.jsdelivr.net/npm/world-atlas@2/countries-10m.json',
+            'https://unpkg.com/world-atlas@2/countries-10m.json',
+          ]),
+          fetchWithFallback([
+            'https://cdn.jsdelivr.net/gh/nvkelso/natural-earth-vector@master/geojson/ne_50m_lakes.geojson',
+            'https://d2ad6b4ur7yvpq.cloudfront.net/naturalearth-3.3.0/ne_50m_lakes.geojson',
+            'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_lakes.geojson',
+          ]).catch(() => ({ features: [] })),
+        ]);
+
+        const usArcs = decodeTopoArcs(usTopo);
+        const usEndpoints = rawArcEndpoints(usTopo);
+        const worldArcs = decodeTopoArcs(worldTopo);
+
+        const statesByRegion = { west: [], midwest: [], south: [], northeast: [] };
+        for (const g of usTopo.objects.states.geometries) {
+          const fips = String(g.id).padStart(2, '0');
+          for (const [regId, set] of Object.entries(CENSUS_REGIONS)) {
+            if (set.has(fips)) statesByRegion[regId].push(g);
+          }
+        }
+
+        const regionClipRings = {};
+        const usUniqueArcIds = new Set();
+
+        for (const [regId, geoms] of Object.entries(statesByRegion)) {
+          const merged = mergeRegionArcs(usTopo, geoms, usEndpoints);
+          for (const b of merged.boundaryArcs) {
+            usUniqueArcIds.add(b.id);
+          }
+
+          const clipPolys = [];
+          for (const ringArcs of merged.stitchedRings) {
+            const lonLat = stitchSignedRingCoords(ringArcs, usArcs);
+            const proj = projectLonLatRing(lonLat);
+            if (isSmallIsland(proj, 1.6) || isOutsideBleed(proj)) continue;
+            const simp = simplifyRDP(proj, 0.35);
+            if (simp.length >= 3) clipPolys.push(simp);
+          }
+          regionClipRings[regId] = clipPolys;
+        }
+
+        const usLines = [];
+        const usBorderSpatialGrid = new Map();
+        const GRID_CELL = 4;
+
+        const addSegmentToGrid = (a, b) => {
+          const minGx = Math.floor(Math.min(a[0], b[0]) / GRID_CELL);
+          const maxGx = Math.floor(Math.max(a[0], b[0]) / GRID_CELL);
+          const minGy = Math.floor(Math.min(a[1], b[1]) / GRID_CELL);
+          const maxGy = Math.floor(Math.max(a[1], b[1]) / GRID_CELL);
+          for (let gx = minGx; gx <= maxGx; gx++) {
+            for (let gy = minGy; gy <= maxGy; gy++) {
+              const key = `${gx},${gy}`;
+              if (!usBorderSpatialGrid.has(key)) usBorderSpatialGrid.set(key, []);
+              usBorderSpatialGrid.get(key).push([a, b]);
+            }
+          }
+        };
+
+        for (const arcId of usUniqueArcIds) {
+          const rawArc = usArcs[arcId];
+          if (!rawArc || rawArc.length < 2) continue;
+
+          let current = [];
+          for (let i = 0; i < rawArc.length; i++) {
+            const pt = rawArc[i];
+            if (i > 0) {
+              const prev = rawArc[i - 1];
+              if (isAlaskaYukonLine(prev[0], prev[1], pt[0], pt[1])) {
+                if (current.length >= 2) usLines.push(current);
+                current = [pt];
+                continue;
+              }
+            }
+            current.push(pt);
+          }
+          if (current.length >= 2) usLines.push(current);
+        }
+
+        const usProjectedLines = [];
+        for (const line of usLines) {
+          const proj = projectLonLatRing(line);
+          if (isOutsideBleed(proj)) continue;
+          const b = ringBBox(proj);
+          if (Math.max(b.w, b.h) < 1.6) continue;
+          const simp = simplifyRDP(proj, 0.35);
+          if (simp.length >= 2) {
+            usProjectedLines.push(simp);
+            for (let i = 0; i < line.length - 1; i++) {
+              const lon = line[i][0];
+              const lat = line[i][1];
+              if (lat > 41 && lat < 49.6 && lon > -125 && lon < -66.5) {
+                const pa = projectPoint(line[i][0], line[i][1]);
+                const pb = projectPoint(line[i + 1][0], line[i + 1][1]);
+                addSegmentToGrid(pa, pb);
+              }
+            }
+          }
+        }
+
+        const canadaGeom = worldTopo.objects.countries.geometries.find(
+          (g) => String(g.id).padStart(3, '0') === '124' || g.properties?.name === 'Canada'
+        );
+
+        const canadaRingsRaw = [];
+        collectRingsFromGeom(canadaGeom, canadaRingsRaw);
+
+        const canadaClipPolys = [];
+        const canadaCoastLines = [];
+
+        const isNearUSBorder = (p) => {
+          const gx = Math.floor(p[0] / GRID_CELL);
+          const gy = Math.floor(p[1] / GRID_CELL);
+          const thresh2 = 2.4 * 2.4;
+          for (let dx = -1; dx <= 1; dx++) {
+            for (let dy = -1; dy <= 1; dy++) {
+              const list = usBorderSpatialGrid.get(`${gx + dx},${gy + dy}`);
+              if (!list) continue;
+              for (const [a, b] of list) {
+                if (sqDistToSeg(p, a, b) < thresh2) return true;
+              }
+            }
+          }
+          return false;
+        };
+
+        for (const ringArcs of canadaRingsRaw) {
+          const lonLat = stitchSignedRingCoords(ringArcs, worldArcs);
+          const proj = projectLonLatRing(lonLat);
+          if (isSmallIsland(proj, 1.6) || isOutsideBleed(proj)) continue;
+          const simp = simplifyRDP(proj, 0.35);
+          if (simp.length >= 3) canadaClipPolys.push(simp);
+
+          let cur = [];
+          for (let i = 0; i < lonLat.length; i++) {
+            const pt = lonLat[i];
+            const pProj = proj[i];
+            if (i > 0) {
+              const prev = lonLat[i - 1];
+              const prevProj = proj[i - 1];
+              const isAkYukon = isAlaskaYukonLine(prev[0], prev[1], pt[0], pt[1]);
+              const nearBorder =
+                prev[1] < 49.6 && pt[1] < 49.6 &&
+                prev[0] > -125 && pt[0] > -125 &&
+                prev[0] < -66.5 && pt[0] < -66.5 &&
+                isNearUSBorder(prevProj) &&
+                isNearUSBorder(pProj);
+
+              if (isAkYukon || nearBorder) {
+                if (cur.length >= 2) canadaCoastLines.push(cur);
+                cur = [pProj];
+                continue;
+              }
+            }
+            cur.push(pProj);
+          }
+          if (cur.length >= 2) canadaCoastLines.push(cur);
+        }
+        regionClipRings.canada = canadaClipPolys;
+
+        const canadaProjectedLines = [];
+        for (const line of canadaCoastLines) {
+          const b = ringBBox(line);
+          if (Math.max(b.w, b.h) < 1.6) continue;
+          const simp = simplifyRDP(line, 0.35);
+          if (simp.length >= 2) canadaProjectedLines.push(simp);
+        }
+
+        const lakePolys = [];
+        for (const feat of lakesGeo.features || []) {
+          const geom = feat.geometry;
+          if (!geom) continue;
+          const polys = geom.type === 'Polygon' ? [geom.coordinates] : geom.type === 'MultiPolygon' ? geom.coordinates : [];
+          for (const poly of polys) {
+            for (const ring of poly) {
+              if (!ring || ring.length < 3) continue;
+              const sample = ring[0];
+              if (sample[0] > -45 || sample[0] < -172 || sample[1] < 16 || sample[1] > 84) continue;
+              const proj = projectLonLatRing(ring);
+              if (isSmallIsland(proj, 1.6) || isOutsideBleed(proj)) continue;
+              const simp = simplifyRDP(proj, 0.35);
+              if (simp.length >= 3) lakePolys.push(simp);
+            }
+          }
+        }
+
+        return {
+          regionClipRings,
+          usProjectedLines,
+          canadaProjectedLines,
+          lakePolys,
+        };
+      }
+
+      const mapDefs = document.getElementById('map-defs');
+      const lakeMaskShapes = document.getElementById('lake-mask-shapes');
+      const mapLinesMasked = document.getElementById('map-lines-masked');
+      const mapLakesGroup = document.getElementById('map-lakes');
+      const mapHitAreas = document.getElementById('map-hit-areas');
+      const regionPhotosEl = document.getElementById('region-photos');
+
+      const regionCanvases = {};
+      const regionWraps = {};
+      const regionOutlinesD = {};
+
+      function createSvgEl(tag, attrs = {}) {
+        const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          el.setAttribute(k, String(v));
+        }
+        return el;
+      }
+
+      function setupRegionLayers() {
+        for (const z of ZONES) {
+          const wrap = document.createElement('div');
+          wrap.className = 'region-photo-wrap';
+          wrap.id = `region-wrap-${z.id}`;
+          wrap.style.clipPath = `url(#clip-${z.id})`;
+          wrap.style.webkitClipPath = `url(#clip-${z.id})`;
+
+          const canvas = document.createElement('canvas');
+          canvas.className = 'region-canvas';
+          canvas.dataset.zone = z.id;
+          wrap.appendChild(canvas);
+          regionPhotosEl.appendChild(wrap);
+
+          regionWraps[z.id] = wrap;
+          regionCanvases[z.id] = canvas;
+        }
+      }
+
+      function injectMapGeometry(data) {
+        for (const z of ZONES) {
+          const rings = data.regionClipRings[z.id] || [];
+          const normD = ptsToPathD(rings, true, 1440, 810);
+          const absD = ptsToPathD(rings, true, 1, 1);
+
+          const clip = createSvgEl('clipPath', {
+            id: `clip-${z.id}`,
+            clipPathUnits: 'objectBoundingBox',
+          });
+          clip.appendChild(createSvgEl('path', { d: normD || 'M0,0Z' }));
+          mapDefs.appendChild(clip);
+
+          const hit = createSvgEl('path', {
+            d: absD || 'M0,0Z',
+            class: 'map-hit',
+            'data-zone': z.id,
+          });
+          hit.addEventListener('mouseenter', () => setActiveZone(z.id));
+          hit.addEventListener('click', () => openStoryById(z.id));
+          mapHitAreas.appendChild(hit);
+
+          let silRings = rings;
+          if (z.id === 'west') {
+            const lowerRings = rings.filter((r) => {
+              const b = ringBBox(r);
+              return b.minX > 440 && b.minY > 300;
+            });
+            if (lowerRings.length) silRings = lowerRings;
+          }
+          let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+          for (const r of silRings) {
+            const b = ringBBox(r);
+            if (b.minX < minX) minX = b.minX;
+            if (b.minY < minY) minY = b.minY;
+            if (b.maxX > maxX) maxX = b.maxX;
+            if (b.maxY > maxY) maxY = b.maxY;
+          }
+          if (!Number.isFinite(minX)) {
+            minX = 0; minY = 0; maxX = 100; maxY = 100;
+          }
+          const pad = Math.max(maxX - minX, maxY - minY) * 0.08;
+          regionOutlinesD[z.id] = {
+            d: ptsToPathD(silRings, true, 1, 1),
+            viewBox: `${(minX - pad).toFixed(1)} ${(minY - pad).toFixed(1)} ${(maxX - minX + 2 * pad).toFixed(1)} ${(maxY - minY + 2 * pad).toFixed(1)}`,
+          };
+        }
+
+        document.querySelectorAll('.card-region-outline').forEach((el) => {
+          const id = el.dataset.zone;
+          const info = regionOutlinesD[id];
+          if (!info || !info.d) return;
+          el.innerHTML = `<svg viewBox="${info.viewBox}" preserveAspectRatio="xMidYMid meet"><path d="${info.d}" /></svg>`;
+        });
+
+        const lakesD = ptsToPathD(data.lakePolys, true, 1, 1);
+        if (lakesD) {
+          lakeMaskShapes.appendChild(
+            createSvgEl('path', {
+              d: lakesD,
+              fill: '#000000',
+              stroke: '#000000',
+              'stroke-width': '3.2',
+              'stroke-linejoin': 'round',
+              'vector-effect': 'non-scaling-stroke',
+            })
+          );
+        }
+
+        const groups = [
+          { parent: mapLinesMasked, lines: data.canadaProjectedLines, cls: 'map-ink-line', closed: false, delay: 0 },
+          { parent: mapLinesMasked, lines: data.usProjectedLines, cls: 'map-ink-line', closed: false, delay: 220 },
+          { parent: mapLakesGroup, lines: data.lakePolys, cls: 'map-lake-line', closed: true, delay: 440 },
+        ];
+
+        groups.forEach((g) => {
+          const chunkSize = Math.max(1, Math.ceil(g.lines.length / 4));
+          for (let i = 0; i < g.lines.length; i += chunkSize) {
+            const chunk = g.lines.slice(i, i + chunkSize);
+            const d = ptsToPathD(chunk, g.closed, 1, 1);
+            if (!d) continue;
+            const pathEl = createSvgEl('path', {
+              d,
+              class: g.cls,
+              pathLength: '1',
+            });
+            pathEl.style.strokeDasharray = '1';
+            pathEl.style.strokeDashoffset = '1';
+            g.parent.appendChild(pathEl);
+
+            const stagger = g.delay + (i / chunkSize) * 140;
+            pathEl.animate(
+              [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }],
+              {
+                duration: 1700,
+                delay: stagger,
+                easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                fill: 'both',
+              }
+            );
+          }
+        });
+      }
+
+      const mapDotsEl = document.getElementById('map-dots');
+      const zoneListEl = document.getElementById('zone-list');
+      const rulerTicksEl = document.getElementById('zone-ruler-ticks');
+      const rulerMarkerEl = document.getElementById('zone-ruler-marker');
+      const mobileChipsEl = document.getElementById('mobile-chips');
+      const sliderTrackEl = document.getElementById('slider-track');
+      const coordsActiveEl = document.getElementById('coords-active');
+
+      const dotBtns = {};
+      const listBtns = {};
+      const chipBtns = {};
+      let activeRingBtn = null;
+      let activeRingPop = null;
+
+      function buildMapControls() {
+        for (const z of ZONES) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'zone-dot-btn';
+          btn.style.left = `${z.dot[0]}px`;
+          btn.style.top = `${z.dot[1]}px`;
+          btn.setAttribute('aria-label', `${z.name} — ${z.city}`);
+          btn.innerHTML = `<span class="zone-dot-halo"></span><span class="zone-dot-core"></span>`;
+          btn.addEventListener('mouseenter', () => setActiveZone(z.id));
+          btn.addEventListener('focus', () => setActiveZone(z.id));
+          btn.addEventListener('click', () => openStoryById(z.id));
+          mapDotsEl.appendChild(btn);
+          dotBtns[z.id] = btn;
+        }
+
+        activeRingBtn = document.createElement('button');
+        activeRingBtn.type = 'button';
+        activeRingBtn.className = 'active-ring-btn';
+        activeRingBtn.setAttribute('aria-label', 'Open active region story');
+        activeRingBtn.innerHTML = `
+          <div class="active-ring-pop" id="active-ring-pop">
+            <svg class="active-ring-svg" viewBox="0 0 112 112" aria-hidden="true">
+              <defs>
+                <path id="active-ring-circle" d="M 56,11 A 45,45 0 1,1 55.99,11 Z" />
+              </defs>
+              <text class="active-ring-text">
+                <textPath href="#active-ring-circle" textLength="276" lengthAdjust="spacing">DISCOVER STORIES · DISCOVER STORIES ·</textPath>
+              </text>
+            </svg>
+            <div class="active-ring-disc">
+              <span class="active-ring-plus"></span>
+            </div>
+          </div>
+        `;
+        activeRingBtn.addEventListener('click', () => openStoryById(state.activeZone));
+        mapDotsEl.appendChild(activeRingBtn);
+        activeRingPop = document.getElementById('active-ring-pop');
+
+        for (const z of ZONES) {
+          const li = document.createElement('li');
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'zone-item-btn';
+          btn.textContent = z.name;
+          btn.addEventListener('mouseenter', () => setActiveZone(z.id));
+          btn.addEventListener('focus', () => setActiveZone(z.id));
+          btn.addEventListener('click', () => openStoryById(z.id));
+          li.appendChild(btn);
+          zoneListEl.appendChild(li);
+          listBtns[z.id] = btn;
+        }
+
+        for (let i = 0; i <= 20; i++) {
+          const y = 24.5 + (i - 2) * 11.25;
+          if (y < 0 || y > 230) continue;
+          const tick = document.createElement('span');
+          const isMajor = (i - 2) % 4 === 0;
+          tick.className = `zone-tick ${isMajor ? 'is-major' : 'is-minor'}`;
+          tick.style.top = `${y}px`;
+          rulerTicksEl.appendChild(tick);
+        }
+
+        for (const z of ZONES) {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'mobile-chip';
+          chip.textContent = z.name;
+          chip.addEventListener('click', () => {
+            if (state.activeZone === z.id) {
+              openStoryById(z.id);
+            } else {
+              setActiveZone(z.id);
+            }
+          });
+          mobileChipsEl.appendChild(chip);
+          chipBtns[z.id] = chip;
+        }
+      }
+
+      const storySlides = [];
+      const storyPhotoCanvases = [];
+      const storyPhotoInners = [];
+      const storyPortraitCanvases = [];
+      const storyStaggerGroups = [];
+
+      function buildStorySlides() {
+        ZONES.forEach((z, idx) => {
+          const slide = document.createElement('article');
+          slide.className = 'story-slide';
+          slide.dataset.zone = z.id;
+
+          const numStr = String(idx + 1).padStart(2, '0');
+          const totalStr = String(ZONES.length).padStart(2, '0');
+          const progressPct = ((idx + 1) / ZONES.length) * 100;
+
+          slide.innerHTML = `
+            <div class="story-photo-panel">
+              <div class="story-photo-inner">
+                <canvas class="story-photo-canvas" data-zone="${z.id}"></canvas>
+              </div>
+            </div>
+            <div class="story-card" style="background:${z.cardBg};color:${z.cardInk};">
+              <div class="story-card-top">
+                <div class="story-counter stagger-item">
+                  <span>${numStr}</span>
+                  <span class="story-counter-line"><span class="story-counter-fill" style="width:${progressPct}%"></span></span>
+                  <span>${totalStr}</span>
+                </div>
+                <div class="story-portrait-frame stagger-item">
+                  <canvas class="story-portrait-canvas" data-zone="${z.id}"></canvas>
+                </div>
+              </div>
+
+              <div class="story-card-body-group">
+                <div class="story-eyebrow stagger-item">FIGHTING CLIMATE CHANGE</div>
+                <h2 class="story-city stagger-item">${z.city}</h2>
+                <p class="story-desc stagger-item">${z.body}</p>
+              </div>
+
+              <div class="story-card-bottom">
+                <div class="card-badge stagger-item" aria-hidden="true">
+                  <svg class="card-badge-svg" viewBox="0 0 90 90">
+                    <defs>
+                      <path id="card-badge-path-${z.id}" d="M 45,11 A 34,34 0 1,1 44.99,11 Z" />
+                    </defs>
+                    <text class="card-badge-text">
+                      <textPath href="#card-badge-path-${z.id}" textLength="208" lengthAdjust="spacing">DISCOVER STORIES · DISCOVER STORIES ·</textPath>
+                    </text>
+                  </svg>
+                  <div class="card-badge-disc">
+                    <span class="card-badge-plus"></span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card-region-outline" data-zone="${z.id}" aria-hidden="true"></div>
+            </div>
+          `;
+
+          sliderTrackEl.appendChild(slide);
+          storySlides.push(slide);
+          storyPhotoCanvases.push(slide.querySelector('.story-photo-canvas'));
+          storyPhotoInners.push(slide.querySelector('.story-photo-inner'));
+          storyPortraitCanvases.push(slide.querySelector('.story-portrait-canvas'));
+          storyStaggerGroups.push(Array.from(slide.querySelectorAll('.stagger-item')));
+        });
+      }
+
+      const gridVideo = document.getElementById('grid-video');
+      const stillGridImg = new Image();
+      stillGridImg.src = STILL_GRID_URL;
+
+      const portraitImgs = {};
+      for (const z of ZONES) {
+        const img = new Image();
+        img.src = z.portraitUrl;
+        portraitImgs[z.id] = img;
+      }
+
+      function ensureVideoPlaying() {
+        if (gridVideo.paused && masterClock.playState !== 'paused') {
+          gridVideo.play().catch(() => {});
+        }
+      }
+      gridVideo.addEventListener('canplay', ensureVideoPlaying);
+      window.addEventListener('pointerdown', ensureVideoPlaying, { once: true });
+
+      function resizeCanvasToDisplay(canvas, maxDpr = 2) {
+        const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
+        const w = canvas.clientWidth || canvas.offsetWidth || 0;
+        const h = canvas.clientHeight || canvas.offsetHeight || 0;
+        if (!w || !h) return null;
+        const tw = Math.round(w * dpr);
+        const th = Math.round(h * dpr);
+        if (canvas.width !== tw || canvas.height !== th) {
+          canvas.width = tw;
+          canvas.height = th;
+        }
+        return { w: tw, h: th };
+      }
+
+      function drawCoverRect(ctx, source, srcRect, dstW, dstH, parallaxNorm = 0, insetPx = 2) {
+        const sx0 = srcRect[0] + insetPx;
+        const sy0 = srcRect[1] + insetPx;
+        const sw0 = srcRect[2] - insetPx * 2;
+        const sh0 = srcRect[3] - insetPx * 2;
+        if (sw0 <= 0 || sh0 <= 0 || dstW <= 0 || dstH <= 0) return;
+
+        const srcAspect = sw0 / sh0;
+        const dstAspect = dstW / dstH;
+
+        let cropW, cropH;
+        if (srcAspect > dstAspect) {
+          cropH = sh0;
+          cropW = cropH * dstAspect;
+        } else {
+          cropW = sw0;
+          cropH = cropW / dstAspect;
+        }
+
+        const spareX = Math.max(0, sw0 - cropW);
+        const shiftX = Math.max(-spareX * 0.5, Math.min(spareX * 0.5, parallaxNorm * spareX * 0.5));
+        const cx = sx0 + (sw0 - cropW) * 0.5 + shiftX;
+        const cy = sy0 + (sh0 - cropH) * 0.5;
+
+        ctx.drawImage(source, cx, cy, cropW, cropH, 0, 0, dstW, dstH);
+      }
+
+      function getGridSource(zoneId) {
+        if (gridVideo.readyState >= 2 && gridVideo.videoWidth > 0) {
+          const rect = VIDEO_CELLS[zoneId];
+          const sx = gridVideo.videoWidth / 1664;
+          const sy = gridVideo.videoHeight / 1244;
+          return {
+            source: gridVideo,
+            rect: [rect[0] * sx, rect[1] * sy, rect[2] * sx, rect[3] * sy],
+          };
+        }
+        if (stillGridImg.complete && stillGridImg.naturalWidth > 0) {
+          const rect = STILL_CELLS[zoneId];
+          const sx = stillGridImg.naturalWidth / 2336;
+          const sy = stillGridImg.naturalHeight / 1744;
+          return {
+            source: stillGridImg,
+            rect: [rect[0] * sx, rect[1] * sy, rect[2] * sx, rect[3] * sy],
+          };
+        }
+        return null;
+      }
+
+      const mapLayerEl = document.getElementById('map-layer');
+      const mapMobileFitEl = document.getElementById('map-mobile-fit');
+      const mapVisualsEl = document.getElementById('map-visuals');
+      const storyLayerEl = document.getElementById('story-layer');
+      const sliderViewportEl = document.getElementById('slider-viewport');
+      const backBtnEl = document.getElementById('back-btn');
+      const mobileBackBtnEl = document.getElementById('mobile-back-btn');
+      const dragCursorEl = document.getElementById('drag-cursor');
+
+      const state = {
+        activeZone: 'midwest',
+        view: 'map',
+        storyIndex: 0,
+        isMobile: false,
+        stageScale: 1,
+        bleedLeft: 0,
+        bleedTop: 0,
+        bleedW: 1440,
+        bleedH: 810,
+        photoW: 599.4,
+        cardW: 558.9,
+        stepW: 1158.3,
+        viewportW: 1368,
+
+        regionAnim: Object.fromEntries(
+          ZONES.map((z) => [
+            z.id,
+            { from: z.id === 'midwest' ? 1 : 0, to: z.id === 'midwest' ? 1 : 0, start: 0, dur: 450, val: z.id === 'midwest' ? 1 : 0 },
+          ])
+        ),
+
+        rulerY: { from: 24.5, to: 24.5, start: 0, dur: 380, val: 24.5 },
+        viewAnim: { from: 0, to: 0, start: 0, dur: 1250, val: 0 },
+
+        trackX: 0,
+        snapAnim: null,
+
+        dragging: false,
+        dragStartX: 0,
+        dragStartTrackX: 0,
+        lastPointerX: 0,
+        pointerSamples: [],
+      };
+
+      const easeInOutQuint = (t) => (t < 0.5 ? 16 * t * t * t * t * t : 1 - Math.pow(-2 * t + 2, 5) / 2);
+      const easeOutExpo = (t) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t));
+      const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+
+      function updateLayoutMetrics() {
+        const vw = window.innerWidth || 1440;
+        const vh = window.innerHeight || 810;
+        const isPortrait = vh > vw;
+        state.isMobile = vw <= 900 || (isPortrait && vw <= 1024);
+
+        if (state.isMobile) {
+          document.documentElement.style.setProperty('--s', '1');
+          state.stageScale = 1;
+          state.viewportW = vw;
+          state.stepW = vw;
+          state.photoW = vw;
+          state.cardW = vw;
+
+          const boxW = mapVisualsEl.clientWidth || vw;
+          const boxH = mapVisualsEl.clientHeight || vh * 0.52;
+          const mapScale = Math.max(0.1, Math.min(boxW / 740, boxH / 640));
+          const offsetX = -(795 - 720) * mapScale;
+          const offsetY = -(445 - 405) * mapScale;
+          mapMobileFitEl.style.transform = `translate(calc(-50% + ${offsetX}px), calc(-50% + ${offsetY}px)) scale(${mapScale})`;
+
+          storySlides.forEach((s) => {
+            s.style.width = `${vw}px`;
+            s.querySelector('.story-photo-panel').style.width = '';
+            s.querySelector('.story-card').style.width = '';
+          });
+        } else {
+          mapMobileFitEl.style.transform = '';
+          const s = Math.max(0.1, Math.min(vw / 1440, vh / 810));
+          state.stageScale = s;
+          const bleedW = vw / s;
+          const bleedH = vh / s;
+          const bleedLeft = (1440 - bleedW) / 2;
+          const bleedTop = (810 - bleedH) / 2;
+
+          state.bleedLeft = bleedLeft;
+          state.bleedTop = bleedTop;
+          state.bleedW = bleedW;
+          state.bleedH = bleedH;
+
+          const rootStyle = document.documentElement.style;
+          rootStyle.setProperty('--s', String(s));
+          rootStyle.setProperty('--bleed-left', `${bleedLeft}px`);
+          rootStyle.setProperty('--bleed-top', `${bleedTop}px`);
+          rootStyle.setProperty('--bleed-w', `${bleedW}px`);
+          rootStyle.setProperty('--bleed-h', `${bleedH}px`);
+
+          const H = bleedH;
+          state.photoW = 0.74 * H;
+          state.cardW = 0.69 * H;
+          state.stepW = state.photoW + state.cardW;
+          state.viewportW = bleedW - 72;
+
+          storySlides.forEach((slide) => {
+            slide.style.width = `${state.stepW}px`;
+            slide.querySelector('.story-photo-panel').style.width = `${state.photoW}px`;
+            slide.querySelector('.story-card').style.width = `${state.cardW}px`;
+          });
+        }
+
+        if (!state.dragging) {
+          state.snapAnim = null;
+          state.trackX = -state.storyIndex * state.stepW;
+        }
+      }
+
+      function setActiveZone(zoneId, immediate = false) {
+        if (!ZONE_BY_ID[zoneId]) return;
+        const changed = state.activeZone !== zoneId;
+        state.activeZone = zoneId;
+        const z = ZONE_BY_ID[zoneId];
+        const t = clockNow();
+
+        coordsActiveEl.textContent = z.coords;
+
+        for (const item of ZONES) {
+          const isAct = item.id === zoneId;
+          dotBtns[item.id].classList.toggle('is-active', isAct);
+          listBtns[item.id].classList.toggle('is-active', isAct);
+          chipBtns[item.id].classList.toggle('is-active', isAct);
+        }
+
+        if (state.isMobile && changed && !immediate) {
+          chipBtns[zoneId].scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        }
+
+        activeRingBtn.style.left = `${z.dot[0]}px`;
+        activeRingBtn.style.top = `${z.dot[1]}px`;
+        activeRingBtn.setAttribute('aria-label', `Open ${z.name} story (${z.city})`);
+        if (changed && !immediate && activeRingPop) {
+          activeRingPop.animate(
+            [
+              { transform: 'scale(0.35)', opacity: 0 },
+              { transform: 'scale(1)', opacity: 1 },
+            ],
+            { duration: 480, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'both' }
+          );
+        }
+
+        for (const item of ZONES) {
+          const anim = state.regionAnim[item.id];
+          const target = item.id === zoneId ? 1 : 0;
+          if (immediate) {
+            anim.from = target;
+            anim.to = target;
+            anim.val = target;
+            anim.start = t;
+          } else if (anim.to !== target) {
+            anim.from = anim.val;
+            anim.to = target;
+            anim.start = t;
+            anim.dur = target === 1 ? 650 : 450;
+          }
+        }
+
+        const targetRulerY = 24.5 + z.index * 45;
+        if (immediate) {
+          state.rulerY.from = targetRulerY;
+          state.rulerY.to = targetRulerY;
+          state.rulerY.val = targetRulerY;
+          state.rulerY.start = t;
+        } else {
+          state.rulerY.from = state.rulerY.val;
+          state.rulerY.to = targetRulerY;
+          state.rulerY.start = t;
+        }
+      }
+
+      function playCardEntrance(idx) {
+        const inner = storyPhotoInners[idx];
+        const stagger = storyStaggerGroups[idx];
+        if (!inner || !stagger) return;
+
+        inner.animate(
+          [
+            { clipPath: 'inset(100% 0% 0% 0%)', transform: 'scale(1.25)' },
+            { clipPath: 'inset(0% 0% 0% 0%)', transform: 'scale(1)' },
+          ],
+          {
+            duration: 950,
+            delay: 260,
+            easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+            fill: 'both',
+          }
+        );
+
+        stagger.forEach((el, i) => {
+          el.animate(
+            [
+              { opacity: 0, transform: 'translateY(26px)' },
+              { opacity: 1, transform: 'translateY(0px)' },
+            ],
+            {
+              duration: 720,
+              delay: 360 + i * 75,
+              easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+              fill: 'both',
+            }
+          );
+        });
+      }
+
+      function openStoryById(zoneId) {
+        const z = ZONE_BY_ID[zoneId];
+        if (!z) return;
+        setActiveZone(zoneId);
+        state.storyIndex = z.index;
+        state.snapAnim = null;
+        state.trackX = -state.storyIndex * state.stepW;
+
+        state.view = 'story';
+        storyLayerEl.classList.add('is-open');
+        storyLayerEl.setAttribute('aria-hidden', 'false');
+        sliderViewportEl.classList.add('is-interactive');
+
+        const t = clockNow();
+        state.viewAnim.from = state.viewAnim.val;
+        state.viewAnim.to = 1;
+        state.viewAnim.start = t;
+        state.viewAnim.dur = 1250;
+
+        playCardEntrance(z.index);
+      }
+
+      function closeStoryToMap() {
+        if (state.view === 'map') return;
+        state.view = 'map';
+        storyLayerEl.classList.remove('is-open');
+        storyLayerEl.setAttribute('aria-hidden', 'true');
+        sliderViewportEl.classList.remove('is-interactive');
+        dragCursorEl.classList.remove('is-visible', 'is-pressed');
+
+        const landedZone = ZONES[state.storyIndex];
+        if (landedZone) setActiveZone(landedZone.id);
+
+        const t = clockNow();
+        state.viewAnim.from = state.viewAnim.val;
+        state.viewAnim.to = 0;
+        state.viewAnim.start = t;
+        state.viewAnim.dur = 1250;
+      }
+
+      function snapToStory(index) {
+        const clamped = Math.max(0, Math.min(ZONES.length - 1, index));
+        state.storyIndex = clamped;
+        const targetX = -clamped * state.stepW;
+        state.snapAnim = {
+          from: state.trackX,
+          to: targetX,
+          start: clockNow(),
+          dur: 900,
+        };
+        setActiveZone(ZONES[clamped].id);
+      }
+
+      function getMinTrackX() {
+        return -(ZONES.length - 1) * state.stepW;
+      }
+
+      function applyRubberBand(x) {
+        const minX = getMinTrackX();
+        if (x > 0) return x * 0.32;
+        if (x < minX) return minX + (x - minX) * 0.32;
+        return x;
+      }
+
+      sliderViewportEl.addEventListener('pointerdown', (e) => {
+        if (state.view !== 'story') return;
+        if (e.button !== 0 && e.pointerType === 'mouse') return;
+
+        state.dragging = true;
+        state.snapAnim = null;
+        state.dragStartX = e.clientX;
+        state.lastPointerX = e.clientX;
+        state.dragStartTrackX = state.trackX;
+        state.pointerSamples = [{ x: e.clientX, t: clockNow() }];
+
+        if (e.pointerId != null) {
+          sliderViewportEl.setPointerCapture(e.pointerId);
+        }
+        if (e.pointerType === 'mouse') {
+          dragCursorEl.classList.add('is-pressed');
+        }
+      });
+
+      sliderViewportEl.addEventListener('pointermove', (e) => {
+        if (e.pointerType === 'mouse' && state.view === 'story') {
+          dragCursorEl.style.left = `${e.clientX}px`;
+          dragCursorEl.style.top = `${e.clientY}px`;
+          dragCursorEl.classList.add('is-visible');
+        }
+
+        if (!state.dragging) return;
+        const dxScreen = e.clientX - state.dragStartX;
+        const dxStage = dxScreen / (state.stageScale || 1);
+        const rawX = state.dragStartTrackX + dxStage;
+        state.trackX = applyRubberBand(rawX);
+
+        const nowT = clockNow();
+        state.pointerSamples.push({ x: e.clientX, t: nowT });
+        while (state.pointerSamples.length > 2 && nowT - state.pointerSamples[0].t > 90) {
+          state.pointerSamples.shift();
+        }
+      });
+
+      function endDrag(e) {
+        if (e.pointerType === 'mouse') {
+          dragCursorEl.classList.remove('is-pressed');
+        }
+        if (!state.dragging) return;
+        state.dragging = false;
+
+        if (e.pointerId != null && sliderViewportEl.hasPointerCapture(e.pointerId)) {
+          sliderViewportEl.releasePointerCapture(e.pointerId);
+        }
+
+        let vx = 0;
+        const samples = state.pointerSamples;
+        if (samples.length >= 2) {
+          const first = samples[0];
+          const last = samples[samples.length - 1];
+          const dt = Math.max(1, last.t - first.t);
+          vx = ((last.x - first.x) / (state.stageScale || 1)) / dt;
+        }
+
+        const projectedX = state.trackX + vx * 190;
+        const minX = getMinTrackX();
+        const clampedProjected = Math.max(minX, Math.min(0, projectedX));
+        const targetIndex = Math.round(-clampedProjected / (state.stepW || 1));
+        snapToStory(targetIndex);
+      }
+
+      sliderViewportEl.addEventListener('pointerup', endDrag);
+      sliderViewportEl.addEventListener('pointercancel', endDrag);
+      sliderViewportEl.addEventListener('pointerenter', (e) => {
+        if (e.pointerType === 'mouse' && state.view === 'story') {
+          dragCursorEl.style.left = `${e.clientX}px`;
+          dragCursorEl.style.top = `${e.clientY}px`;
+          dragCursorEl.classList.add('is-visible');
+        }
+      });
+      sliderViewportEl.addEventListener('pointerleave', () => {
+        if (!state.dragging) dragCursorEl.classList.remove('is-visible');
+      });
+
+      backBtnEl.addEventListener('click', closeStoryToMap);
+      mobileBackBtnEl.addEventListener('click', closeStoryToMap);
+
+      window.addEventListener('keydown', (e) => {
+        if (state.view === 'story') {
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            closeStoryToMap();
+          } else if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            snapToStory(state.storyIndex + 1);
+          } else if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            snapToStory(state.storyIndex - 1);
+          }
+        } else {
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            if (window.parent && window.parent !== window) {
+              window.parent.postMessage('close-flight-map', '*');
+            }
+          } else if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+            e.preventDefault();
+            const nextIdx = (ZONE_BY_ID[state.activeZone].index + 1) % ZONES.length;
+            setActiveZone(ZONES[nextIdx].id);
+          } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+            e.preventDefault();
+            const prevIdx = (ZONE_BY_ID[state.activeZone].index - 1 + ZONES.length) % ZONES.length;
+            setActiveZone(ZONES[prevIdx].id);
+          } else if (e.key === 'Enter') {
+            if (document.activeElement === document.body) {
+              openStoryById(state.activeZone);
+            }
+          }
+        }
+      });
+
+      function renderFrame() {
+        const now = clockNow();
+
+        if (masterClock.playState === 'paused' && gridVideo.readyState >= 1 && gridVideo.duration) {
+          const targetVidT = ((now / 1000) % gridVideo.duration + gridVideo.duration) % gridVideo.duration;
+          if (Math.abs(gridVideo.currentTime - targetVidT) > 0.02) {
+            gridVideo.currentTime = targetVidT;
+          }
+        }
+
+        for (const z of ZONES) {
+          const a = state.regionAnim[z.id];
+          const p = a.dur > 0 ? Math.min(1, Math.max(0, (now - a.start) / a.dur)) : 1;
+          a.val = a.from + (a.to - a.from) * easeOutCubic(p);
+          const wrap = regionWraps[z.id];
+          if (wrap) wrap.style.opacity = a.val.toFixed(4);
+        }
+
+        const rm = state.rulerY;
+        const rp = rm.dur > 0 ? Math.min(1, Math.max(0, (now - rm.start) / rm.dur)) : 1;
+        rm.val = rm.from + (rm.to - rm.from) * easeOutExpo(rp);
+        rulerMarkerEl.style.transform = `translateY(${rm.val.toFixed(2)}px)`;
+
+        const va = state.viewAnim;
+        const vp = va.dur > 0 ? Math.min(1, Math.max(0, (now - va.start) / va.dur)) : 1;
+        va.val = va.from + (va.to - va.from) * easeInOutQuint(vp);
+
+        if (state.isMobile) {
+          const vw = window.innerWidth || 375;
+          mapLayerEl.style.transform = `translateX(${(-va.val * vw * 0.35).toFixed(2)}px)`;
+          storyLayerEl.style.transform = `translateX(${((1 - va.val) * vw).toFixed(2)}px)`;
+        } else {
+          const mapShiftX = -520 * va.val;
+          const storyOffscreenX = state.bleedW + 40;
+          const storyShiftX = storyOffscreenX * (1 - va.val);
+          mapLayerEl.style.transform = `translateX(${mapShiftX.toFixed(2)}px)`;
+          storyLayerEl.style.transform = `translateX(${storyShiftX.toFixed(2)}px)`;
+        }
+
+        if (state.snapAnim) {
+          const sa = state.snapAnim;
+          const sp = Math.min(1, Math.max(0, (now - sa.start) / sa.dur));
+          state.trackX = sa.from + (sa.to - sa.from) * easeOutExpo(sp);
+          if (sp >= 1) {
+            state.trackX = sa.to;
+            state.snapAnim = null;
+          }
+        }
+        sliderTrackEl.style.transform = `translateX(${state.trackX.toFixed(2)}px)`;
+
+        if (va.val < 0.999) {
+          for (const z of ZONES) {
+            if (state.regionAnim[z.id].val <= 0.002) continue;
+            const canvas = regionCanvases[z.id];
+            const size = resizeCanvasToDisplay(canvas, 1.5);
+            const src = getGridSource(z.id);
+            if (size && src) {
+              const ctx = canvas.getContext('2d');
+              drawCoverRect(ctx, src.source, src.rect, size.w, size.h, 0, 2);
+            }
+          }
+        }
+
+        if (va.val > 0.001) {
+          const viewCenter = state.viewportW * 0.5;
+          ZONES.forEach((z, idx) => {
+            const slideLeft = idx * state.stepW + state.trackX;
+            const slideRight = slideLeft + state.stepW;
+            if (slideRight < -200 || slideLeft > state.viewportW + 200) return;
+
+            const pCanvas = storyPhotoCanvases[idx];
+            const pSize = resizeCanvasToDisplay(pCanvas, 1.5);
+            const src = getGridSource(z.id);
+            if (pSize && src) {
+              const panelCenter = slideLeft + state.photoW * 0.5;
+              const parallaxNorm = Math.max(-1, Math.min(1, (panelCenter - viewCenter) / (state.stepW || 1)));
+              const ctx = pCanvas.getContext('2d');
+              drawCoverRect(ctx, src.source, src.rect, pSize.w, pSize.h, parallaxNorm, 2);
+            }
+
+            const portCanvas = storyPortraitCanvases[idx];
+            const portImg = portraitImgs[z.id];
+            if (portImg && portImg.complete && portImg.naturalWidth > 0) {
+              const portSize = resizeCanvasToDisplay(portCanvas, 2);
+              if (portSize) {
+                const ctx = portCanvas.getContext('2d');
+                drawCoverRect(
+                  ctx,
+                  portImg,
+                  [0, 0, portImg.naturalWidth, portImg.naturalHeight],
+                  portSize.w,
+                  portSize.h,
+                  0,
+                  0
+                );
+              }
+            }
+          });
+        }
+
+        requestAnimationFrame(renderFrame);
+      }
+
+      setupRegionLayers();
+      buildMapControls();
+      buildStorySlides();
+      updateLayoutMetrics();
+      setActiveZone('midwest', true);
+
+      window.addEventListener('resize', updateLayoutMetrics);
+      window.addEventListener('load', updateLayoutMetrics);
+      requestAnimationFrame(updateLayoutMetrics);
+      requestAnimationFrame(renderFrame);
+
+      buildVectorMap()
+        .then(injectMapGeometry)
+        .catch((err) => {
+          console.error('Map data loading error:', err);
+        });
+    })();
+  </script>
+</body>
+</html>
+    </textarea>
+
+    <!-- ISOLATED FLIGHT TRACKING (ENTERPRISE AIRPORT OPERATIONS) HTML SOURCE -->
+    <textarea id="flight-tracking-source" style="display: none;" aria-hidden="true">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aero Nexus — Enterprise Airport Operations & Safety Intelligence</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config={darkMode:'class',theme:{extend:{colors:{navy:{950:'#050C18',900:'#0A1628',800:'#10213A',700:'#193254'},skybrand:{400:'#38BDF8',500:'#0EA5E9',600:'#0284C7'}}}}};</script>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+    body{font-family:'Inter',sans-serif;transition:background-color .35s ease,color .35s ease}
+    .glass-panel{background:rgba(255,255,255,.90);backdrop-filter:blur(14px);border:1px solid rgba(203,213,225,.75);transition:transform .25s cubic-bezier(.22,1,.36,1),box-shadow .25s ease}
+    .dark .glass-panel{background:rgba(10,22,40,.86);border:1px solid rgba(56,189,248,.18)}
+    .glass-dark{background:rgba(7,16,31,.80);backdrop-filter:blur(14px);border:1px solid rgba(56,189,248,.22)}
+    .card-hover:hover{transform:translateY(-2px);box-shadow:0 12px 28px -6px rgba(14,165,233,.18)}
+    .btn-smooth{transition:transform .2s ease,box-shadow .2s ease,background-color .2s ease,opacity .2s ease}
+    .btn-smooth:hover:not(:disabled){transform:translateY(-1px)}
+    .btn-smooth:active:not(:disabled){transform:scale(.98)}
+    @keyframes kenBurnsSlow{0%{transform:scale(1) translate3d(0,0,0)}50%{transform:scale(1.07) translate3d(-1.5%,-1%,0)}100%{transform:scale(1) translate3d(0,0,0)}}
+    .bg-kenburns{animation:kenBurnsSlow 28s ease-in-out infinite;will-change:transform}
+    @keyframes fadeSlideUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+    .animate-enter{animation:fadeSlideUp .28s cubic-bezier(.22,1,.36,1) both}
+    @keyframes modalPopIn{from{opacity:0;transform:scale(.92) translateY(10px)}to{opacity:1;transform:scale(1) translateY(0)}}
+    .animate-modal{animation:modalPopIn .24s cubic-bezier(.22,1,.36,1) both}
+    @keyframes imgZoomFocus{from{opacity:.45;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+    .animate-img-focus{animation:imgZoomFocus .28s cubic-bezier(.22,1,.36,1) both}
+    @keyframes paxFlowDot{0%{transform:translateX(0);opacity:.25}50%{opacity:.95}100%{transform:translateX(44px);opacity:.25}}
+    .pax-flow-dot{animation:paxFlowDot 2.1s ease-in-out infinite}
+    @keyframes skeletonPulse{0%,100%{opacity:.45}50%{opacity:.85}}
+    .skeleton-bar{animation:skeletonPulse 1.3s ease-in-out infinite}
+    @keyframes dashFlow{to{stroke-dashoffset:-24}}
+    .animate-dash{animation:dashFlow 1.1s linear infinite}
+    @keyframes cloudDrift{0%{transform:translateX(-4%)}50%{transform:translateX(4%)}100%{transform:translateX(-4%)}}
+    .animate-cloud-drift{animation:cloudDrift 18s ease-in-out infinite}
+    @keyframes radarSweep{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+    .animate-radar{animation:radarSweep 6s linear infinite}
+    @keyframes surfaceMoveA{0%{left:12%;top:22%}50%{left:46%;top:22%}100%{left:12%;top:22%}}
+    .animate-surface-a{animation:surfaceMoveA 14s ease-in-out infinite}
+    @keyframes surfaceMoveB{0%{left:72%;top:64%}50%{left:34%;top:64%}100%{left:72%;top:64%}}
+    .animate-surface-b{animation:surfaceMoveB 12s ease-in-out infinite}
+    @keyframes typingBounce{0%,80%,100%{transform:translateY(0);opacity:.4}40%{transform:translateY(-4px);opacity:1}}
+    .typing-dot-1{animation:typingBounce 1.2s infinite 0s}.typing-dot-2{animation:typingBounce 1.2s infinite .18s}.typing-dot-3{animation:typingBounce 1.2s infinite .36s}
+    @keyframes fidsTicker{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+    .fids-scroll{display:flex;width:max-content;animation:fidsTicker 34s linear infinite}.fids-scroll:hover{animation-play-state:paused}
+    @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+    .reduce-motion *,.reduce-motion *::before,.reduce-motion *::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+    ::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-thumb{background:#64748b;border-radius:9999px}
+    @media print{aside,header,.no-print,.bg-backdrop-layer{display:none!important}main{margin:0!important;padding:0!important;width:100%!important}}
+  </style>
+</head>
+<body class="bg-slate-100 dark:bg-navy-950 text-slate-800 dark:text-slate-100">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo, useRef } = React;
+
+    const FALLBACK_IMG = "https://upload.wikimedia.org/wikipedia/commons/9/97/Dubai_International_Airport_Terminal_three.JPG";
+    const SECTION_BACKGROUNDS = {
+      home: { url: "https://upload.wikimedia.org/wikipedia/commons/0/00/Singapore_Changi_Airport_Terminal_4%2C_departure_hall_1.jpg", secondaryUrl: "https://upload.wikimedia.org/wikipedia/commons/2/2f/KLIA_jets3.jpg", caption: "Singapore Changi / KLIA Hub" },
+      dashboard: { url: "https://upload.wikimedia.org/wikipedia/commons/3/32/Air_Traffic_Control_Operations_aboard_George_Washington_%288249197%29.jpg", caption: "Airport Operations Command Centre" },
+      flights: { url: "https://images.unsplash.com/photo-1767868277770-d8cb69800992?fm=webp&q=75&w=1400&auto=format&fit=crop", caption: "Active Runway & Commercial Jetliner" },
+      disruptions: { url: "https://upload.wikimedia.org/wikipedia/commons/0/0d/Airbus_A320-214%2C_Air_Malta_AN2181411.jpg", caption: "Adverse Storm Front Approaching Apron" },
+      recovery: { url: "https://upload.wikimedia.org/wikipedia/commons/b/b8/Emergency_Operations_Center_Tour_%2826007366446%29.jpg", caption: "Disruption Recovery Control Room" },
+      simulator: { url: "https://upload.wikimedia.org/wikipedia/commons/9/97/Dubai_International_Airport_Terminal_three.JPG", caption: "Dubai International Airfield Overview" },
+      gates: { url: "https://upload.wikimedia.org/wikipedia/commons/d/d5/China_Southern_Boeing_787_B-209E_Kuala_Lumpur_2024_%2801%29.jpg", caption: "KLIA Widebody Jetbridge Gate" },
+      weather: { url: "https://upload.wikimedia.org/wikipedia/commons/8/8c/Norwegian_737-33V_LN-KKD.jpg", caption: "Runway Weather Monitoring" },
+      prediction: { url: "https://images.unsplash.com/photo-1722101130853-7760a9980818?fm=webp&q=75&w=1400&auto=format&fit=crop", caption: "Departure Lounge & FIDS" },
+      digital_twin: { url: "https://upload.wikimedia.org/wikipedia/commons/c/ca/AirAsia_X_Airbus_A330_9M-XXU_Kuala_Lumpur_2024_%2801%29.jpg", caption: "3D Digital Twin Airfield" },
+      passengers: { url: "https://upload.wikimedia.org/wikipedia/commons/2/27/Check-in_counter_at_Mumbai_International_Airport_T1_for_domestic_flights.jpg", caption: "Terminal Check-In & Concourse" },
+      resources: { url: "https://upload.wikimedia.org/wikipedia/commons/7/77/Airbus_A380-800_of_Lufthansa_in_Frankfurt_Germany_-_Aircraft_ground_handling_at_FRA_EDDF.jpg", caption: "Ground Handling & Baggage Ops" },
+      chatbot: { url: "https://upload.wikimedia.org/wikipedia/commons/f/fc/Check_in_terminal_3_haneda_airport_tokyo.jpg", caption: "Terminal 3 Passenger Assistance" },
+      alerts: { url: "https://upload.wikimedia.org/wikipedia/commons/3/32/Pope_Field_Air_Traffic_Control_Tower_%289206250542%29.jpg", caption: "ATC Tower & Alert Monitoring" },
+      decision: { url: "https://images.unsplash.com/photo-1758873268745-dd2cf0d677b5?fm=webp&q=75&w=1400&auto=format&fit=crop", caption: "Operations Strategy Briefing" },
+      reports: { url: "https://images.unsplash.com/photo-1737502483537-19b698ff7d00?fm=webp&q=75&w=1400&auto=format&fit=crop", caption: "Aviation Analytics Command" },
+      admin: { url: "https://images.unsplash.com/photo-1748256622734-92241ae7b43f?fm=webp&q=75&w=1400&auto=format&fit=crop", caption: "Airport Administrative Governance" },
+      settings: { url: "https://upload.wikimedia.org/wikipedia/commons/4/4d/Server_Room_%2822397102849%29.jpg", caption: "Infrastructure & Telemetry Servers" },
+      strengthwithin: { url: "https://upload.wikimedia.org/wikipedia/commons/b/b8/Emergency_Operations_Center_Tour_%2826007366446%29.jpg", caption: "Strength Within — Aviation Safety Intelligence" },
+      auth: { url: "https://upload.wikimedia.org/wikipedia/commons/a/ab/Airside_F_at_Tampa_International_Airport_nighttime_long_exposure.jpg", caption: "Airside Approach at Dusk" }
+    };
+
+    const SW_IMAGES = {
+      weather_shield: "https://upload.wikimedia.org/wikipedia/commons/0/0d/Airbus_A320-214%2C_Air_Malta_AN2181411.jpg",
+      wet_runway: "https://upload.wikimedia.org/wikipedia/commons/8/8c/Norwegian_737-33V_LN-KKD.jpg",
+      health_passport: "https://upload.wikimedia.org/wikipedia/commons/8/84/Sailors_conduct_maintenance_on_a_jet_engine_in_the_hangar_bay_of_USS_Dwight_D._Eisenhower._%2825686253733%29.jpg",
+      human_comm: "https://upload.wikimedia.org/wikipedia/commons/4/4b/RAPCON_DVIDS334724.jpg",
+      runway_safety: "https://upload.wikimedia.org/wikipedia/commons/2/2f/KLIA_jets3.jpg",
+      risk_chain: "https://upload.wikimedia.org/wikipedia/commons/b/b8/Emergency_Operations_Center_Tour_%2826007366446%29.jpg",
+      safety_memory: "https://images.unsplash.com/photo-1737502483537-19b698ff7d00?fm=webp&q=75&w=1400&auto=format&fit=crop",
+      virtual_inspector: "https://upload.wikimedia.org/wikipedia/commons/3/3d/Keeping_the_wings_golden_131017-G-HD137-402.jpg",
+      shift_guardian: "https://images.unsplash.com/photo-1758873268745-dd2cf0d677b5?fm=webp&q=75&w=1400&auto=format&fit=crop",
+      sensor_trust: "https://upload.wikimedia.org/wikipedia/commons/4/4d/Server_Room_%2822397102849%29.jpg",
+      second_opinion: "https://images.unsplash.com/photo-1748256622734-92241ae7b43f?fm=webp&q=75&w=1400&auto=format&fit=crop",
+      safety_simulator: "https://upload.wikimedia.org/wikipedia/commons/9/97/Dubai_International_Airport_Terminal_three.JPG",
+      emergency_coord: "https://upload.wikimedia.org/wikipedia/commons/b/b5/Rosenbauer_Panther_India.jpg",
+      ground_ops: "https://upload.wikimedia.org/wikipedia/commons/7/77/Airbus_A380-800_of_Lufthansa_in_Frankfurt_Germany_-_Aircraft_ground_handling_at_FRA_EDDF.jpg",
+      tower: "https://upload.wikimedia.org/wikipedia/commons/3/32/Pope_Field_Air_Traffic_Control_Tower_%289206250542%29.jpg",
+      widebody: "https://upload.wikimedia.org/wikipedia/commons/d/d5/China_Southern_Boeing_787_B-209E_Kuala_Lumpur_2024_%2801%29.jpg"
+    };
+
+    const AtmosphericCanvas = ({ mode = 'clear', enabled = true }) => {
+      const canvasRef = useRef(null);
+      useEffect(() => {
+        if (!enabled || !['rain', 'fog', 'storm'].includes(mode)) return;
+        const c = canvasRef.current; if (!c) return;
+        const ctx = c.getContext('2d'); let raf;
+        const resize = () => { c.width = c.offsetWidth; c.height = c.offsetHeight; };
+        resize(); window.addEventListener('resize', resize);
+        const drops = Array.from({ length: mode === 'fog' ? 24 : 95 }, () => ({ x: Math.random() * c.width, y: Math.random() * c.height, len: mode === 'fog' ? 140 + Math.random() * 150 : 14 + Math.random() * 18, speed: mode === 'fog' ? 0.4 + Math.random() * 0.6 : 11 + Math.random() * 7, alpha: mode === 'fog' ? 0.05 + Math.random() * 0.07 : 0.22 + Math.random() * 0.28 }));
+        const render = () => {
+          ctx.clearRect(0, 0, c.width, c.height);
+          drops.forEach(d => {
+            if (mode === 'fog') {
+              const g = ctx.createRadialGradient(d.x, d.y, 10, d.x, d.y, d.len);
+              g.addColorStop(0, `rgba(226,232,240,${d.alpha})`); g.addColorStop(1, 'rgba(226,232,240,0)');
+              ctx.fillStyle = g; ctx.beginPath(); ctx.arc(d.x, d.y, d.len, 0, Math.PI * 2); ctx.fill();
+              d.x += d.speed; if (d.x - d.len > c.width) d.x = -d.len;
+            } else {
+              ctx.strokeStyle = `rgba(186,230,253,${d.alpha})`; ctx.lineWidth = 1.2;
+              ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d.x - 3, d.y + d.len); ctx.stroke();
+              d.y += d.speed; d.x -= 2.2; if (d.y > c.height) { d.y = -20; d.x = Math.random() * (c.width + 60); }
+            }
+          });
+          raf = requestAnimationFrame(render);
+        };
+        raf = requestAnimationFrame(render);
+        return () => { cancelAnimationFrame(raf); window.removeEventListener('resize', resize); };
+      }, [mode, enabled]);
+      if (!enabled || !['rain', 'fog', 'storm'].includes(mode)) return null;
+      return <canvas ref={canvasRef} className="absolute inset-0 w-full h-full pointer-events-none z-10" />;
+    };
+
+    const PhotorealisticBackdrop = ({ sectionKey, weatherMode = 'clear', animationsEnabled = true, darkOverlay = true }) => {
+      const bg = SECTION_BACKGROUNDS[sectionKey] || SECTION_BACKGROUNDS.dashboard;
+      const [src, setSrc] = useState(bg.url);
+      useEffect(() => { setSrc(bg.url); }, [bg.url]);
+      return (
+        <div className="bg-backdrop-layer fixed inset-0 z-0 overflow-hidden pointer-events-none">
+          <img src={src} alt={bg.caption} loading="lazy" onError={() => { if (src !== FALLBACK_IMG) setSrc(FALLBACK_IMG); }} className={`w-full h-full object-cover ${animationsEnabled ? 'bg-kenburns' : ''}`} />
+          <div className={`absolute inset-0 ${darkOverlay ? 'bg-gradient-to-br from-navy-950/88 via-navy-900/78 to-slate-900/82' : 'bg-gradient-to-br from-slate-900/75 via-navy-900/68 to-sky-950/75'}`} />
+          <AtmosphericCanvas mode={weatherMode} enabled={animationsEnabled} />
+        </div>
+      );
+    };
+
+    const Icon = ({ name, className = "w-5 h-5" }) => {
+      const p = {
+        plane: "M12 19l9 2-9-18-9 18 9-2zm0 0v-8", home: "M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6",
+        dashboard: "M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z",
+        alert: "M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z",
+        sparkles: "M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z",
+        sliders: "M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4",
+        gate: "M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z", cloud: "M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z",
+        clock: "M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z", map: "M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7",
+        users: "M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z", box: "M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4",
+        chat: "M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z", bell: "M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9",
+        scale: "M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3", chart: "M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z",
+        shield: "M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z",
+        cog: "M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z",
+        logout: "M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1",
+        check: "M5 13l4 4L19 7", x: "M6 18L18 6M6 6l12 12", search: "M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z",
+        sun: "M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z",
+        moon: "M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z",
+        edit: "M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z",
+        menu: "M4 6h16M4 12h16M4 18h16", mic: "M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z",
+        volume: "M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z",
+        eye: "M15 12a3 3 0 11-6 0 3 3 0 016 0z M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+      };
+      return <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={p[name] || p.plane} /></svg>;
+    };
+
+    const AnimatedNumber = ({ value, formatLocale = false }) => {
+      const n = Number(value) || 0, [disp, setDisp] = useState(n), prev = useRef(n);
+      useEffect(() => {
+        const s = prev.current, d = n - s; if (!d) return;
+        const t0 = performance.now(); let raf;
+        const step = (now) => { const t = Math.min(1, (now - t0) / 420); setDisp(Math.round(s + d * (1 - Math.pow(1 - t, 3)))); if (t < 1) raf = requestAnimationFrame(step); else prev.current = n; };
+        raf = requestAnimationFrame(step); return () => cancelAnimationFrame(raf);
+      }, [n]);
+      return <span>{formatLocale ? disp.toLocaleString() : disp}</span>;
+    };
+
+    const AeroNexusLogo = ({ size = "md" }) => (
+      <div className="flex items-center gap-2.5">
+        <div className={`flex items-center justify-center rounded-xl bg-gradient-to-br from-sky-500 to-blue-700 text-white shadow-lg border border-sky-300/30 ${size === 'lg' ? 'w-11 h-11' : 'w-9 h-9'}`}><Icon name="plane" className={size === 'lg' ? 'w-6 h-6' : 'w-5 h-5'} /></div>
+        <div><div className={`font-bold tracking-tight text-white leading-tight ${size === 'lg' ? 'text-xl' : 'text-sm'}`}>Aero Nexus</div><div className="text-[10px] text-sky-300 font-medium">Enterprise Airport Operations</div></div>
+      </div>
+    );
+
+    const ChartCanvas = ({ type, data, options, height = 220, animDuration = 450 }) => {
+      const canvasRef = useRef(null), chartRef = useRef(null);
+      useEffect(() => {
+        if (!canvasRef.current) return;
+        if (chartRef.current) chartRef.current.destroy();
+        chartRef.current = new Chart(canvasRef.current, { type, data, options: { responsive: true, maintainAspectRatio: false, animation: { duration: animDuration, easing: 'easeOutQuart' }, ...options } });
+        return () => { if (chartRef.current) chartRef.current.destroy(); };
+      }, [type, JSON.stringify(data), JSON.stringify(options), animDuration]);
+      return <div style={{ height: `${height}px`, position: 'relative' }}><canvas ref={canvasRef} /></div>;
+    };
+
+    const AIRLINES = [{ code: 'VY', name: 'Aero Nexus Air' }, { code: 'AI', name: 'Air India' }, { code: '6E', name: 'IndiGo' }, { code: 'UK', name: 'Vistara' }, { code: 'SG', name: 'SpiceJet' }];
+    const CITIES = ['HYD', 'DEL', 'BOM', 'BLR', 'MAA', 'CCU', 'GOI', 'PNQ', 'DXB', 'SIN', 'KUL'];
+
+    const createInitialData = (heavyRainMode = false) => {
+      const gates = [];
+      ['T1', 'T2', 'T3'].forEach((term, tIdx) => {
+        const count = tIdx < 2 ? 7 : 6;
+        for (let i = 1; i <= count; i++) {
+          const gNum = `${tIdx === 0 ? 'A' : tIdx === 1 ? 'B' : 'C'}${i}`, gIdx = gates.length;
+          let status = gIdx < 6 ? 'Occupied' : gIdx === 7 || gIdx === 12 ? 'Reserved' : 'Available';
+          if (heavyRainMode && gIdx >= 16) status = 'Unavailable'; else if (!heavyRainMode && gIdx === 19) status = 'Under Maintenance';
+          gates.push({ id: `G-${gNum}`, gateNumber: gNum, terminal: `Terminal ${tIdx + 1}`, capacity: i <= 3 ? 280 : 180, compatibility: i <= 3 ? 'Widebody & Narrowbody' : 'Narrowbody', status, assignedFlight: null });
+        }
+      });
+      const pad = (n) => String(n).padStart(2, '0'), flights = [];
+      for (let i = 0; i < 50; i++) {
+        const airline = AIRLINES[i % AIRLINES.length], flightNumber = i === 0 ? 'VY 102' : i === 1 ? 'AI 302' : i === 2 ? '6E 415' : i === 3 ? 'UK 811' : `${airline.code} ${300 + i * 7}`;
+        const hour = 6 + Math.floor(i / 3.2), min = (i * 15) % 60, schedDep = `${pad(hour)}:${pad(min)}`, arrHour = (hour + 2) % 24, schedArr = `${pad(arrHour)}:${pad(min)}`;
+        let status = 'On Time', delayMins = 0, reason = 'Normal Operations', progress = i === 0 ? 35 : 22 + (i % 7) * 11, phase = 'Taxiing';
+        if (heavyRainMode) {
+          if (i < 15) { status = 'Delayed'; delayMins = 45 + (i % 5) * 20; reason = i % 2 === 0 ? 'Heavy Rainfall' : 'Air Traffic Congestion'; progress = 28; phase = 'Ground Hold'; }
+          else if (i < 18) { status = 'Cancelled'; reason = 'Runway Flood Risk'; progress = 0; phase = 'Cancelled'; }
+          else if (i >= 42) { status = 'Departed'; progress = 72; phase = 'En Route'; } else if (i >= 36) { status = 'Arrived'; progress = 100; phase = 'At Gate'; } else if (i >= 32) { status = 'Boarding'; progress = 48; phase = 'Boarding'; }
+        } else {
+          if (i >= 1 && i < 10) { status = 'Delayed'; delayMins = 35 + (i % 4) * 20; reason = i % 3 === 0 ? 'Heavy Rainfall' : i % 3 === 1 ? 'Runway Maintenance' : 'Strong Winds'; progress = 32; phase = 'Ground Hold'; }
+          else if (i >= 10 && i < 14) { status = 'Cancelled'; reason = 'Aircraft Maintenance Delays'; progress = 0; phase = 'Cancelled'; }
+          else if (i >= 44) { status = 'Departed'; progress = 76; phase = 'En Route'; } else if (i >= 39) { status = 'Arrived'; progress = 100; phase = 'At Gate'; } else if (i >= 35) { status = 'Boarding'; progress = 52; phase = 'Boarding'; }
+        }
+        const estM = hour * 60 + min + delayMins, gateObj = gates[i % gates.length];
+        if (i < 6 && status !== 'Cancelled') { gateObj.assignedFlight = flightNumber; gateObj.status = 'Occupied'; }
+        flights.push({ id: `FL-${1000 + i}`, flightNumber, airline: i === 0 ? 'Aero Nexus Air' : airline.name, source: i === 0 ? 'HYD' : i % 2 === 0 ? 'HYD' : CITIES[(i + 1) % CITIES.length], destination: i === 0 ? 'SIN' : i % 2 === 0 ? CITIES[(i + 2) % CITIES.length] : 'HYD', scheduledDeparture: schedDep, estimatedDeparture: status === 'Cancelled' ? '--:--' : `${pad(Math.floor(estM / 60) % 24)}:${pad(estM % 60)}`, scheduledArrival: schedArr, gate: gateObj.gateNumber, terminal: gateObj.terminal, passengerCount: i === 0 ? 156 : i < 14 ? 105 : 135 + (i % 6) * 15, status, delayDuration: delayMins, disruptionReason: reason, routeProgress: progress, phase });
+      }
+      const disruptions = [
+        { id: 'DSP-01', category: 'Heavy Rainfall', severity: 'Critical', affectedFlightsCount: heavyRainMode ? 15 : 12, affectedPax: 920, location: 'Runway 09R/27L & Apron', detectedAt: '2h ago', status: 'Active', description: 'Precipitation > 42mm/hr reducing braking action and slowing turnarounds.' },
+        { id: 'DSP-02', category: 'Runway Maintenance', severity: 'High', affectedFlightsCount: 5, affectedPax: 460, location: 'Runway 09L', detectedAt: '3h ago', status: 'Active', description: 'Emergency surface lighting inspection.' },
+        { id: 'DSP-03', category: 'Strong Winds', severity: 'Moderate', affectedFlightsCount: 3, affectedPax: 310, location: 'Approach Corridor West', detectedAt: '4h ago', status: 'Active', description: 'Crosswind gusts reaching 28 knots.' },
+        { id: 'DSP-04', category: 'Gate Unavailability', severity: 'High', affectedFlightsCount: 3, affectedPax: 540, location: 'Terminal 3 Gates C3-C6', detectedAt: '1h ago', status: 'Active', description: 'Jetbridge hydraulic sensor fault.' },
+        { id: 'DSP-05', category: 'Baggage Handling Delays', severity: 'Moderate', affectedFlightsCount: 4, affectedPax: 420, location: 'T2 Carousel 4', detectedAt: '2h ago', status: 'Monitoring', description: 'Conveyor motor reset causing 25m lag.' },
+        { id: 'DSP-06', category: 'Dense Fog', severity: 'Low', affectedFlightsCount: 2, affectedPax: 180, location: 'Northern Sector', detectedAt: '6h ago', status: 'Resolved', description: 'Early morning mist cleared above 1500m RVR.' }
+      ];
+      const fNames = ['Aarav', 'Diya', 'Rohan', 'Sneha', 'Vikram', 'Ananya', 'Karthik', 'Meera', 'Arjun', 'Priya'], lNames = ['Sharma', 'Reddy', 'Patel', 'Nair', 'Iyer', 'Verma', 'Rao', 'Gupta'];
+      const passengers = Array.from({ length: 180 }, (_, i) => { const fl = flights[i % flights.length]; return { id: `PAX-${1001 + i}`, name: `${fNames[i % fNames.length]} ${lNames[(i * 3) % lNames.length]}`, flightNumber: fl.flightNumber, destination: fl.destination, travelStatus: fl.status === 'Cancelled' ? 'Disrupted - Rebooking' : fl.status === 'Delayed' ? 'Delayed Waiting' : 'Confirmed', delayDuration: fl.delayDuration, notificationStatus: fl.status === 'On Time' ? 'Checked In' : 'Pending Alert' }; });
+      const resTypes = ['Ground Staff', 'Baggage Handling Team', 'Passenger Assistance Team', 'Maintenance Team', 'Fuel & Ground Vehicle', 'Airport Gate Crew'];
+      const resources = Array.from({ length: 24 }, (_, i) => { const total = 10 + (i % 4) * 4, assigned = Math.min(total, 5 + (i % 6) * 2); return { id: `RES-${201 + i}`, name: `${resTypes[i % resTypes.length]} #${Math.floor(i / 6) + 1}`, category: resTypes[i % resTypes.length], terminal: `Terminal ${(i % 3) + 1}`, totalUnits: total, assignedUnits: assigned, status: assigned / total > 0.85 ? 'Shortage Alert' : assigned / total > 0.65 ? 'High Load' : 'Available' }; });
+      const weatherRecords = Array.from({ length: 16 }, (_, i) => { const rain = i >= 5 && i <= 10 ? 30 + (i % 4) * 5 : 4 + (i % 3) * 2; return { id: `WX-${i + 1}`, time: `${pad((i + 5) % 24)}:00`, temp: 25 + (i % 5), humidity: rain > 20 ? 92 : 68, rainfall: rain, windSpeed: rain > 20 ? 18 + (i % 6) : 10 + (i % 4), visibility: rain > 20 ? 6 : 10, condition: rain > 25 ? 'Heavy Rain' : rain > 10 ? 'Light Showers' : 'Clear', thunderProb: rain > 25 ? 78 : 22 }; });
+      const recoveryPlans = [
+        { id: 'RP-101', title: 'Heavy Rainfall T2 Gate Reallocation & Slot Recovery', disruptionType: 'Heavy Rainfall', priority: 'Critical', status: 'Pending Approval', createdAt: '15 mins ago', summary: 'Airport experiencing heavy rainfall (42mm/hr). Recommend shifting delayed arrivals to Terminal 2 standby gates (B5–B7).', steps: ['Shift AI 302, 6E 415, and UK 811 arrivals to covered Terminal 2 gates B5–B7.', 'Deploy 2 reserve ground turnaround crews to Terminal 2 Apron.', 'Stagger departure pushbacks by 10-minute intervals.', 'Send multilingual gate updates to affected passengers.'], alternativeGate: 'B5, B6, B7 (Terminal 2)', estRecoveryTime: '95 mins', estPaxWait: '28 mins', limitations: 'Advisory only — requires Airport Manager authorization.', approvedBy: null },
+        { id: 'RP-102', title: 'Runway 09L Maintenance Single-Runway Sequencing', disruptionType: 'Runway Maintenance', priority: 'High', status: 'Approved', createdAt: '2 hours ago', summary: 'Sequence departures and arrivals onto Runway 09R/27L using alternating slot optimization.', steps: ['Prioritize widebodies on Runway 09R.', 'Maintain 150s separation.', 'Coordinate Follow-Me escort.'], alternativeGate: 'A6 (Terminal 1)', estRecoveryTime: '60 mins', estPaxWait: '20 mins', limitations: 'Maximum 28 movements/hour cap.', approvedBy: 'Akash Borra (Airport Manager)' }
+      ];
+      const alerts = [
+        { id: 'ALT-1', category: 'Weather Alerts', severity: 'Critical', title: 'Heavy Rainfall & Wet Runway Advisory', message: 'Rainfall intensity at 42mm/hr. Delay probability 78%.', time: '10m ago', read: false, resolved: false },
+        { id: 'ALT-2', category: 'Flight Delay Alerts', severity: 'High', title: 'Flight AI 302 Delayed (+55 mins)', message: 'Inbound weather hold affecting Turnaround at Gate A2.', time: '18m ago', read: false, resolved: false },
+        { id: 'ALT-3', category: 'Gate Conflict Alerts', severity: 'High', title: 'Terminal 3 Gate C4 Hydraulic Fault', message: 'Reassign incoming narrowbody flight to Gate B6.', time: '32m ago', read: false, resolved: false },
+        { id: 'ALT-4', category: 'Recovery Plan Alerts', severity: 'Moderate', title: 'AI Recovery Plan RP-101 Ready for Approval', message: 'Gemini AI generated 4-step plan for Heavy Rainfall.', time: '15m ago', read: true, resolved: false }
+      ];
+      const incidentLedger = [{ id: 'INC-901', time: '16:15', flight: 'AI 302', disruption: 'Heavy Rainfall', action: 'Reallocated to T2 Covered Gate', status: 'Monitoring' }, { id: 'INC-902', time: '14:40', flight: 'SG 328', disruption: 'Runway Maintenance', action: 'RP-102 Approved by Manager', status: 'Recovered' }];
+      return { flights, gates, disruptions, passengers, resources, weatherRecords, recoveryPlans, alerts, incidentLedger };
+    };
+
+    const DEMO_USERS = [
+      { id: 1, name: 'Akash Borra', email: 'akash.manager@aeronexus.ai', phone: '+91 98480 11223', role: 'Airport Manager', status: 'Active' },
+      { id: 2, name: 'Dr. Kavitha Rao', email: 'admin@aeronexus.ai', phone: '+91 98480 99887', role: 'Super Admin', status: 'Active' },
+      { id: 3, name: 'Rajesh Khanna', email: 'ops@airindia-demo.ai', phone: '+91 98111 22334', role: 'Airline Manager', status: 'Active' },
+      { id: 4, name: 'Suresh Babu', email: 'ramp@aeronexus.ai', phone: '+91 90000 55443', role: 'Ground Staff', status: 'Active' },
+      { id: 5, name: 'Ananya Sharma', email: 'ananya.pax@mail.com', phone: '+91 91234 56789', role: 'Passenger', status: 'Active' }
+    ];
+
+    function App() {
+      const [darkMode, setDarkMode] = useState(true), [user, setUser] = useState(DEMO_USERS[0]), [authView, setAuthView] = useState('app'), [activePage, setActivePage] = useState('dashboard'), [sidebarOpen, setSidebarOpen] = useState(false), [logoutModalOpen, setLogoutModalOpen] = useState(false);
+      const initial = useMemo(() => createInitialData(false), []);
+      const [flights, setFlights] = useState(initial.flights), [gates, setGates] = useState(initial.gates), [disruptions, setDisruptions] = useState(initial.disruptions), [passengers, setPassengers] = useState(initial.passengers);
+      const [resources, setResources] = useState(initial.resources), [weatherRecords, setWeatherRecords] = useState(initial.weatherRecords), [recoveryPlans, setRecoveryPlans] = useState(initial.recoveryPlans), [alerts, setAlerts] = useState(initial.alerts), [incidentLedger, setIncidentLedger] = useState(initial.incidentLedger);
+      const [usersList, setUsersList] = useState(DEMO_USERS);
+      const [activityLogs, setActivityLogs] = useState([{ id: 1, time: '18:45', actor: 'AI Engine', action: 'Detected Heavy Rainfall disruption impacting 12 flights' }, { id: 2, time: '18:48', actor: 'Gemini AI', action: 'Generated Recovery Plan RP-101 awaiting manager approval' }]);
+      const [vy102Sim, setVy102Sim] = useState({ running: false, step: 0, active: false, log: [] });
+      const [settings, setSettings] = useState({ language: 'English', aiModel: 'gemini-2.5-flash', geminiApiKey: '', animationsEnabled: true, liveWeatherMode: false });
+      const [toast, setToast] = useState(null), [globalSearch, setGlobalSearch] = useState(''), [floatingChatOpen, setFloatingChatOpen] = useState(false);
+      const notify = (msg, type = 'success') => { setToast({ msg, type }); setTimeout(() => setToast(null), 3500); };
+      const logActivity = (action) => { const now = new Date(); setActivityLogs(prev => [{ id: Date.now() + Math.random(), time: `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`, actor: user?.name || 'System', action }, ...prev.slice(0, 29)]); };
+      useEffect(() => { document.documentElement.classList.toggle('dark', darkMode); }, [darkMode]);
+      useEffect(() => { document.documentElement.classList.toggle('reduce-motion', !settings.animationsEnabled); }, [settings.animationsEnabled]);
+
+      const stats = useMemo(() => {
+        const total = flights.length, delayed = flights.filter(f => f.status === 'Delayed').length, cancelled = flights.filter(f => f.status === 'Cancelled').length, departed = flights.filter(f => f.status === 'Departed').length, arrived = flights.filter(f => f.status === 'Arrived').length, onTime = total - delayed - cancelled;
+        const activeDis = disruptions.filter(d => d.status === 'Active').length, availGates = gates.filter(g => g.status === 'Available').length, occGates = gates.filter(g => g.status === 'Occupied').length;
+        const affectedPax = flights.filter(f => f.status === 'Delayed' || f.status === 'Cancelled').reduce((s, f) => s + f.passengerCount, 0), delayedList = flights.filter(f => f.delayDuration > 0);
+        const avgDelay = delayedList.length ? Math.round(delayedList.reduce((s, f) => s + f.delayDuration, 0) / delayedList.length) : 0, approvedCount = recoveryPlans.filter(r => r.status === 'Approved').length;
+        return { total, onTime, delayed, cancelled, departed, arrived, activeDis, availGates, occGates, totalGates: gates.length, affectedPax, avgDelay, recoveryRate: recoveryPlans.length ? Math.min(98, Math.round((approvedCount / recoveryPlans.length) * 100) + 38) : 88 };
+      }, [flights, gates, disruptions, recoveryPlans]);
+
+      const canApproveOps = user && (user.role === 'Super Admin' || user.role === 'Airport Manager');
+      const activeWeatherCond = useMemo(() => {
+        const wx = weatherRecords[7] || weatherRecords[0];
+        if (disruptions.some(d => d.category.includes('Fog') && d.status === 'Active') || wx.condition.toLowerCase().includes('fog')) return 'fog';
+        return wx.condition.toLowerCase().includes('rain') ? 'rain' : 'clear';
+      }, [weatherRecords, disruptions]);
+
+      const loadDemoScenario = (heavyRain) => {
+        const d = createInitialData(heavyRain);
+        setFlights(d.flights); setGates(d.gates); setDisruptions(d.disruptions); setPassengers(d.passengers); setResources(d.resources); setWeatherRecords(d.weatherRecords); setRecoveryPlans(d.recoveryPlans); setAlerts(d.alerts); setIncidentLedger(d.incidentLedger);
+        setVy102Sim({ running: false, step: 0, active: false, log: [] });
+        notify(heavyRain ? 'Heavy Rainfall Demo Scenario Activated!' : 'Standard Demonstration Dataset Restored.');
+      };
+
+      const runVY102FogSimulation = () => {
+        if (vy102Sim.running) return;
+        setVy102Sim({ running: true, step: 1, active: false, log: ['Initializing VY 102 Heavy Fog telemetry...'] });
+        const dly = settings.animationsEnabled ? 380 : 40;
+        setTimeout(() => {
+          setFlights(prev => prev.map(f => { if (f.flightNumber !== 'VY 102') return f; const [hh, mm] = f.scheduledDeparture.split(':').map(Number), tM = hh * 60 + mm + 30; return { ...f, status: 'Delayed', delayDuration: 30, phase: 'Ground Hold', estimatedDeparture: `${String(Math.floor(tM / 60) % 24).padStart(2, '0')}:${String(tM % 60).padStart(2, '0')}`, disruptionReason: 'Heavy Fog (RVR 350m)' }; }));
+          setWeatherRecords(prev => prev.map((w, idx) => idx === 7 ? { ...w, condition: 'Heavy Fog', visibility: 1, windSpeed: 12, thunderProb: 82 } : w));
+          setVy102Sim(s => ({ ...s, step: 2, log: [...s.log, 'VY 102 delayed +30 mins (Heavy Fog, Vis 1km).'] }));
+        }, dly);
+        setTimeout(() => {
+          const fogDis = { id: 'DSP-VY102', category: 'Heavy Fog', severity: 'High', affectedFlightsCount: 1, affectedPax: 156, location: 'Runway 09R & T1 Approach', detectedAt: 'Just now', status: 'Active', description: 'Dense advection fog (RVR 350m) delaying VY 102 by 30m.' };
+          setDisruptions(prev => [fogDis, ...prev.filter(d => d.id !== 'DSP-VY102')]);
+          setAlerts(prev => [{ id: 'ALT-VY102', category: 'Flight Delay Alerts', severity: 'High', title: 'VY 102 Delayed +30 mins — Heavy Fog', message: 'AI detected Heavy Fog impacting VY 102 (156 pax). Gate B5 reserved.', time: 'Just now', read: false, resolved: false }, ...prev.filter(a => a.id !== 'ALT-VY102')]);
+          setVy102Sim(s => ({ ...s, step: 3, log: [...s.log, 'Disruption Detection & Alert Centre notified.'] }));
+        }, dly * 2);
+        setTimeout(() => {
+          setGates(prev => prev.map(g => g.gateNumber === 'B5' ? { ...g, status: 'Reserved', assignedFlight: 'VY 102 (Alt)' } : g));
+          const vyPlan = { id: 'RP-VY102', title: 'VY 102 Heavy Fog Recovery & Gate B5 Reallocation', disruptionType: 'Heavy Fog', priority: 'High', status: 'Pending Approval', createdAt: 'Just now', summary: 'Flight VY 102 delayed 30m due to heavy fog (visibility 1km). Reserve Gate B5 & deploy fog guidance.', steps: ['Reserve Gate B5 (T2) with CAT-III access for VY 102.', 'Assign Follow-Me Fog Vehicle & Crew.', 'Send multilingual pax updates.'], alternativeGate: 'B5 (Terminal 2 — Reserved)', estRecoveryTime: '35 mins', estPaxWait: '30 mins', limitations: 'Advisory only — requires Airport Manager approval.', approvedBy: null };
+          setRecoveryPlans(prev => [vyPlan, ...prev.filter(p => p.id !== 'RP-VY102')]);
+          setVy102Sim(s => ({ ...s, step: 4, log: [...s.log, 'Gate B5 Reserved & AI Plan RP-VY102 created.'] }));
+        }, dly * 3);
+        setTimeout(() => {
+          setPassengers(prev => prev.map(p => p.flightNumber === 'VY 102' ? { ...p, travelStatus: 'Delayed Waiting', delayDuration: 30, notificationStatus: 'Prepared' } : p));
+          setVy102Sim(s => ({ running: false, step: 5, active: true, log: [...s.log, 'All modules & Strength Within synced!'] }));
+          logActivity('Executed VY 102 Heavy Fog Simulation'); notify('VY 102 Heavy Fog Simulation Complete!');
+        }, dly * 4);
+      };
+
+      const unreadAlertsCount = alerts.filter(a => !a.read).length;
+      const [loginForm, setLoginForm] = useState({ email: 'akash.manager@aeronexus.ai', password: 'Password@123', showPass: false }), [regForm, setRegForm] = useState({ name: '', email: '', password: '', confirm: '', role: 'Airport Manager' });
+      const handleLogin = (e) => { e.preventDefault(); if (!loginForm.email.includes('@') || loginForm.password.length < 6) { notify('Invalid login.', 'error'); return; } const m = usersList.find(u => u.email.toLowerCase() === loginForm.email.toLowerCase()) || DEMO_USERS[0]; setUser(m); setAuthView('app'); setActivePage('dashboard'); notify(`Welcome, ${m.name}`); };
+      const handleRegister = (e) => { e.preventDefault(); if (!regForm.name || !regForm.email.includes('@') || regForm.password.length < 6 || regForm.password !== regForm.confirm) { notify('Invalid fields.', 'error'); return; } const nu = { id: Date.now(), name: regForm.name, email: regForm.email, role: regForm.role, status: 'Active' }; setUsersList(p => [nu, ...p]); setUser(nu); setAuthView('app'); setActivePage('dashboard'); notify(`Created ${nu.name}`); };
+      const confirmLogout = () => { setLogoutModalOpen(false); setUser(null); setAuthView('login'); notify('Session terminated.'); };
+
+      const returnToSkyElite = () => {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage('close-flight-tracking', '*');
+        }
+      };
+
+      if (authView === 'landing') {
+        return (
+          <div className="min-h-screen relative text-white flex flex-col overflow-x-hidden">
+            <PhotorealisticBackdrop sectionKey="home" weatherMode={activeWeatherCond} animationsEnabled={settings.animationsEnabled} />
+            <nav className="relative z-20 max-w-7xl mx-auto w-full px-6 py-4 flex items-center justify-between"><AeroNexusLogo size="lg" /><div className="flex items-center gap-3">{window.parent !== window && <button onClick={returnToSkyElite} className="btn-smooth px-4 py-2 rounded-lg text-sm font-medium border border-white/30 bg-navy-900/70">← SkyElite</button>}<button onClick={() => setAuthView('login')} className="btn-smooth px-4 py-2 rounded-lg text-sm font-medium border border-sky-400/40 bg-navy-900/60">Login</button><button onClick={() => setAuthView('register')} className="btn-smooth px-4 py-2 rounded-lg text-sm font-medium bg-sky-500">Register</button><button onClick={() => { if (!user) setUser(DEMO_USERS[0]); setAuthView('app'); setActivePage('dashboard'); }} className="btn-smooth px-4 py-2 rounded-lg text-sm font-semibold bg-purple-600">Operations Centre</button></div></nav>
+            <section className="relative z-10 flex-1 flex items-center max-w-7xl mx-auto w-full px-6 py-10">
+              <div className="grid lg:grid-cols-12 gap-8 items-center w-full">
+                <div className="lg:col-span-7 space-y-5 animate-enter">
+                  <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-200 text-xs font-semibold"><Icon name="sparkles" className="w-4 h-4" /> International Airport Operations & Safety Intelligence (Simulated)</span>
+                  <h1 className="text-4xl lg:text-6xl font-extrabold">Aero <span className="text-sky-400">Nexus</span></h1>
+                  <p className="text-xl font-medium text-sky-100">“Predict Disruptions. Optimize Operations. Restore Flight Flow.”</p>
+                  <div className="flex flex-wrap gap-3 pt-2">
+                    <button onClick={() => { if (!user) setUser(DEMO_USERS[0]); setAuthView('app'); setActivePage('dashboard'); }} className="btn-smooth px-6 py-3 rounded-xl bg-sky-500 font-semibold flex items-center gap-2"><Icon name="dashboard" className="w-5 h-5" /> Command Dashboard</button>
+                    <button onClick={() => { if (!user) setUser(DEMO_USERS[0]); setAuthView('app'); setActivePage('strengthwithin'); }} className="btn-smooth px-6 py-3 rounded-xl bg-indigo-600 font-semibold flex items-center gap-2"><Icon name="shield" className="w-5 h-5" /> Strength Within</button>
+                    <button onClick={() => { if (!user) setUser(DEMO_USERS[0]); setAuthView('app'); setActivePage('dashboard'); runVY102FogSimulation(); }} className="btn-smooth px-6 py-3 rounded-xl border border-amber-400/60 bg-navy-950/60 text-amber-300 font-semibold">Run VY 102 Fog Simulation</button>
+                  </div>
+                </div>
+                <div className="lg:col-span-5 glass-dark rounded-2xl p-5 space-y-4">
+                  <div className="relative h-48 rounded-xl overflow-hidden"><img src={SECTION_BACKGROUNDS.home.secondaryUrl} onError={e => { e.target.src = FALLBACK_IMG; }} alt="Terminal Apron" className={`w-full h-full object-cover ${settings.animationsEnabled ? 'bg-kenburns' : ''}`} /><div className="absolute inset-0 bg-gradient-to-t from-navy-950/90 to-transparent flex items-end p-4"><div className="text-xl font-bold"><AnimatedNumber value={stats.total} /> Flights • {stats.availGates}/{stats.totalGates} Gates Ready</div></div></div>
+                  <div className="grid grid-cols-3 gap-3 text-center"><div className="p-3 rounded-xl bg-navy-950/75"><div className="text-xl font-bold text-emerald-400"><AnimatedNumber value={stats.onTime} /></div><div className="text-[11px]">On-Time</div></div><div className="p-3 rounded-xl bg-navy-950/75"><div className="text-xl font-bold text-amber-400"><AnimatedNumber value={stats.delayed} /></div><div className="text-[11px]">Delayed</div></div><div className="p-3 rounded-xl bg-navy-950/75"><div className="text-xl font-bold text-rose-400"><AnimatedNumber value={stats.cancelled} /></div><div className="text-[11px]">Cancelled</div></div></div>
+                </div>
+              </div>
+            </section>
+          </div>
+        );
+      }
+
+      if (authView === 'login' || authView === 'register') {
+        return (
+          <div className="min-h-screen relative flex items-center justify-center p-4 text-white">
+            <PhotorealisticBackdrop sectionKey="auth" weatherMode="clear" animationsEnabled={settings.animationsEnabled} />
+            <div className="relative z-10 w-full max-w-md glass-dark rounded-2xl p-7 shadow-2xl animate-enter">
+              <div className="flex justify-between items-center mb-6"><AeroNexusLogo /><button onClick={() => setAuthView('landing')} className="text-xs text-sky-300 hover:underline">← Home</button></div>
+              {authView === 'login' ? (
+                <form onSubmit={handleLogin} className="space-y-4">
+                  <h2 className="text-xl font-bold">Control Centre Sign In</h2>
+                  <input type="email" required value={loginForm.email} onChange={e => setLoginForm({ ...loginForm, email: e.target.value })} className="w-full px-3 py-2.5 rounded-xl bg-navy-950/90 border border-slate-700 text-sm" />
+                  <div className="relative"><input type={loginForm.showPass ? 'text' : 'password'} required value={loginForm.password} onChange={e => setLoginForm({ ...loginForm, password: e.target.value })} className="w-full px-3 py-2.5 rounded-xl bg-navy-950/90 border border-slate-700 text-sm pr-10" /><button type="button" onClick={() => setLoginForm({ ...loginForm, showPass: !loginForm.showPass })} className="absolute right-3 top-2.5 text-slate-400"><Icon name="eye" className="w-4 h-4" /></button></div>
+                  <button type="submit" className="btn-smooth w-full py-2.5 rounded-xl bg-sky-500 font-semibold text-sm">Sign In</button>
+                  <button type="button" onClick={() => setAuthView('register')} className="w-full text-xs text-purple-300 hover:underline">Create account</button>
+                  <div className="pt-3 border-t border-slate-700 flex flex-wrap gap-1.5">{usersList.map(u => <button key={u.id} type="button" onClick={() => { setUser(u); setAuthView('app'); setActivePage('dashboard'); notify(`Signed in as ${u.role}`); }} className="btn-smooth px-2 py-1 rounded-lg bg-navy-950 border border-slate-700 text-[11px]">{u.role}</button>)}</div>
+                </form>
+              ) : (
+                <form onSubmit={handleRegister} className="space-y-3">
+                  <h2 className="text-xl font-bold">Register Account</h2>
+                  <input placeholder="Full Name" required value={regForm.name} onChange={e => setRegForm({ ...regForm, name: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-navy-950/90 border border-slate-700 text-sm" />
+                  <input type="email" placeholder="Email" required value={regForm.email} onChange={e => setRegForm({ ...regForm, email: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-navy-950/90 border border-slate-700 text-sm" />
+                  <select value={regForm.role} onChange={e => setRegForm({ ...regForm, role: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-navy-950/90 border border-slate-700 text-sm"><option>Super Admin</option><option>Airport Manager</option><option>Airline Manager</option><option>Ground Staff</option><option>Passenger</option></select>
+                  <div className="grid grid-cols-2 gap-2"><input type="password" placeholder="Password" required value={regForm.password} onChange={e => setRegForm({ ...regForm, password: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-navy-950/90 border border-slate-700 text-sm" /><input type="password" placeholder="Confirm" required value={regForm.confirm} onChange={e => setRegForm({ ...regForm, confirm: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-navy-950/90 border border-slate-700 text-sm" /></div>
+                  <button type="submit" className="btn-smooth w-full py-2.5 rounded-xl bg-purple-600 font-semibold text-sm">Register & Enter</button>
+                  <button type="button" onClick={() => setAuthView('login')} className="w-full text-xs text-sky-400 hover:underline">Back to Login</button>
+                </form>
+              )}
+            </div>
+          </div>
+        );
+      }
+
+      const SIDEBAR_ITEMS = [
+        { id: 'home', label: 'Home', icon: 'home' }, { id: 'dashboard', label: 'Dashboard', icon: 'dashboard' }, { id: 'flights', label: 'Flight Management', icon: 'plane' },
+        { id: 'disruptions', label: 'Disruption Detection', icon: 'alert' }, { id: 'recovery', label: 'AI Recovery Planner', icon: 'sparkles' }, { id: 'simulator', label: 'What-If Simulator', icon: 'sliders' },
+        { id: 'gates', label: 'Smart Gate Allocation', icon: 'gate' }, { id: 'weather', label: 'Weather Monitoring', icon: 'cloud' }, { id: 'prediction', label: 'Delay Prediction', icon: 'clock' },
+        { id: 'digital_twin', label: 'Digital Twin Airport', icon: 'map' }, { id: 'passengers', label: 'Passenger Management', icon: 'users' }, { id: 'resources', label: 'Resource Management', icon: 'box' },
+        { id: 'chatbot', label: 'AI Chatbot', icon: 'chat' }, { id: 'alerts', label: 'Alert Centre', icon: 'bell', badge: unreadAlertsCount }, { id: 'decision', label: 'Decision Support', icon: 'scale' },
+        { id: 'reports', label: 'Reports & Analytics', icon: 'chart' }, { id: 'admin', label: 'Admin Management', icon: 'shield' }, { id: 'settings', label: 'Settings', icon: 'cog' },
+        { id: 'strengthwithin', label: 'Strength Within', icon: 'sparkles' },
+        { id: 'logout', label: 'Logout', icon: 'logout' }
+      ];
+
+      const handleMenuClick = (id) => { setSidebarOpen(false); if (id === 'home') { setAuthView('landing'); return; } if (id === 'logout') { setLogoutModalOpen(true); return; } setActivePage(id); };
+      const chartAnimDur = settings.animationsEnabled ? 450 : 0;
+      const backdropWeather = (activePage === 'disruptions' || activePage === 'weather') ? (activeWeatherCond === 'clear' ? 'rain' : activeWeatherCond) : (activeWeatherCond === 'fog' ? 'fog' : 'clear');
+
+      return (
+        <div className="min-h-screen flex relative">
+          <PhotorealisticBackdrop sectionKey={activePage} weatherMode={backdropWeather} animationsEnabled={settings.animationsEnabled} darkOverlay={darkMode} />
+          {sidebarOpen && <div onClick={() => setSidebarOpen(false)} className="fixed inset-0 bg-black/60 z-30 lg:hidden" />}
+          <aside className={`fixed lg:sticky top-0 left-0 z-40 h-screen w-64 bg-navy-950/92 backdrop-blur-xl text-slate-200 flex flex-col border-r border-sky-400/15 transition-transform duration-300 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}>
+            <div className="p-4 border-b border-slate-800/80 flex items-center justify-between"><AeroNexusLogo /><button onClick={() => setSidebarOpen(false)} className="lg:hidden text-slate-400"><Icon name="x" /></button></div>
+            <nav className="flex-1 overflow-y-auto px-3 py-3 space-y-0.5">
+              {SIDEBAR_ITEMS.map(item => (
+                <button key={item.id} onClick={() => handleMenuClick(item.id)} className={`btn-smooth w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium ${activePage === item.id ? 'bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow-md shadow-sky-500/25' : item.id === 'logout' ? 'text-rose-300 hover:bg-rose-500/10 mt-2' : 'text-slate-300 hover:bg-navy-800/80 hover:text-white'}`}>
+                  <span className="flex items-center gap-2.5"><Icon name={item.icon} className="w-4 h-4 shrink-0" /><span>{item.label}</span></span>
+                  {item.badge > 0 && <span className="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-rose-500 text-white">{item.badge}</span>}
+                </button>
+              ))}
+            </nav>
+            <div className="p-3 border-t border-slate-800/80 text-[10px] text-slate-400 truncate">Scene: <span className="text-sky-300">{SECTION_BACKGROUNDS[activePage]?.caption}</span></div>
+          </aside>
+
+          <div className="flex-1 flex flex-col min-w-0 relative z-10">
+            <header className="sticky top-0 z-20 h-16 bg-white/85 dark:bg-navy-950/82 backdrop-blur-xl border-b border-slate-200/70 dark:border-sky-400/15 px-4 lg:px-6 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 flex-1 max-w-xl">
+                <button onClick={() => setSidebarOpen(true)} className="lg:hidden p-2 rounded-lg hover:bg-slate-200/50 dark:hover:bg-navy-800"><Icon name="menu" /></button>
+                <div className="relative flex-1"><Icon name="search" className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" /><input value={globalSearch} onChange={e => setGlobalSearch(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && globalSearch.trim()) setActivePage('flights'); }} placeholder="Search flights (e.g. VY 102), gates, or alerts..." className="w-full pl-9 pr-4 py-2 text-xs rounded-xl bg-slate-100/90 dark:bg-navy-900/90 border border-slate-300/60 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500" /></div>
+              </div>
+              <div className="flex items-center gap-2">
+                {window.parent !== window && <button onClick={returnToSkyElite} className="btn-smooth px-2.5 py-1.5 rounded-xl bg-slate-200/80 dark:bg-navy-800 text-xs font-semibold border border-slate-400/30 hover:border-sky-400">← SkyElite</button>}
+                <span className="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-500/15 text-sky-600 dark:text-sky-300 text-[10px] font-bold border border-sky-500/30">● SIMULATED OPS DATA</span>
+                <button onClick={runVY102FogSimulation} disabled={vy102Sim.running} className="btn-smooth px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 text-white text-xs font-semibold shadow-sm">{vy102Sim.running ? 'Simulating VY 102...' : 'VY 102 Fog Demo'}</button>
+                <button onClick={() => loadDemoScenario(true)} className="btn-smooth hidden md:flex items-center px-2.5 py-1.5 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/30 text-xs font-semibold">Rain Demo</button>
+                <button onClick={() => setDarkMode(!darkMode)} className="btn-smooth p-2 rounded-xl bg-slate-200/70 dark:bg-navy-800"><Icon name={darkMode ? 'sun' : 'moon'} className="w-4 h-4 text-sky-500" /></button>
+                <button onClick={() => setActivePage('alerts')} className="btn-smooth relative p-2 rounded-xl bg-slate-200/70 dark:bg-navy-800"><Icon name="bell" className="w-4 h-4" />{unreadAlertsCount > 0 && <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-rose-500" />}</button>
+                {user && <div className="flex items-center gap-2 pl-2 border-l border-slate-300/40 dark:border-slate-700"><div className="w-8 h-8 rounded-full bg-gradient-to-br from-sky-500 to-blue-700 text-white flex items-center justify-center text-xs font-bold">{user.name.split(' ').map(n => n[0]).join('').slice(0, 2)}</div><div className="hidden sm:block leading-tight"><div className="text-xs font-semibold">{user.name}</div><div className="text-[10px] text-slate-500 dark:text-sky-300">{user.role}</div></div></div>}
+              </div>
+            </header>
+
+            {(vy102Sim.running || vy102Sim.active) && (
+              <div className="mx-4 lg:mx-6 mt-4 p-3.5 rounded-2xl glass-dark text-white shadow-lg animate-enter">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-xs font-bold"><span className={`w-2.5 h-2.5 rounded-full ${vy102Sim.running ? 'bg-amber-400 animate-pulse' : 'bg-emerald-400'}`} /><span>VY 102 Heavy Fog Simulation ({vy102Sim.step}/5)</span></div>
+                  <div className="flex flex-wrap gap-1.5 text-[11px]">{[['flights', 'Flights'], ['alerts', 'Alerts'], ['recovery', 'Recovery'], ['gates', 'Gates'], ['digital_twin', '3D Twin'], ['strengthwithin', 'Strength Within']].map(([pg, lbl]) => <button key={pg} onClick={() => setActivePage(pg)} className="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20">{lbl}</button>)}<button onClick={() => setVy102Sim(s => ({ ...s, active: false }))} className="px-2 py-0.5 rounded bg-rose-500/30">Hide</button></div>
+                </div>
+                <div className="mt-2 grid sm:grid-cols-2 lg:grid-cols-4 gap-1.5 text-[11px] text-sky-200">{vy102Sim.log.slice(-4).map((line, i) => <div key={i} className="truncate">{line}</div>)}</div>
+              </div>
+            )}
+
+            <main key={activePage} className="flex-1 p-4 lg:p-6 space-y-6 animate-enter">
+              {activePage === 'dashboard' && <DashboardPage stats={stats} flights={flights} disruptions={disruptions} weatherRecords={weatherRecords} recoveryPlans={recoveryPlans} setActivePage={setActivePage} darkMode={darkMode} chartAnimDur={chartAnimDur} />}
+              {activePage === 'flights' && <FlightManagementPage flights={flights} setFlights={setFlights} gates={gates} globalSearch={globalSearch} notify={notify} logActivity={logActivity} />}
+              {activePage === 'disruptions' && <DisruptionDetectionPage disruptions={disruptions} setDisruptions={setDisruptions} setAlerts={setAlerts} setActivePage={setActivePage} notify={notify} logActivity={logActivity} />}
+              {activePage === 'recovery' && <RecoveryPlannerPage recoveryPlans={recoveryPlans} setRecoveryPlans={setRecoveryPlans} gates={gates} canApproveOps={canApproveOps} user={user} settings={settings} notify={notify} logActivity={logActivity} />}
+              {activePage === 'simulator' && <WhatIfSimulatorPage darkMode={darkMode} chartAnimDur={chartAnimDur} notify={notify} logActivity={logActivity} />}
+              {activePage === 'gates' && <SmartGatePage gates={gates} setGates={setGates} flights={flights} setFlights={setFlights} canApproveOps={canApproveOps} notify={notify} logActivity={logActivity} />}
+              {activePage === 'weather' && <WeatherMonitoringPage weatherRecords={weatherRecords} setWeatherRecords={setWeatherRecords} settings={settings} setSettings={setSettings} darkMode={darkMode} chartAnimDur={chartAnimDur} notify={notify} />}
+              {activePage === 'prediction' && <DelayPredictionPage darkMode={darkMode} chartAnimDur={chartAnimDur} />}
+              {activePage === 'digital_twin' && <DigitalTwinPage gates={gates} disruptions={disruptions} animationsEnabled={settings.animationsEnabled} />}
+              {activePage === 'passengers' && <PassengerManagementPage passengers={passengers} setPassengers={setPassengers} notify={notify} />}
+              {activePage === 'resources' && <ResourceManagementPage resources={resources} setResources={setResources} notify={notify} />}
+              {activePage === 'chatbot' && <ChatbotPanel flights={flights} gates={gates} weatherRecords={weatherRecords} recoveryPlans={recoveryPlans} fullPage={true} notify={notify} />}
+              {activePage === 'alerts' && <AlertCentrePage alerts={alerts} setAlerts={setAlerts} notify={notify} />}
+              {activePage === 'decision' && <DecisionSupportPage setActivePage={setActivePage} notify={notify} />}
+              {activePage === 'reports' && <ReportsAnalyticsPage flights={flights} darkMode={darkMode} chartAnimDur={chartAnimDur} notify={notify} />}
+              {activePage === 'admin' && <AdminManagementPage usersList={usersList} setUsersList={setUsersList} activityLogs={activityLogs} loadDemoScenario={loadDemoScenario} runVY102FogSimulation={runVY102FogSimulation} canApproveOps={canApproveOps} notify={notify} />}
+              {activePage === 'settings' && <SettingsPage settings={settings} setSettings={setSettings} darkMode={darkMode} setDarkMode={setDarkMode} notify={notify} />}
+              {activePage === 'strengthwithin' && <StrengthWithinSection flights={flights} gates={gates} disruptions={disruptions} resources={resources} setResources={setResources} weatherRecords={weatherRecords} recoveryPlans={recoveryPlans} setRecoveryPlans={setRecoveryPlans} alerts={alerts} setAlerts={setAlerts} stats={stats} user={user} canApproveOps={canApproveOps} settings={settings} darkMode={darkMode} chartAnimDur={chartAnimDur} notify={notify} logActivity={logActivity} />}
+            </main>
+          </div>
+
+          {logoutModalOpen && (
+            <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+              <div className="glass-panel rounded-2xl p-6 max-w-sm w-full shadow-2xl animate-enter space-y-4">
+                <div className="flex items-center gap-3"><div className="w-10 h-10 rounded-full bg-rose-500/15 text-rose-500 flex items-center justify-center"><Icon name="logout" /></div><div><h3 className="font-bold text-base">Confirm Logout</h3><p className="text-xs text-slate-500 dark:text-slate-400">End your airport operations control session?</p></div></div>
+                <div className="flex justify-end gap-2 pt-2 text-xs"><button onClick={() => setLogoutModalOpen(false)} className="btn-smooth px-4 py-2 rounded-xl border border-slate-400/40 font-semibold">Cancel</button><button onClick={confirmLogout} className="btn-smooth px-4 py-2 rounded-xl bg-rose-600 text-white font-semibold">End Session</button></div>
+              </div>
+            </div>
+          )}
+
+          <div className="fixed bottom-5 right-5 z-50 no-print">
+            {floatingChatOpen && <div className="mb-3 w-80 sm:w-96 h-[490px] shadow-2xl rounded-2xl overflow-hidden border border-sky-400/30 glass-panel flex flex-col animate-enter"><div className="p-3 bg-gradient-to-r from-navy-900 to-blue-800 text-white flex items-center justify-between"><span className="text-xs font-bold flex items-center gap-1.5"><Icon name="sparkles" className="w-4 h-4 text-sky-300" /> Aero Nexus AI Voice Assistant</span><button onClick={() => setFloatingChatOpen(false)}><Icon name="x" className="w-4 h-4" /></button></div><div className="flex-1 overflow-hidden"><ChatbotPanel flights={flights} gates={gates} weatherRecords={weatherRecords} recoveryPlans={recoveryPlans} fullPage={false} notify={notify} /></div></div>}
+            <button onClick={() => setFloatingChatOpen(!floatingChatOpen)} className="btn-smooth ml-auto flex items-center gap-2 px-4 py-3 rounded-full bg-gradient-to-r from-sky-600 to-blue-700 text-white shadow-xl border border-sky-300/30 text-xs font-bold"><Icon name="chat" className="w-5 h-5" /><span className="hidden sm:inline">Aero Nexus AI</span></button>
+          </div>
+          {toast && <div className={`fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl shadow-xl text-xs font-semibold text-white flex items-center gap-2 animate-enter ${toast.type === 'error' ? 'bg-rose-600' : 'bg-emerald-600'}`}><Icon name={toast.type === 'error' ? 'alert' : 'check'} className="w-4 h-4" />{toast.msg}</div>}
+        </div>
+      );
+    }
+
+    function DashboardPage({ stats, flights, disruptions, weatherRecords, recoveryPlans, setActivePage, darkMode, chartAnimDur }) {
+      const currentWx = weatherRecords[7] || weatherRecords[0], tc = darkMode ? '#cbd5e1' : '#334155', gc = darkMode ? 'rgba(148,163,184,0.12)' : 'rgba(100,116,139,0.15)';
+      const donutData = { labels: ['On Time', 'Delayed', 'Cancelled'], datasets: [{ data: [stats.onTime, stats.delayed, stats.cancelled], backgroundColor: ['#22C55E', '#F59E0B', '#EF4444'], borderWidth: 0, cutout: '72%' }] };
+      const trendData = { labels: ['6AM', '9AM', '12PM', '3PM', '6PM', '9PM'], datasets: [{ label: 'Flights', data: [12, 18, 22, 20, 24, 19], borderColor: '#38BDF8', tension: 0.35, pointRadius: 3 }, { label: 'Delays', data: [2, 4, 5, Math.max(3, Math.round(stats.delayed * 0.6)), stats.delayed, Math.max(2, Math.round(stats.delayed * 0.5))], borderColor: '#F59E0B', tension: 0.35, pointRadius: 3 }] };
+      return (
+        <div className="space-y-5">
+          <div className="glass-dark rounded-xl overflow-hidden py-2 px-3 flex items-center gap-3 text-xs text-white"><span className="px-2 py-0.5 rounded bg-sky-500 font-bold text-[10px] shrink-0">LIVE FIDS</span><div className="overflow-hidden flex-1"><div className="fids-scroll gap-6">{flights.slice(0, 12).concat(flights.slice(0, 12)).map((f, i) => <span key={i} className="inline-flex items-center gap-2 whitespace-nowrap"><b className="text-sky-300">{f.flightNumber}</b><span className="text-slate-300">{f.source}→{f.destination}</span><span className={`font-semibold ${f.status === 'Delayed' ? 'text-amber-400' : f.status === 'Cancelled' ? 'text-rose-400' : 'text-emerald-400'}`}>{f.status}</span><span className="text-slate-400">Gate {f.gate}</span></span>)}</div></div></div>
+          <div className="relative rounded-2xl overflow-hidden shadow-xl border border-sky-400/20 min-h-[160px] flex items-center"><img src={SECTION_BACKGROUNDS.home.secondaryUrl} onError={e => { e.target.src = FALLBACK_IMG; }} alt="Airport Apron" className="absolute inset-0 w-full h-full object-cover opacity-55" /><div className="absolute inset-0 bg-gradient-to-r from-navy-950/95 via-navy-900/80 to-transparent" /><div className="relative z-10 p-6 lg:p-8 text-white max-w-2xl"><div className="text-[11px] uppercase tracking-widest text-sky-300 font-bold">Operations Command Centre • Simulated Telemetry</div><h1 className="text-2xl lg:text-3xl font-extrabold mt-1">Aero Nexus Control Hub</h1><p className="text-xs sm:text-sm text-slate-200 mt-1.5">Real-time disruption detection, 3D Digital Twin airfield monitoring, and Gemini-powered recovery coordination.</p></div></div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3.5">
+            {[{ label: 'Total Flights', val: stats.total, delta: `${stats.departed} Dep`, color: 'bg-blue-600', icon: 'plane', sub: `${stats.arrived} Arrived` }, { label: 'On-Time Flights', val: stats.onTime, delta: `${Math.round((stats.onTime / stats.total) * 100)}%`, color: 'bg-emerald-600', icon: 'check', sub: 'Punctuality' }, { label: 'Delayed Flights', val: stats.delayed, delta: `Avg ${stats.avgDelay}m`, color: 'bg-amber-600', icon: 'clock', sub: 'Delay Queue' }, { label: 'Cancelled Flights', val: stats.cancelled, delta: `${stats.activeDis} Alerts`, color: 'bg-rose-600', icon: 'x', sub: 'Rebooking Active' }, { label: 'Affected Passengers', val: stats.affectedPax, isLocale: true, delta: 'Assisted', color: 'bg-purple-600', icon: 'users', sub: 'Multilingual' }, { label: 'Available Gates', val: stats.availGates, suffix: ` / ${stats.totalGates}`, delta: `${stats.occGates} Occ`, color: 'bg-cyan-600', icon: 'gate', sub: `Recovery ${stats.recoveryRate}%` }].map((k, idx) => (
+              <div key={idx} className="glass-panel card-hover rounded-2xl p-3.5 shadow-sm"><div className="flex items-start justify-between"><div className={`w-9 h-9 rounded-full ${k.color} text-white flex items-center justify-center shadow`}><Icon name={k.icon} className="w-4 h-4" /></div><span className="text-[10px] font-semibold text-emerald-500">{k.delta}</span></div><div className="mt-2.5 text-[11px] text-slate-500 dark:text-slate-400 font-medium">{k.label}</div><div className="text-xl font-extrabold"><AnimatedNumber value={k.val} formatLocale={k.isLocale} />{k.suffix || ''}</div><div className="text-[10px] text-slate-400 mt-0.5 truncate">{k.sub}</div></div>
+            ))}
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div className="glass-panel card-hover rounded-2xl p-4 shadow-sm flex flex-col justify-between"><div className="text-sm font-bold mb-2">Flight Status Overview</div><div className="flex items-center gap-4"><div className="relative w-32 h-32 shrink-0"><ChartCanvas type="doughnut" data={donutData} animDuration={chartAnimDur} options={{ plugins: { legend: { display: false } } }} height={128} /><div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none"><span className="text-lg font-extrabold"><AnimatedNumber value={stats.total} /></span><span className="text-[10px] text-slate-400">Flights</span></div></div><div className="space-y-2 text-xs flex-1"><div className="flex justify-between"><span className="text-emerald-500 font-semibold">On Time</span><b>{Math.round((stats.onTime / stats.total) * 100)}%</b></div><div className="flex justify-between"><span className="text-amber-500 font-semibold">Delayed</span><b>{Math.round((stats.delayed / stats.total) * 100)}%</b></div><div className="flex justify-between"><span className="text-rose-500 font-semibold">Cancelled</span><b>{Math.round((stats.cancelled / stats.total) * 100)}%</b></div></div></div></div>
+            <div className="glass-panel card-hover rounded-2xl p-4 shadow-sm"><div className="text-sm font-bold mb-2">Hourly Flight Trend</div><ChartCanvas type="line" data={trendData} animDuration={chartAnimDur} height={150} options={{ plugins: { legend: { display: false } }, scales: { x: { ticks: { color: tc, font: { size: 10 } } }, y: { ticks: { color: tc, font: { size: 10 } }, grid: { color: gc } } } }} /></div>
+            <div className="glass-panel card-hover rounded-2xl p-4 shadow-sm"><div className="flex items-center justify-between mb-3"><span className="text-sm font-bold text-rose-500">Active Disruptions</span><button onClick={() => setActivePage('disruptions')} className="text-[11px] font-semibold text-sky-500 hover:underline">View All →</button></div><div className="space-y-2">{disruptions.filter(d => d.status === 'Active').slice(0, 3).map(d => <div key={d.id} className="p-2.5 rounded-xl bg-slate-100/80 dark:bg-navy-900/80 border border-slate-200/60 dark:border-slate-700 flex items-center justify-between gap-2"><div className="min-w-0"><div className="text-xs font-bold truncate">{d.category}</div><div className="text-[10px] text-slate-400">Affects {d.affectedFlightsCount} flights • {d.detectedAt}</div></div><span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${d.severity === 'Critical' ? 'bg-rose-500/20 text-rose-400' : 'bg-amber-500/20 text-amber-400'}`}>{d.severity}</span></div>)}</div></div>
+            <div className="glass-panel card-hover rounded-2xl p-4 shadow-sm flex flex-col justify-between"><div className="text-sm font-bold mb-2">Airfield Weather</div><div className="flex items-center justify-between"><div><div className="text-2xl font-extrabold">{currentWx.temp}°C</div><div className="text-xs text-sky-500 font-semibold">{currentWx.condition}</div></div><Icon name="cloud" className="w-10 h-10 text-sky-400" /></div><div className="mt-2 space-y-1 text-xs"><div className="flex justify-between"><span className="text-slate-400">Wind Speed</span><b>{currentWx.windSpeed} km/h</b></div><div className="flex justify-between"><span className="text-slate-400">Visibility</span><b>{currentWx.visibility} km</b></div></div><div className="mt-2 py-1 px-2 rounded-xl bg-amber-500/15 text-amber-500 text-[11px] font-semibold text-center">Delay Probability: {currentWx.thunderProb}%</div></div>
+          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div className="lg:col-span-4 glass-panel card-hover rounded-2xl p-4 shadow-sm flex flex-col justify-between"><div className="flex items-center justify-between mb-2"><span className="text-sm font-bold">3D Digital Twin Airfield</span><button onClick={() => setActivePage('digital_twin')} className="btn-smooth px-2.5 py-1 rounded-lg bg-sky-600 text-white text-[11px] font-semibold">Launch 3D View →</button></div><div className="relative h-32 rounded-xl overflow-hidden border border-sky-400/20"><img src={SECTION_BACKGROUNDS.simulator.url} onError={e => { e.target.src = FALLBACK_IMG; }} alt="Airfield Twin" className="w-full h-full object-cover" /><div className="absolute inset-0 bg-gradient-to-t from-navy-950/90 to-transparent flex items-end p-3 text-white text-xs font-semibold">Interactive WebGL 3D Terminals, Runways & Ground Ops</div></div></div>
+            <div className="lg:col-span-4 glass-panel card-hover rounded-2xl p-4 shadow-sm flex flex-col justify-between"><div className="flex items-center justify-between mb-2"><span className="text-sm font-bold text-purple-500 dark:text-purple-300">AI Recovery Planner</span><span className="px-2 py-0.5 rounded-full bg-purple-600 text-white text-[10px] font-semibold">Gemini AI</span></div><p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">{recoveryPlans[0]?.summary}</p><button onClick={() => setActivePage('recovery')} className="btn-smooth self-start mt-2 px-3.5 py-1.5 rounded-xl bg-purple-600 text-white text-xs font-semibold">View Full Plan →</button></div>
+            <div className="lg:col-span-4 glass-panel card-hover rounded-2xl p-4 shadow-sm"><div className="text-sm font-bold mb-3">Quick Operations</div><div className="grid grid-cols-2 gap-2.5"><button onClick={() => setActivePage('recovery')} className="btn-smooth p-3 rounded-xl bg-blue-500/15 text-blue-600 dark:text-blue-300 text-xs font-semibold text-left">AI Recovery Plan</button><button onClick={() => setActivePage('simulator')} className="btn-smooth p-3 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 text-xs font-semibold text-left">What-If Simulator</button><button onClick={() => setActivePage('flights')} className="btn-smooth p-3 rounded-xl bg-purple-500/15 text-purple-600 dark:text-purple-300 text-xs font-semibold text-left">Flight Schedules</button><button onClick={() => setActivePage('strengthwithin')} className="btn-smooth p-3 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-300 text-xs font-semibold text-left">Strength Within</button></div></div>
+          </div>
+        </div>
+      );
+    }
+
+    function FlightManagementPage({ flights, setFlights, gates, globalSearch, notify, logActivity }) {
+      const [search, setSearch] = useState(globalSearch || ''), [statusFilter, setStatusFilter] = useState('All'), [airlineFilter, setAirlineFilter] = useState('All'), [editing, setEditing] = useState(null), [viewing, setViewing] = useState(null);
+      useEffect(() => { if (globalSearch) setSearch(globalSearch); }, [globalSearch]);
+      const filtered = useMemo(() => flights.filter(f => (statusFilter === 'All' || f.status === statusFilter) && (airlineFilter === 'All' || f.airline === airlineFilter) && (`${f.flightNumber} ${f.airline} ${f.source} ${f.destination} ${f.gate}`.toLowerCase().includes(search.toLowerCase()))), [flights, search, statusFilter, airlineFilter]);
+      const updateStatus = (f, st) => { setFlights(prev => prev.map(x => x.id === f.id ? { ...x, status: st, delayDuration: st === 'Delayed' ? Math.max(30, x.delayDuration) : st === 'On Time' ? 0 : x.delayDuration } : x)); notify(`Updated ${f.flightNumber} to ${st}`); logActivity(`Changed ${f.flightNumber} to ${st}`); };
+      const saveFlight = (e) => { e.preventDefault(); if (editing.isNew) { const { isNew, ...rec } = editing; setFlights(prev => [{ ...rec, id: `FL-${Date.now()}`, routeProgress: 25, phase: 'Taxiing' }, ...prev]); } else { setFlights(prev => prev.map(f => f.id === editing.id ? editing : f)); } setEditing(null); notify('Flight saved.'); };
+      return (
+        <div className="space-y-4">
+          <div className="flex justify-between items-center"><div className="glass-dark px-4 py-2.5 rounded-2xl text-white"><h2 className="text-lg font-bold">Flight Management ({filtered.length})</h2></div><button onClick={() => setEditing({ isNew: true, flightNumber: 'VY 204', airline: 'Aero Nexus Air', source: 'HYD', destination: 'DEL', scheduledDeparture: '14:30', estimatedDeparture: '14:30', gate: gates[0]?.gateNumber || 'A1', terminal: 'Terminal 1', passengerCount: 165, status: 'On Time', delayDuration: 0, disruptionReason: 'Normal Operations' })} className="px-3.5 py-2 rounded-xl bg-sky-500 text-white text-xs font-semibold">+ Add Flight</button></div>
+          <div className="glass-panel rounded-2xl p-3 flex flex-wrap gap-2 text-xs"><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search flight, route, gate..." className="flex-1 p-2 rounded-xl bg-slate-100 dark:bg-navy-900" /><select value={statusFilter} onChange={e => setStatusFilter(e.target.value)} className="p-2 rounded-xl bg-slate-100 dark:bg-navy-900"><option>All</option><option>On Time</option><option>Delayed</option><option>Cancelled</option><option>Boarding</option><option>Departed</option><option>Arrived</option></select><select value={airlineFilter} onChange={e => setAirlineFilter(e.target.value)} className="p-2 rounded-xl bg-slate-100 dark:bg-navy-900"><option>All</option>{AIRLINES.map(a => <option key={a.code}>{a.name}</option>)}</select></div>
+          <div className="glass-panel rounded-2xl overflow-x-auto"><table className="w-full text-left text-xs"><thead className="bg-slate-200/50 dark:bg-navy-900/80 uppercase text-[10px]"><tr><th className="p-3">Flight</th><th className="p-3">Route</th><th className="p-3">Sched / Est</th><th className="p-3">Gate</th><th className="p-3">Status</th><th className="p-3 text-right">Actions</th></tr></thead><tbody className="divide-y divide-slate-200/60 dark:divide-slate-800">{filtered.map(f => <tr key={f.id}><td className="p-3"><b className="text-sky-400">{f.flightNumber}</b> <span className="text-[10px] text-slate-400">({f.airline})</span></td><td className="p-3">{f.source}→{f.destination}</td><td className="p-3">{f.scheduledDeparture} / <b>{f.estimatedDeparture}</b></td><td className="p-3">{f.gate}</td><td className="p-3"><select value={f.status} onChange={e => updateStatus(f, e.target.value)} className="px-2 py-1 rounded-full bg-slate-200 dark:bg-navy-900 font-bold text-[11px]"><option>On Time</option><option>Boarding</option><option>Delayed</option><option>Cancelled</option><option>Departed</option><option>Arrived</option></select></td><td className="p-3 text-right space-x-1"><button onClick={() => setViewing(f)} className="p-1"><Icon name="eye" className="w-3.5 h-3.5" /></button><button onClick={() => setEditing(f)} className="p-1"><Icon name="edit" className="w-3.5 h-3.5 text-sky-500" /></button></td></tr>)}</tbody></table></div>
+          {viewing && <div className="fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-4"><div className="glass-panel rounded-2xl p-5 max-w-sm w-full space-y-2 text-xs"><div className="flex justify-between font-bold"><span>{viewing.flightNumber}</span><button onClick={() => setViewing(null)}><Icon name="x" /></button></div><div>{viewing.source}→{viewing.destination} • Gate {viewing.gate} • {viewing.passengerCount} pax • {viewing.disruptionReason}</div></div></div>}
+          {editing && <div className="fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-4"><form onSubmit={saveFlight} className="glass-panel rounded-2xl p-5 max-w-sm w-full space-y-2 text-xs"><div className="flex justify-between font-bold"><span>Flight Editor</span><button type="button" onClick={() => setEditing(null)}><Icon name="x" /></button></div><input value={editing.flightNumber} onChange={e => setEditing({ ...editing, flightNumber: e.target.value })} className="w-full p-2 rounded bg-slate-100 dark:bg-navy-900" /><input value={editing.gate} onChange={e => setEditing({ ...editing, gate: e.target.value })} className="w-full p-2 rounded bg-slate-100 dark:bg-navy-900" /><button type="submit" className="w-full py-2 rounded bg-sky-500 text-white font-bold">Save</button></form></div>}
+        </div>
+      );
+    }
+
+    function DisruptionDetectionPage({ disruptions, setDisruptions, setAlerts, setActivePage, notify, logActivity }) {
+      const [sevFilter, setSevFilter] = useState('All'), [scanning, setScanning] = useState(false);
+      const runAIScan = () => { setScanning(true); setTimeout(() => { setScanning(false); const nd = { id: `DSP-${Date.now().toString().slice(-3)}`, category: 'Passenger Congestion', severity: 'High', affectedFlightsCount: 4, affectedPax: 310, location: 'T2 Concourse', detectedAt: 'Just now', status: 'Active', description: 'AI scan detected elevated concourse dwell density.' }; setDisruptions(p => [nd, ...p]); setAlerts(p => [{ id: `ALT-${Date.now()}`, category: 'Disruption Alerts', severity: 'High', title: 'AI Detected Congestion', message: nd.description, time: 'Just now', read: false, resolved: false }, ...p]); notify('AI Scan completed.'); logActivity('Ran AI Scan'); }, 450); };
+      return (
+        <div className="space-y-4">
+          <div className="flex justify-between items-center"><div className="glass-dark px-4 py-2.5 rounded-2xl text-white"><h2 className="text-lg font-bold">AI Disruption Detection</h2></div><button onClick={runAIScan} className="px-4 py-2 rounded-xl bg-purple-600 text-white text-xs font-semibold">{scanning ? 'Scanning...' : 'Run Live AI Scan'}</button></div>
+          <div className="flex gap-2">{['All', 'Critical', 'High', 'Moderate', 'Low'].map(s => <button key={s} onClick={() => setSevFilter(s)} className={`px-3 py-1.5 rounded-xl text-xs font-semibold ${sevFilter === s ? 'bg-sky-500 text-white' : 'glass-panel'}`}>{s}</button>)}</div>
+          <div className="grid md:grid-cols-3 gap-4">{disruptions.filter(d => sevFilter === 'All' || d.severity === sevFilter).map(d => <div key={d.id} className="glass-panel rounded-2xl p-4 space-y-2 text-xs border-l-4 border-l-amber-500"><div className="flex justify-between font-bold"><span>{d.id}</span><span className="text-rose-400">{d.severity}</span></div><div className="font-bold text-sm">{d.category}</div><p className="text-slate-400">{d.description}</p><div className="flex justify-between"><span>{d.status}</span><button onClick={() => setActivePage('recovery')} className="px-2.5 py-1 rounded bg-purple-600 text-white font-semibold">AI Plan →</button></div></div>)}</div>
+        </div>
+      );
+    }
+
+    function RecoveryPlannerPage({ recoveryPlans, setRecoveryPlans, gates, canApproveOps, user, settings, notify, logActivity }) {
+      const [selectedId, setSelectedId] = useState(recoveryPlans[0]?.id), [generating, setGenerating] = useState(false);
+      const currentPlan = recoveryPlans.find(p => p.id === selectedId) || recoveryPlans[0];
+      const generateWithAI = async () => {
+        setGenerating(true); const availG = gates.find(g => g.status === 'Available')?.gateNumber || 'B5';
+        let summary = `Reallocate delayed flights to Gate ${availG} with staggered pushbacks.`;
+        if (settings.geminiApiKey?.trim().length > 10) { try { const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${settings.aiModel}:generateContent?key=${settings.geminiApiKey.trim()}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ parts: [{ text: '2-sentence airport recovery plan for fog.' }] }] }) }); const d = await r.json(); const t = d?.candidates?.[0]?.content?.parts?.[0]?.text; if (t) summary = t; } catch {} }
+        const np = { id: `RP-${110 + recoveryPlans.length}`, title: 'AI Generated Recovery Plan', disruptionType: 'Heavy Fog', priority: 'High', status: 'Pending Approval', createdAt: 'Just now', summary, steps: [`Reserve Gate ${availG}`, 'Deploy ground crew', 'Notify passengers'], alternativeGate: availG, estRecoveryTime: '45 mins', estPaxWait: '22 mins', limitations: 'Requires Manager approval.', approvedBy: null };
+        setRecoveryPlans(p => [np, ...p]); setSelectedId(np.id); setGenerating(false); notify(`Generated ${np.id}`);
+      };
+      const updateStatus = (st) => { if (!canApproveOps) { notify(`Denied for ${user?.role}`, 'error'); return; } setRecoveryPlans(p => p.map(x => x.id === currentPlan.id ? { ...x, status: st, approvedBy: st === 'Approved' ? user.name : null } : x)); notify(`Plan ${st}`); logActivity(`${st} ${currentPlan.id}`); };
+      return (
+        <div className="space-y-4">
+          <div className="flex justify-between items-center"><div className="glass-dark px-4 py-2.5 rounded-2xl text-white"><h2 className="text-lg font-bold">Generative AI Recovery Planner</h2></div><button onClick={generateWithAI} className="px-4 py-2 rounded-xl bg-purple-600 text-white text-xs font-bold">{generating ? 'Analyzing...' : 'Generate Plan'}</button></div>
+          <div className="grid lg:grid-cols-12 gap-4 text-xs">
+            <div className="lg:col-span-4 space-y-2">{recoveryPlans.map(p => <button key={p.id} onClick={() => setSelectedId(p.id)} className={`w-full text-left p-3 rounded-2xl border ${p.id === currentPlan?.id ? 'glass-dark text-white border-sky-400' : 'glass-panel border-transparent'}`}><b>{p.id}</b> ({p.status})<div>{p.title}</div></button>)}</div>
+            {currentPlan && <div className="lg:col-span-8 glass-panel rounded-2xl p-5 space-y-3"><h3 className="text-base font-bold">{currentPlan.title}</h3><p>{currentPlan.summary}</p><div className="space-y-1">{(currentPlan.steps || []).map((s, i) => <div key={i} className="p-2 rounded bg-slate-100/70 dark:bg-navy-900/80">{i + 1}. {s}</div>)}</div><div className="flex gap-2"><button onClick={() => updateStatus('Approved')} className="px-4 py-2 rounded-xl bg-emerald-600 text-white font-semibold">Review & Approve</button><button onClick={() => updateStatus('Rejected')} className="px-4 py-2 rounded-xl bg-rose-600 text-white font-semibold">Reject</button></div></div>}
+          </div>
+        </div>
+      );
+    }
+
+    function WhatIfSimulatorPage({ darkMode, chartAnimDur, notify, logActivity }) {
+      const [sim, setSim] = useState({ affectedFlights: 15, weatherSeverity: 75, unavailableGates: 4 });
+      const totalDelayMins = Math.round(sim.affectedFlights * (22 + sim.weatherSeverity * 0.45 + sim.unavailableGates * 6));
+      const chartData = { labels: ['Before Recovery', 'With AI Mitigation'], datasets: [{ label: 'Avg Delay (m)', data: [Math.round(totalDelayMins / sim.affectedFlights), Math.round(totalDelayMins / sim.affectedFlights * 0.48)], backgroundColor: ['#F59E0B', '#22C55E'] }] };
+      return (
+        <div className="space-y-4">
+          <div className="glass-dark px-4 py-2.5 rounded-2xl text-white inline-block"><h2 className="text-lg font-bold">AI What-If Disruption Simulator</h2></div>
+          <div className="grid md:grid-cols-2 gap-4 text-xs">
+            <div className="glass-panel rounded-2xl p-4 space-y-3"><div>Flights: {sim.affectedFlights}<input type="range" min="1" max="40" value={sim.affectedFlights} onChange={e => setSim({ ...sim, affectedFlights: +e.target.value })} className="w-full" /></div><div>Severity: {sim.weatherSeverity}%<input type="range" min="0" max="100" value={sim.weatherSeverity} onChange={e => setSim({ ...sim, weatherSeverity: +e.target.value })} className="w-full" /></div><div>Closed Gates: {sim.unavailableGates}<input type="range" min="0" max="12" value={sim.unavailableGates} onChange={e => setSim({ ...sim, unavailableGates: +e.target.value })} className="w-full" /></div><button onClick={() => { logActivity('Ran Simulation'); notify(`Simulated ${totalDelayMins} delay mins.`); }} className="w-full py-2 rounded-xl bg-emerald-600 text-white font-bold">Run Simulation</button></div>
+            <div className="glass-panel rounded-2xl p-4"><ChartCanvas type="bar" data={chartData} animDuration={chartAnimDur} height={190} options={{ scales: { x: { ticks: { color: darkMode ? '#cbd5e1' : '#334155' } }, y: { ticks: { color: darkMode ? '#cbd5e1' : '#334155' } } } }} /></div>
+          </div>
+        </div>
+      );
+    }
+
+    function SmartGatePage({ gates, setGates, flights, setFlights, canApproveOps, notify, logActivity }) {
+      const [fl, setFl] = useState(flights[0]?.flightNumber || 'VY 102'), [tg, setTg] = useState('B5');
+      const assign = (res) => { if (!canApproveOps) { notify('Manager required.', 'error'); return; } const g = gates.find(x => x.gateNumber === tg); if (!g || g.status === 'Unavailable') { notify('Unavailable', 'error'); return; } const st = res ? 'Reserved' : 'Occupied'; setGates(p => p.map(x => x.gateNumber === tg ? { ...x, status: st, assignedFlight: fl } : x)); setFlights(p => p.map(x => x.flightNumber === fl ? { ...x, gate: tg } : x)); notify(`${st} Gate ${tg} for ${fl}`); logActivity(`${st} Gate ${tg}`); };
+      return (
+        <div className="space-y-4">
+          <div className="glass-dark px-4 py-2.5 rounded-2xl text-white inline-block"><h2 className="text-lg font-bold">Smart Gate Allocation</h2></div>
+          <div className="glass-panel

@@ -1,0 +1,34 @@
+[
+  {
+    "id": 1,
+    "name": "AeroNexus Admin",
+    "email": "admin@aeronexus.ai",
+    "passwordHash": "eb0157e6519655658ffca687ca459a47:05c3d720f9e160a6d61d15a6e2fde1af5f44dec7171eb636550fee92b586407a74cc346cb27af15d90186ff5394ff8916d390b1623410bcc664ebdc636d81a7d",
+    "role": "admin",
+    "status": "Active"
+  },
+  {
+    "id": 2,
+    "name": "AeroNexus User",
+    "email": "user@aeronexus.ai",
+    "passwordHash": "ffb1fa02460dfaa928e3869dcfcd07ad:d493345203e7e786f84e638ec6688e2caae9722d82c88806c17545ac3255be483b1d8dc0929eba2f2244eb554e9eb877b89b6d368a81bd189c40886159634705",
+    "role": "user",
+    "status": "Active"
+  },
+  {
+    "id": 1797920034458,
+    "name": "lokesh karuru",
+    "email": "lokeshkaruru7815@gmail.com",
+    "passwordHash": "688b7a15adbf043a4fd376387bfee4ed:1e2080ee2bf657dab153be815db99e4f5ffd0a05d54a8e61e5a47dc89ca87dd8edd3af2d5863516b718a02b6578b19c5b8aceb7d965d05f62f86d3bbc9388345",
+    "role": "user",
+    "status": "Active"
+  },
+  {
+    "id": 1797921553512,
+    "name": "lokesh",
+    "email": "lokeshkaruru@gmail.com",
+    "passwordHash": "a8bd9b87096695d6994791fd459acf10:98c4753f6456d8740b1e83b8ff5d5a5e605c7a9998ddee70ae39c69bb33e103cc3a06c1c4dcc9647096b6b0d889f4588414d86a62e0bb62dbe823e4b9b7fb54f",
+    "role": "user",
+    "status": "Active"
+  }
+]

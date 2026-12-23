@@ -1,0 +1,156 @@
+ Here is the updated code keeping only the **Red Curtain Intro (`AERONEXUS — INTELLIGENT AIRPORT OPERATIONS`)** and removing everything after it (the airplane flight scene, dashboard sections, and scripts):
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AeroNexus | Airport Intelligence</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --navy: #030b19;
+  --white: #f2f8ff;
+}
+
+body {
+  background: var(--navy);
+  color: var(--white);
+  font-family: Inter, sans-serif;
+  overflow-x: hidden;
+}
+
+/* ==================================
+   RED CURTAIN INTRO
+================================== */
+
+#opening {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  overflow: hidden;
+  background: #120006;
+}
+
+.curtain {
+  position: absolute;
+  top: 0;
+  width: 50.5%;
+  height: 100%;
+
+  background:
+  repeating-linear-gradient(
+    90deg,
+    #350009 0%,
+    #79001c 5%,
+    #e52b54 10%,
+    #fa6684 13%,
+    #9c092c 18%,
+    #42000c 24%,
+    #260006 29%
+  );
+
+  box-shadow: inset 0 0 80px #120004;
+}
+
+.curtain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    #15000566,
+    transparent 30%,
+    transparent 75%,
+    #15000599
+  );
+}
+
+.curtain-left {
+  left: 0;
+  border-right: 3px solid #ff4269;
+  animation: leftOpen 2.8s cubic-bezier(.76,0,.24,1) forwards;
+  animation-delay: 1s;
+}
+
+.curtain-right {
+  right: 0;
+  border-left: 3px solid #ff4269;
+  animation: rightOpen 2.8s cubic-bezier(.76,0,.24,1) forwards;
+  animation-delay: 1s;
+}
+
+@keyframes leftOpen {
+  0%,15% { transform: translateX(0); }
+  100% { transform: translateX(-100%); }
+}
+
+@keyframes rightOpen {
+  0%,15% { transform: translateX(0); }
+  100% { transform: translateX(100%); }
+}
+
+.intro-logo {
+  position: absolute;
+  z-index: 5;
+  width: 100%;
+  top: 43%;
+  text-align: center;
+  font-family: Orbitron;
+  font-size: clamp(25px,6vw,65px);
+  font-weight: 800;
+  letter-spacing: 5px;
+  text-shadow: 0 0 25px red;
+}
+
+.intro-logo span {
+  color: #ff4169;
+}
+
+.intro-logo p {
+  font-family: Inter;
+  font-size: 10px;
+  letter-spacing: 4px;
+  margin-top: 18px;
+  color: #ffd0db;
+}
+
+@media(prefers-reduced-motion: reduce) {
+  .curtain-left,
+  .curtain-right {
+    animation-duration: 1ms;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- RED CURTAINS -->
+
+<div id="opening">
+
+  <div class="curtain curtain-left"></div>
+  <div class="curtain curtain-right"></div>
+
+  <div class="intro-logo">
+    AERO<span>NEXUS</span>
+    <p>INTELLIGENT AIRPORT OPERATIONS</p>
+  </div>
+
+</div>
+
+</body>
+</html>
+```
+
+*Note: I also removed the fade-out animation (`introFade`) on `.intro-logo` so that **AERO NEXUS — INTELLIGENT AIRPORT OPERATIONS** remains visible after the curtains open instead of fading into a blank screen.*

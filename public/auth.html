@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AeroNexus — Login</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@700&display=swap" rel="stylesheet">
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; font-family: Inter, sans-serif; color: #eef6ff; background: radial-gradient(circle at 20% 20%, #193254, transparent 32%), linear-gradient(135deg, #050c18, #0a1628); }
+    .card { width: min(440px, 100%); padding: 32px; border: 1px solid rgba(56,189,248,.25); border-radius: 24px; background: rgba(10,22,40,.92); box-shadow: 0 24px 80px rgba(0,0,0,.38); backdrop-filter: blur(16px); }
+    .brand { font-family: Orbitron, sans-serif; font-size: 22px; letter-spacing: 1px; margin-bottom: 8px; }
+    .brand span { color: #38bdf8; }
+    h1 { margin: 18px 0 6px; font-size: 28px; }
+    .subtitle { margin: 0 0 22px; color: #94a3b8; font-size: 14px; }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 18px; }
+    button, input, select { font: inherit; }
+    .tab { border: 1px solid #334155; background: transparent; color: #cbd5e1; border-radius: 10px; padding: 10px; cursor: pointer; }
+    .tab.active { border-color: #38bdf8; background: #0ea5e9; color: white; }
+    form { display: grid; gap: 12px; }
+    label { color: #cbd5e1; font-size: 13px; font-weight: 600; }
+    input, select { width: 100%; margin-top: 7px; border: 1px solid #334155; border-radius: 10px; background: #050c18; color: white; padding: 12px 13px; outline: none; }
+    input:focus, select:focus { border-color: #38bdf8; box-shadow: 0 0 0 3px rgba(56,189,248,.12); }
+    .submit { border: 0; border-radius: 10px; background: linear-gradient(90deg, #0284c7, #38bdf8); color: white; font-weight: 700; padding: 13px; cursor: pointer; }
+    .submit:disabled { opacity: .6; cursor: wait; }
+    .error { min-height: 20px; color: #fda4af; font-size: 13px; }
+    .hint { margin-top: 16px; padding: 12px; border-radius: 10px; background: rgba(56,189,248,.07); color: #94a3b8; font-size: 12px; line-height: 1.7; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="brand">AERO <span>NEXUS</span></div>
+    <h1 id="title">Welcome back</h1>
+    <p class="subtitle" id="subtitle">Sign in to the operations platform.</p>
+    <div class="tabs">
+      <button class="tab active" id="loginTab" type="button">Login</button>
+      <button class="tab" id="registerTab" type="button">Create account</button>
+    </div>
+    <form id="authForm">
+      <label class="hidden" id="nameField">Full name
+        <input id="name" autocomplete="name" placeholder="Your name">
+      </label>
+      <label>Email address
+        <input id="email" type="email" autocomplete="email" required placeholder="name@example.com">
+      </label>
+      <label>Password
+        <input id="password" type="password" autocomplete="current-password" required minlength="8" placeholder="At least 8 characters">
+      </label>
+      <div class="error" id="error"></div>
+      <button class="submit" id="submit" type="submit">Login</button>
+    </form>
+    <div class="hint" id="demoHint">
+      Demo admin: <b>admin@aeronexus.ai</b> / <b>Admin@123</b><br>
+      Demo user: <b>user@aeronexus.ai</b> / <b>User@123</b>
+    </div>
+  </main>
+  <script>
+    let mode = 'login';
+    const qs = id => document.getElementById(id);
+    fetch('/api/auth/me')
+      .then(response => response.ok ? response.json() : null)
+      .then(data => {
+        if (data?.authenticated) window.location.href = '/';
+      })
+      .catch(() => {});
+    function setMode(next) {
+      mode = next;
+      qs('loginTab').classList.toggle('active', mode === 'login');
+      qs('registerTab').classList.toggle('active', mode === 'register');
+      qs('title').textContent = mode === 'login' ? 'Welcome back' : 'Create your account';
+      qs('subtitle').textContent = mode === 'login' ? 'Sign in to the operations platform.' : 'Choose the account role you need.';
+      qs('submit').textContent = mode === 'login' ? 'Login' : 'Create account';
+      qs('password').autocomplete = mode === 'login' ? 'current-password' : 'new-password';
+      qs('nameField').classList.toggle('hidden', mode !== 'register');
+      qs('name').required = mode === 'register';
+      qs('error').textContent = '';
+    }
+    qs('loginTab').addEventListener('click', () => setMode('login'));
+    qs('registerTab').addEventListener('click', () => setMode('register'));
+    qs('authForm').addEventListener('submit', async event => {
+      event.preventDefault();
+      qs('submit').disabled = true;
+      qs('error').textContent = '';
+      const endpoint = mode === 'login' ? '/api/auth/login' : '/api/auth/register';
+      const body = {
+        email: qs('email').value.trim(),
+        password: qs('password').value
+      };
+      if (mode === 'register') {
+        body.name = qs('name').value.trim();
+      }
+      try {
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Authentication failed.');
+        window.location.href = '/';
+      } catch (error) {
+        qs('error').textContent = error.message;
+      } finally {
+        qs('submit').disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

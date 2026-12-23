@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elite Business | Premium Digital Solutions</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<header>
+    <nav class="navbar">
+        <a href="#" class="logo">ELITE<span>.</span></a>
+
+        <div class="nav-links" id="navLinks">
+            <a href="#home">Home</a>
+            <a href="#about">About</a>
+            <a href="#services">Services</a>
+            <a href="#pricing">Pricing</a>
+            <a href="#contact">Contact</a>
+        </div>
+
+        <a href="#contact" class="nav-btn">Get Started</a>
+        <button class="menu-btn" onclick="toggleMenu()">☰</button>
+    </nav>
+</header>
+
+<section class="hero" id="home">
+    <div class="hero-content">
+        <p class="tagline">WELCOME TO ELITE BUSINESS</p>
+        <h1>Build Your Brand.<br><span>Grow Your Business.</span></h1>
+        <p class="hero-description">
+            We help businesses grow with creative ideas,
+            professional services and modern digital solutions.
+        </p>
+        <div class="hero-buttons">
+            <a href="#services" class="primary-btn">Explore Services</a>
+            <a href="#contact" class="secondary-btn">Contact Us</a>
+        </div>
+    </div>
+    <div class="hero-image">
+        <div class="image-card">
+            <div class="circle"></div>
+            <h2>YOUR SUCCESS</h2>
+            <p>Our Mission</p>
+        </div>
+    </div>
+</section>
+
+<section class="about section" id="about">
+    <div class="section-heading">
+        <p>WHO WE ARE</p>
+        <h2>About Our Business</h2>
+    </div>
+    <div class="about-content">
+        <div>
+            <h3>We Turn Your Ideas Into Reality.</h3>
+            <p>
+                We are passionate about helping businesses
+                achieve their goals. Our team focuses on
+                quality, creativity and customer satisfaction.
+            </p>
+            <a href="#contact" class="primary-btn">Know More</a>
+        </div>
+        <div class="stats">
+            <div><h2>100+</h2><p>Happy Clients</p></div>
+            <div><h2>50+</h2><p>Projects</p></div>
+            <div><h2>5+</h2><p>Years Experience</p></div>
+            <div><h2>24/7</h2><p>Support</p></div>
+        </div>
+    </div>
+</section>
+
+<section class="services section" id="services">
+    <div class="section-heading">
+        <p>WHAT WE OFFER</p>
+        <h2>Our Premium Services</h2>
+    </div>
+
+    <div class="service-grid">
+        <div class="service-card">
+            <div class="service-icon">💻</div>
+            <h3>Web Development</h3>
+            <p>Modern, responsive and professional websites for your business.</p>
+        </div>
+        <div class="service-card">
+            <div class="service-icon">🎨</div>
+            <h3>UI/UX Design</h3>
+            <p>Beautiful designs that make your business stand out.</p>
+        </div>
+        <div class="service-card">
+            <div class="service-icon">📈</div>
+            <h3>Digital Marketing</h3>
+            <p>Reach more customers and build your online presence.</p>
+        </div>
+        <div class="service-card">
+            <div class="service-icon">🤝</div>
+            <h3>Business Support</h3>
+            <p>Professional assistance to help your business grow.</p>
+        </div>
+    </div>
+</section>
+
+<section class="pricing section" id="pricing">
+    <div class="section-heading">
+        <p>OUR PLANS</p>
+        <h2>Choose Your Package</h2>
+    </div>
+
+    <div class="pricing-grid">
+        <div class="price-card">
+            <h3>Basic</h3>
+            <h2>₹2,999</h2>
+            <p>Simple business website</p>
+            <ul>
+                <li>✓ 3 Pages</li>
+                <li>✓ Mobile Responsive</li>
+                <li>✓ Contact Section</li>
+            </ul>
+            <a href="#contact" class="primary-btn">Choose Plan</a>
+        </div>
+
+        <div class="price-card featured">
+            <span class="popular">POPULAR</span>
+            <h3>Professional</h3>
+            <h2>₹5,999</h2>
+            <p>Professional business website</p>
+            <ul>
+                <li>✓ 5 Pages</li>
+                <li>✓ Premium Design</li>
+                <li>✓ WhatsApp Integration</li>
+                <li>✓ Responsive Layout</li>
+            </ul>
+            <a href="#contact" class="primary-btn">Choose Plan</a>
+        </div>
+
+        <div class="price-card">
+            <h3>Premium</h3>
+            <h2>₹9,999</h2>
+            <p>Advanced business website</p>
+            <ul>
+                <li>✓ 8 Pages</li>
+                <li>✓ Premium Animations</li>
+                <li>✓ SEO Basics</li>
+                <li>✓ Contact Integration</li>
+            </ul>
+            <a href="#contact" class="primary-btn">Choose Plan</a>
+        </div>
+    </div>
+    <p class="note">Sample prices only. Final pricing depends on project requirements.</p>
+</section>
+
+<section class="contact section" id="contact">
+    <div class="section-heading">
+        <p>GET IN TOUCH</p>
+        <h2>Let's Work Together</h2>
+    </div>
+
+    <form id="contactForm">
+        <input type="text" id="name" placeholder="Your Name" required>
+        <input type="email" id="email" placeholder="Your Email" required>
+        <input type="tel" id="phone" placeholder="Phone Number">
+        <textarea id="message" placeholder="Tell us about your project..." required></textarea>
+        <button type="submit" class="primary-btn">Send Message</button>
+    </form>
+    <p id="formStatus"></p>
+</section>
+
+<footer>
+    <a href="#" class="logo">ELITE<span>.</span></a>
+    <p>Building Your Future Through Innovation.</p>
+    <p>© 2026 Elite Business. All Rights Reserved.</p>
+</footer>
+
+<a class="whatsapp" href="https://wa.me/91YOURNUMBER" target="_blank">WhatsApp</a>
+
+<script src="script.js"></script>
+</body>
+</html>

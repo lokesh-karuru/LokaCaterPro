@@ -1,0 +1,1530 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LOKA Cater Pro — Smart AI Catering & Assistant</title>
+  <style>
+    :root {
+      --maroon: #641220;
+      --maroon-dark: #3b0710;
+      --gold: #d4af37;
+      --gold-light: #f6e7bd;
+      --cream: #fffaf2;
+      --text: #221819;
+      --muted: #6c5d5f;
+      --chat-bg: #101214;
+      --chat-card: #1c2024;
+      --green: #16a34a;
+      --blue: #1d4ed8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--cream);
+      color: var(--text);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    /* Cursor glowing bubble */
+    .cursor-bubble {
+      position: fixed;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(212,175,55,0.45), rgba(100,18,32,0.08));
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      z-index: 9999;
+      transition: transform 0.08s ease-out;
+    }
+
+    /* LOGIN SCREEN - LOKA Cater Pro */
+    .login-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(135deg, rgba(59,7,16,0.94), rgba(100,18,32,0.88)),
+                  url("https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=1400&auto=format&fit=crop&q=80") center/cover;
+    }
+    .login-card {
+      width: min(440px, 100%);
+      background: rgba(255, 250, 242, 0.98);
+      border: 2px solid var(--gold);
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+    }
+    .login-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .brand-badge {
+      background: linear-gradient(135deg, var(--gold), #b58c1b);
+      color: var(--maroon-dark);
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 1.25rem;
+    }
+    .tab-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      padding: 9px;
+      border-radius: 8px;
+      border: 1px solid #d7c7b2;
+      background: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--maroon);
+      color: var(--gold-light);
+      border-color: var(--maroon);
+    }
+    .demo-creds {
+      margin-top: 14px;
+      padding: 10px;
+      border-radius: 10px;
+      background: #f6ede0;
+      font-size: 0.8rem;
+      color: var(--maroon-dark);
+    }
+    .demo-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .demo-pills button {
+      background: #fff;
+      border: 1px solid #cbb69c;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.76rem;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .demo-pills button:hover { background: var(--gold-light); }
+
+    /* MAIN APP WRAPPER */
+    .app-shell { display: none; }
+    .app-shell.visible { display: block; }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(59, 7, 16, 0.96);
+      backdrop-filter: blur(8px);
+      color: #fff;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 2px solid var(--gold);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--gold);
+    }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+    nav a {
+      color: #f8f0e3;
+      text-decoration: none;
+      font-size: 0.88rem;
+      transition: color 0.2s;
+    }
+    nav a:hover { color: var(--gold); }
+
+    .user-chip {
+      background: rgba(212,175,55,0.16);
+      border: 1px solid var(--gold);
+      color: var(--gold-light);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+    }
+    .role-select {
+      background: #2b060d;
+      color: var(--gold-light);
+      border: 1px solid var(--gold);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .cart-pill {
+      background: var(--gold);
+      color: var(--maroon-dark);
+      border: none;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .logout-btn {
+      background: transparent;
+      border: 1px solid #f0b6b6;
+      color: #ffd4d4;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.82rem;
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, rgba(59,7,16,0.88), rgba(100,18,32,0.82)),
+                  url("https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1400&auto=format&fit=crop&q=80") center/cover;
+      color: #fff;
+      padding: 74px 24px;
+      text-align: center;
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      color: var(--gold-light);
+      margin-bottom: 10px;
+    }
+    .hero p {
+      max-width: 720px;
+      margin: 0 auto 24px;
+      color: #f5e9db;
+    }
+    .hero-actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn {
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.16s;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn-gold { background: var(--gold); color: var(--maroon-dark); }
+    .btn-maroon { background: var(--maroon); color: var(--gold-light); }
+    .btn-outline { background: transparent; color: #fff; border: 1.5px solid var(--gold); }
+
+    section {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 44px 20px;
+    }
+    h2.section-title {
+      font-size: 1.75rem;
+      color: var(--maroon);
+      margin-bottom: 6px;
+    }
+    .section-sub { color: var(--muted); margin-bottom: 20px; }
+
+    /* Operations Interactive Cards */
+    .ops-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+    }
+    .ops-card {
+      background: #fff;
+      border: 1px solid #eadbc8;
+      border-radius: 14px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.25s, box-shadow 0.25s;
+    }
+    .ops-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 24px rgba(66,9,19,0.12);
+    }
+    .ops-img {
+      width: 100%;
+      height: 125px;
+      object-fit: cover;
+      display: block;
+    }
+    .ops-body { padding: 14px; }
+    .ops-link { color: var(--maroon); font-weight: 700; font-size: 0.84rem; margin-top: 6px; display: inline-block; }
+
+    /* Kitchen, Packing & Vehicle Live Sections */
+    .stage-box {
+      background: #fff;
+      border: 1px solid #eadbc8;
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 8px 24px rgba(59,7,16,0.06);
+    }
+    .media-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+      margin-top: 14px;
+    }
+    .photo-card {
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid #eadbc8;
+      background: #fcf7ef;
+    }
+    .photo-card img {
+      width: 100%;
+      height: 185px;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.35s ease;
+    }
+    .photo-card:hover img { transform: scale(1.05); }
+    .photo-cap { padding: 12px; }
+
+    /* Packing dynamic list */
+    .packing-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+    .pack-item {
+      border: 1px solid #e4d3bc;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #fffdf9;
+      display: flex;
+      flex-direction: column;
+    }
+    .pack-item img {
+      width: 100%;
+      height: 130px;
+      object-fit: cover;
+    }
+    .pack-meta { padding: 12px; font-size: 0.88rem; }
+    .seal-badge {
+      display: inline-block;
+      margin-top: 6px;
+      background: #dcfce7;
+      color: #166534;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    /* Van loading progress */
+    .van-layout {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 20px;
+      align-items: center;
+    }
+    .van-photo {
+      width: 100%;
+      height: 250px;
+      object-fit: cover;
+      border-radius: 14px;
+      border: 2px solid var(--gold);
+    }
+    .progress-track {
+      width: 100%;
+      height: 14px;
+      background: #f0e3d0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 10px 0;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--maroon), var(--gold));
+      transition: width 0.5s ease;
+    }
+
+    /* Filter chips & Menu Grid */
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .chip {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid #d7c7b2;
+      background: #fff;
+      cursor: pointer;
+      font-size: 0.88rem;
+    }
+    .chip.active {
+      background: var(--maroon);
+      color: #fff;
+      border-color: var(--maroon);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid #eee1d1;
+      box-shadow: 0 6px 20px rgba(66,9,19,0.06);
+      transition: transform 0.25s, box-shadow 0.25s;
+      display: flex;
+      flex-direction: column;
+    }
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 26px rgba(66,9,19,0.12);
+    }
+    .food-img-wrap {
+      height: 170px;
+      position: relative;
+      overflow: hidden;
+      background: #f6e7bd;
+    }
+    .food-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.35s ease;
+    }
+    .card:hover .food-img-wrap img { transform: scale(1.07); }
+    .badge-type {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #fff;
+      z-index: 2;
+    }
+    .veg { background: #15803d; }
+    .nonveg { background: #b91c1c; }
+
+    .card-body {
+      padding: 15px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .card-title { font-size: 1.05rem; font-weight: 700; color: var(--maroon-dark); }
+    .card-desc { font-size: 0.85rem; color: var(--muted); }
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .qty-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid #dfd1be;
+      border-radius: 999px;
+      padding: 2px 8px;
+    }
+    .qty-box button {
+      border: none;
+      background: none;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 1rem;
+      color: var(--maroon);
+    }
+    .price { font-weight: 700; color: var(--maroon); }
+    .add-btn {
+      background: var(--green);
+      color: #fff;
+      border: none;
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+    .add-btn:hover { transform: scale(1.07); }
+
+    /* Forms & Panels */
+    .split {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 22px;
+    }
+    .panel {
+      background: #fff;
+      padding: 22px;
+      border-radius: 16px;
+      border: 1px solid #eee1d1;
+    }
+    .pkg-item {
+      padding: 10px;
+      border-radius: 10px;
+      background: #fcf7ef;
+      border: 1px solid #efe3d2;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .form-grid .full { grid-column: 1 / -1; }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid #d7c7b2;
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+
+    /* Timeline */
+    .timeline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .step {
+      flex: 1 1 125px;
+      padding: 10px 8px;
+      border-radius: 10px;
+      background: #f5ede3;
+      text-align: center;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .step.done {
+      background: var(--maroon);
+      color: var(--gold-light);
+    }
+
+    /* Floating Pop Bubble */
+    .fly-bubble {
+      position: fixed;
+      z-index: 9999;
+      background: var(--gold);
+      color: var(--maroon-dark);
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      pointer-events: none;
+      animation: flyUp 0.7s ease-out forwards;
+    }
+    @keyframes flyUp {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-60px) scale(0.6); }
+    }
+
+    /* LOKA Chat Assistant */
+    .chat-launcher {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 1000;
+      background: var(--maroon);
+      color: var(--gold-light);
+      border: 2px solid var(--gold);
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    }
+    .chatbot-window {
+      position: fixed;
+      bottom: 78px;
+      right: 20px;
+      width: min(400px, calc(100vw - 24px));
+      height: 580px;
+      background: var(--chat-bg);
+      color: #fff;
+      border-radius: 18px;
+      border: 1px solid #2b3036;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 1000;
+    }
+    .chatbot-window.open { display: flex; }
+
+    .chat-header {
+      padding: 13px 16px;
+      background: #16191d;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #262b31;
+    }
+    .bot-id { display: flex; align-items: center; gap: 10px; }
+    .bot-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: #15803d;
+      display: grid;
+      place-items: center;
+      font-size: 1.2rem;
+    }
+    .bot-status { font-size: 0.78rem; color: #22c55e; }
+    .hdr-actions { display: flex; align-items: center; gap: 8px; }
+    .hdr-btn {
+      background: #23272c; border: none; color: #d1d5db;
+      border-radius: 8px; padding: 5px 8px; cursor: pointer; font-size: 0.85rem;
+    }
+
+    .chat-messages {
+      flex: 1;
+      padding: 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .msg {
+      max-width: 86%;
+      padding: 10px 13px;
+      border-radius: 12px;
+      font-size: 0.89rem;
+      white-space: pre-line;
+    }
+    .msg.bot { align-self: flex-start; background: #23272c; color: #f3f4f6; }
+    .msg.user { align-self: flex-end; background: var(--blue); color: #fff; }
+
+    .chat-food-card {
+      background: var(--chat-card);
+      border: 1px solid #2f353d;
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .chat-food-info { display: flex; align-items: center; gap: 10px; }
+    .chat-food-thumb {
+      width: 50px; height: 50px; border-radius: 10px;
+      object-fit: cover;
+    }
+    .avail-tag {
+      display: inline-block;
+      margin-top: 3px;
+      font-size: 0.72rem;
+      background: #14532d;
+      color: #4ade80;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .quick-actions {
+      display: flex;
+      gap: 6px;
+      padding: 8px 12px;
+      overflow-x: auto;
+      border-top: 1px solid #23272c;
+      background: #14171a;
+    }
+    .qa-btn {
+      white-space: nowrap;
+      background: #23272c;
+      color: #e5e7eb;
+      border: 1px solid #323840;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.76rem;
+      cursor: pointer;
+    }
+    .qa-btn:hover { border-color: var(--gold); }
+
+    .chat-input-bar {
+      padding: 10px;
+      background: #16191d;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-top: 1px solid #262b31;
+    }
+    .chat-input-bar input[type="text"] {
+      flex: 1;
+      background: #23272c;
+      border: 1px solid #323840;
+      color: #fff;
+      border-radius: 999px;
+      padding: 9px 14px;
+    }
+    .icon-btn {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: #2a2f36;
+      color: #fff;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 1rem;
+    }
+    .send-btn { background: #15803d; }
+    .mic-btn.listening { background: #dc2626; }
+
+    /* Cart Drawer */
+    .cart-modal {
+      position: fixed;
+      top: 0; right: -400px;
+      width: min(360px, 100vw);
+      height: 100vh;
+      background: #fff;
+      z-index: 1100;
+      box-shadow: -8px 0 30px rgba(0,0,0,0.22);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      transition: right 0.25s ease;
+    }
+    .cart-modal.open { right: 0; }
+    .cart-items { flex: 1; overflow-y: auto; margin: 14px 0; }
+    .cart-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid #eee;
+    }
+  </style>
+</head>
+<body>
+  <div class="cursor-bubble" id="cursorBubble"></div>
+
+  <!-- 1. LOGIN PAGE: LOKA Cater Pro -->
+  <div class="login-screen" id="loginScreen">
+    <div class="login-card">
+      <div class="login-logo">
+        <div class="brand-badge">L</div>
+        <div>
+          <h2 style="color:var(--maroon);">LOKA Cater Pro</h2>
+          <small style="color:var(--muted);">Smart AI Catering & Operations Suite</small>
+        </div>
+      </div>
+
+      <div class="tab-row">
+        <button class="tab-btn active" id="tabLogin" onclick="switchAuthTab('login')">Sign In</button>
+        <button class="tab-btn" id="tabRegister" onclick="switchAuthTab('register')">Create Account</button>
+      </div>
+
+      <form id="authForm" onsubmit="handleAuth(event)" style="display:grid;gap:10px;">
+        <input type="text" id="authUser" placeholder="Username" required />
+        <input type="password" id="authPass" placeholder="Password" required />
+        <select id="authRole" style="display:none;">
+          <option value="Customer">Customer</option>
+          <option value="Admin">Admin</option>
+          <option value="Manager">Catering Manager</option>
+          <option value="Chef">Chef</option>
+          <option value="Staff">Staff</option>
+          <option value="Delivery">Delivery Team</option>
+        </select>
+        <button type="submit" class="btn btn-maroon" id="authSubmitBtn">Login to LOKA Cater Pro</button>
+      </form>
+      <div id="authMsg" style="margin-top:10px;font-size:0.85rem;font-weight:600;color:#b91c1c;"></div>
+
+      <div class="demo-creds">
+        <strong>Quick Demo Sign-In (click any role):</strong>
+        <div class="demo-pills">
+          <button type="button" onclick="quickLogin('loka_guest','loka123','Customer')">Customer</button>
+          <button type="button" onclick="quickLogin('admin','admin123','Admin')">Admin</button>
+          <button type="button" onclick="quickLogin('manager','mgr123','Manager')">Manager</button>
+          <button type="button" onclick="quickLogin('masterchef','chef123','Chef')">Chef</button>
+          <button type="button" onclick="quickLogin('staff','staff123','Staff')">Staff</button>
+          <button type="button" onclick="quickLogin('driver','van123','Delivery')">Delivery</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. MAIN LOKA CATER PRO APPLICATION -->
+  <div class="app-shell" id="appShell">
+    <header>
+      <div class="brand">
+        <div class="brand-badge">L</div>
+        <span>LOKA Cater Pro</span>
+      </div>
+      <nav>
+        <a href="#menu">Food Menu</a>
+        <a href="#kitchen">Kitchen Prep</a>
+        <a href="#packing">Food Packing</a>
+        <a href="#vehicle">Vehicle Loading</a>
+        <a href="#booking">Book Event</a>
+        <a href="#tracking">Tracking</a>
+        <span class="user-chip" id="loggedUserChip">User</span>
+        <select class="role-select" id="roleSwitcher" onchange="renderRoleDashboard()">
+          <option value="Customer">Customer</option>
+          <option value="Admin">Admin</option>
+          <option value="Manager">Manager</option>
+          <option value="Chef">Chef</option>
+          <option value="Staff">Staff</option>
+          <option value="Delivery">Delivery</option>
+        </select>
+        <button class="cart-pill" onclick="toggleCart()">Cart (<span id="cartCount">0</span>) • ₹<span id="cartTotal">0</span></button>
+        <button class="logout-btn" onclick="logout()">Logout</button>
+      </nav>
+    </header>
+
+    <section class="hero" style="max-width:none;">
+      <h1>LOKA Cater Pro — Smart AI Catering</h1>
+      <p>Realistic food menus, live Master Chef kitchen prep, dynamic dish packing synced with your cart, LOKA catering vans, and our 24/7 LOKA Chat Assistant.</p>
+      <div class="hero-actions">
+        <a href="#menu"><button class="btn btn-gold">Explore Real Food Menu</button></a>
+        <button class="btn btn-outline" onclick="toggleChat(true)">Ask LOKA Chat Assistant</button>
+      </div>
+    </section>
+
+    <!-- Interactive Operations Cards -->
+    <section id="operations">
+      <h2 class="section-title">LOKA Live Catering Operations</h2>
+      <p class="section-sub">Click any stage below to jump directly to its live view.</p>
+      <div class="ops-grid">
+        <div class="ops-card" onclick="location.href='#menu'">
+          <img class="ops-img" src="https://upload.wikimedia.org/wikipedia/commons/1/15/Veg_Thali.jpg" alt="Food Ordering" />
+          <div class="ops-body">
+            <h4>1. Food Ordering</h4>
+            <p class="card-desc">Browse realistic Indian & royal dishes.</p>
+            <span class="ops-link">Open Menu →</span>
+          </div>
+        </div>
+        <div class="ops-card" onclick="location.href='#kitchen'">
+          <img class="ops-img" src="https://images.unsplash.com/photo-1505275350441-83dcda8eeef5?w=800&auto=format&fit=crop&q=80" alt="Kitchen Preparation" />
+          <div class="ops-body">
+            <h4>2. Kitchen Preparation</h4>
+            <p class="card-desc">Master chefs cooking in LOKA commercial kitchen.</p>
+            <span class="ops-link">Open Kitchen →</span>
+          </div>
+        </div>
+        <div class="ops-card" onclick="location.href='#packing'">
+          <img class="ops-img" src="https://upload.wikimedia.org/wikipedia/commons/e/e8/Salad_bar.JPG" alt="Food Packing" />
+          <div class="ops-body">
+            <h4>3. Live Food Packing</h4>
+            <p class="card-desc">Auto-updates with every dish you add to cart.</p>
+            <span class="ops-link">Open Packing →</span>
+          </div>
+        </div>
+        <div class="ops-card" onclick="location.href='#vehicle'">
+          <img class="ops-img" src="https://upload.wikimedia.org/wikipedia/commons/0/0d/Mercedes-Benz_Sprinter.JPG" alt="Vehicle Loading" />
+          <div class="ops-body">
+            <h4>4. Vehicle Loading</h4>
+            <p class="card-desc">Realistic LOKA catering van & container loading.</p>
+            <span class="ops-link">Open Loading Bay →</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Realistic Food Menu -->
+    <section id="menu">
+      <h2 class="section-title">LOKA Food Menu</h2>
+      <p class="section-sub">Add dishes to your cart—watch them pop in and sync automatically with Food Packing & Van Loading!</p>
+      <div class="filters">
+        <button class="chip active" onclick="filterMenu('All', this)">All</button>
+        <button class="chip" onclick="filterMenu('Vegetarian', this)">Vegetarian</button>
+        <button class="chip" onclick="filterMenu('Non-Vegetarian', this)">Non-Vegetarian</button>
+        <button class="chip" onclick="filterMenu('Special Food', this)">Special Food</button>
+        <button class="chip" onclick="filterMenu('Breakfast', this)">Breakfast</button>
+        <button class="chip" onclick="filterMenu('Lunch', this)">Lunch</button>
+        <button class="chip" onclick="filterMenu('Dinner', this)">Dinner</button>
+        <button class="chip" onclick="filterMenu('Snacks', this)">Snacks</button>
+        <button class="chip" onclick="filterMenu('Desserts', this)">Desserts</button>
+        <button class="chip" onclick="filterMenu('Beverages', this)">Beverages</button>
+      </div>
+      <div class="grid" id="menuGrid"></div>
+    </section>
+
+    <!-- Kitchen Preparation (Real Kitchen & Master Chef Images) -->
+    <section id="kitchen">
+      <h2 class="section-title">LOKA Commercial Kitchen & Master Chefs</h2>
+      <p class="section-sub">Fresh preparation under strict FSSAI hygiene by our Master Culinary Team.</p>
+      <div class="stage-box">
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:center;">
+          <strong>Live Kitchen Queue: <span id="kitchenOrderLabel">Ready for your selection</span></strong>
+          <button class="btn btn-maroon" onclick="advanceOrderStage(2)">Mark Kitchen Prep Active</button>
+        </div>
+        <div class="media-grid">
+          <div class="photo-card">
+            <img src="https://images.unsplash.com/photo-1505275350441-83dcda8eeef5?w=900&auto=format&fit=crop&q=80" alt="LOKA Master Chef Station" />
+            <div class="photo-cap">
+              <strong>Master Chef Culinary Line</strong>
+              <p class="card-desc">Fresh spices, slow-cooked dum biryanis, and custom event gravies.</p>
+            </div>
+          </div>
+          <div class="photo-card">
+            <img src="https://images.unsplash.com/photo-1588854337236-6889d631faa8?w=900&auto=format&fit=crop&q=80" alt="Hygienic Commercial Kitchen" />
+            <div class="photo-cap">
+              <strong>Sanitized Prep & Cutting Bay</strong>
+              <p class="card-desc">Dedicated Veg & Non-Veg stainless steel commercial counters.</p>
+            </div>
+          </div>
+          <div class="photo-card">
+            <img src="https://images.unsplash.com/photo-1544025162-d76694265947?w=900&auto=format&fit=crop&q=80" alt="Master Chef Plating" />
+            <div class="photo-cap">
+              <strong>Master Quality Tasting & Plating</strong>
+              <p class="card-desc">Every batch is tasted and temperature-checked before packing.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dynamic Food Packing (Updates live with whatever customer adds!) -->
+    <section id="packing">
+      <h2 class="section-title">Live Food Packing & Plated Dishes</h2>
+      <p class="section-sub">Automatically shows every dish & plate count you add to your cart, packed in thermal catering containers.</p>
+      <div class="stage-box">
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:center;">
+          <div>
+            <strong>Total Dishes Packed: <span id="packedDishCount">0</span></strong> •
+            <span>Thermal Trays Sealed: <strong id="packedTrayCount">0</strong></span>
+          </div>
+          <button class="btn btn-gold" onclick="advanceOrderStage(3)">Seal All Containers</button>
+        </div>
+        <div class="packing-grid" id="packingGrid"></div>
+      </div>
+    </section>
+
+    <!-- Realistic Vehicle Loading & Van -->
+    <section id="vehicle">
+      <h2 class="section-title">LOKA Catering Van & Vehicle Loading Bay</h2>
+      <p class="section-sub">Temperature-controlled LOKA fleet ready to transport your packed trays.</p>
+      <div class="stage-box">
+        <div class="van-layout">
+          <img class="van-photo" src="https://upload.wikimedia.org/wikipedia/commons/0/0d/Mercedes-Benz_Sprinter.JPG" alt="LOKA Catering Delivery Van" />
+          <div>
+            <h3 style="color:var(--maroon);">Van #LOKA-VAN-04 (Thermal Hold: 68°C)</h3>
+            <p class="card-desc" style="margin:6px 0 12px;">Insulated stainless racks lock catering trays upright during transit to weddings, birthdays, and corporate venues.</p>
+            <p><strong>Trays Ready to Load:</strong> <span id="vanTrayCount">0</span> trays</p>
+            <p><strong>Loading Status:</strong> <span id="vanLoadStatus">Waiting for packed dishes</span></p>
+            <div class="progress-track"><div class="progress-fill" id="vanProgress"></div></div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;">
+              <button class="btn btn-gold" onclick="simulateVanLoading()">Load Trays Into Van</button>
+              <button class="btn btn-maroon" onclick="advanceOrderStage(5)">Dispatch Van</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Packages & Booking -->
+    <section id="packages">
+      <h2 class="section-title">Catering Packages & Event Booking</h2>
+      <div class="split">
+        <div class="panel">
+          <h3 style="color:var(--maroon);margin-bottom:12px;">LOKA Packages (Per Guest)</h3>
+          <div class="pkg-item"><strong>Basic (₹350):</strong> 2 Starters, 2 Mains, Rice, Dessert</div>
+          <div class="pkg-item"><strong>Standard (₹550):</strong> 3 Starters, 4 Mains, Biryani, 2 Desserts</div>
+          <div class="pkg-item"><strong>Premium (₹850):</strong> Live Counters, 5 Mains, Desserts & Beverages</div>
+          <div class="pkg-item"><strong>Wedding (₹1,200):</strong> Royal Feast + Dedicated LOKA Staff</div>
+          <div class="pkg-item"><strong>Birthday (₹480):</strong> Snacks, Kids Specials, Mains & Dessert Bar</div>
+          <div class="pkg-item"><strong>Corporate (₹500):</strong> Executive Buffet & Beverage Station</div>
+        </div>
+
+        <div class="panel" id="booking">
+          <h3 style="color:var(--maroon);margin-bottom:12px;">Book Your Event</h3>
+          <form class="form-grid" onsubmit="submitBooking(event)">
+            <input type="text" id="bName" placeholder="Customer Name" required />
+            <input type="tel" id="bPhone" placeholder="Phone Number" required />
+            <input type="email" id="bEmail" placeholder="Email Address" required />
+            <select id="bType">
+              <option>Wedding</option>
+              <option>Birthday</option>
+              <option>Corporate Event</option>
+              <option>Private Party</option>
+            </select>
+            <input type="date" id="bDate" required />
+            <input type="number" id="bGuests" placeholder="No. of Guests" min="10" value="150" required />
+            <select id="bPackage" class="full">
+              <option value="350">Basic Package (₹350/guest)</option>
+              <option value="550">Standard Package (₹550/guest)</option>
+              <option value="850">Premium Package (₹850/guest)</option>
+              <option value="1200">Wedding Package (₹1,200/guest)</option>
+            </select>
+            <input type="text" id="bLocation" class="full" placeholder="Event Venue / Location" required />
+            <textarea id="bNotes" class="full" rows="2" placeholder="Special requirements (Jain, vegan, live counters)"></textarea>
+            <button type="submit" class="btn btn-gold full">Confirm LOKA Booking</button>
+          </form>
+          <div id="bookingConfirmation" style="margin-top:12px;font-weight:700;color:var(--green);"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Order Tracking & Role Panel -->
+    <section id="tracking">
+      <h2 class="section-title">Live Order Tracking & Role Panel (<span id="activeRoleTitle">Customer</span>)</h2>
+      <div class="panel">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <input type="text" id="trackInput" placeholder="Order ID (e.g., LOKA-1024)" style="max-width:260px;" value="LOKA-1024" />
+          <button class="btn btn-gold" onclick="trackOrder()">Check Status</button>
+        </div>
+        <div id="trackResult" style="margin-top:12px;font-weight:600;"></div>
+        <div class="timeline" id="trackTimeline"></div>
+        <div id="roleDashboardContent" style="margin-top:18px;padding-top:16px;border-top:1px solid #eee;"></div>
+      </div>
+    </section>
+
+    <!-- Cart Drawer -->
+    <div class="cart-modal" id="cartModal">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="color:var(--maroon);">LOKA Cart</h3>
+        <button onclick="toggleCart()" style="background:none;border:none;font-size:1.4rem;cursor:pointer;">×</button>
+      </div>
+      <div class="cart-items" id="cartItems"></div>
+      <div style="border-top:1px solid #ddd;padding-top:12px;">
+        <div style="display:flex;justify-content:space-between;font-weight:700;margin-bottom:10px;">
+          <span>Total</span>
+          <span>₹<span id="drawerTotal">0</span></span>
+        </div>
+        <button class="btn btn-gold" style="width:100%;" onclick="placeQuickOrder()">Confirm Order & Send to Kitchen</button>
+      </div>
+    </div>
+
+    <!-- LOKA Chat Assistant -->
+    <button class="chat-launcher" onclick="toggleChat()">💬 LOKA Chat Assistant</button>
+
+    <div class="chatbot-window open" id="chatbotWindow">
+      <div class="chat-header">
+        <div class="bot-id">
+          <div class="bot-avatar">🤖</div>
+          <div>
+            <div style="font-weight:700;">LOKA Chat Assistant</div>
+            <div class="bot-status">● Online • Ask anything</div>
+          </div>
+        </div>
+        <div class="hdr-actions">
+          <button class="hdr-btn" title="Optional AI API Key" onclick="configureAIKey()">⚙️</button>
+          <button class="hdr-btn" onclick="toggleChat(false)">×</button>
+        </div>
+      </div>
+
+      <div class="chat-messages" id="chatMessages">
+        <div class="msg bot">Hello! Welcome to <strong>LOKA Cater Pro</strong>. Ask me anything about our menus, Jain/vegan options, pricing, kitchen hygiene, packing, delivery vans, or event bookings!</div>
+      </div>
+
+      <div class="quick-actions">
+        <button class="qa-btn" onclick="quickAsk('Show me vegetarian food')">Veg Menu</button>
+        <button class="qa-btn" onclick="quickAsk('Show non-veg biryani')">Non-Veg</button>
+        <button class="qa-btn" onclick="quickAsk('How much for 200 guests?')">Pricing</button>
+        <button class="qa-btn" onclick="quickAsk('How is food packed?')">Packing</button>
+        <button class="qa-btn" onclick="quickAsk('Do you have Jain or vegan food?')">Dietary</button>
+        <button class="qa-btn" onclick="quickAsk('Track order LOKA-1024')">Track Order</button>
+      </div>
+
+      <div class="chat-input-bar">
+        <input type="file" id="chatFile" style="display:none;" accept="image/*,.pdf" onchange="handleAttachment(this)" />
+        <button class="icon-btn" title="Upload image or document" onclick="document.getElementById('chatFile').click()">+</button>
+        <input type="text" id="chatInput" placeholder="Ask LOKA Assistant anything..." onkeydown="if(event.key==='Enter') sendMessage()" />
+        <button class="icon-btn mic-btn" id="micBtn" title="Voice input" onclick="startVoice()">🎤</button>
+        <button class="icon-btn send-btn" title="Send" onclick="sendMessage()">➤</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- AUTHENTICATION (LOKA Cater Pro) ---
+    let authMode = "login";
+    const DEFAULT_USERS = [
+      { user: "loka_guest", pass: "loka123", role: "Customer" },
+      { user: "admin", pass: "admin123", role: "Admin" },
+      { user: "manager", pass: "mgr123", role: "Manager" },
+      { user: "masterchef", pass: "chef123", role: "Chef" },
+      { user: "staff", pass: "staff123", role: "Staff" },
+      { user: "driver", pass: "van123", role: "Delivery" }
+    ];
+
+    function getUsers() {
+      const saved = JSON.parse(localStorage.getItem("loka_users") || "null");
+      if (!saved) {
+        localStorage.setItem("loka_users", JSON.stringify(DEFAULT_USERS));
+        return DEFAULT_USERS;
+      }
+      return saved;
+    }
+
+    function switchAuthTab(mode) {
+      authMode = mode;
+      document.getElementById("tabLogin").classList.toggle("active", mode === "login");
+      document.getElementById("tabRegister").classList.toggle("active", mode === "register");
+      document.getElementById("authRole").style.display = mode === "register" ? "block" : "none";
+      document.getElementById("authSubmitBtn").textContent = mode === "register" ? "Create Account & Enter" : "Login to LOKA Cater Pro";
+      document.getElementById("authMsg").textContent = "";
+    }
+
+    function handleAuth(e) {
+      e.preventDefault();
+      const user = document.getElementById("authUser").value.trim();
+      const pass = document.getElementById("authPass").value.trim();
+      const role = document.getElementById("authRole").value;
+      const msg = document.getElementById("authMsg");
+      const users = getUsers();
+
+      if (authMode === "register") {
+        if (users.some(u => u.user.toLowerCase() === user.toLowerCase())) {
+          msg.textContent = "Username already exists. Please sign in or pick another username.";
+          return;
+        }
+        users.push({ user, pass, role });
+        localStorage.setItem("loka_users", JSON.stringify(users));
+        enterApp(user, role);
+      } else {
+        const found = users.find(u => u.user === user && u.pass === pass);
+        if (!found) {
+          msg.textContent = "Invalid username or password. Use a demo button below or create an account.";
+          return;
+        }
+        enterApp(found.user, found.role);
+      }
+    }
+
+    function quickLogin(user, pass, role) {
+      document.getElementById("authUser").value = user;
+      document.getElementById("authPass").value = pass;
+      enterApp(user, role);
+    }
+
+    function enterApp(user, role) {
+      document.getElementById("loginScreen").style.display = "none";
+      document.getElementById("appShell").classList.add("visible");
+      document.getElementById("loggedUserChip").textContent = `${user} (${role})`;
+      document.getElementById("roleSwitcher").value = role;
+      renderRoleDashboard();
+    }
+
+    function logout() {
+      document.getElementById("appShell").classList.remove("visible");
+      document.getElementById("loginScreen").style.display = "flex";
+    }
+
+    // --- MENU DATA WITH REAL PHOTOGRAPHY ---
+    const MENU = [
+      { id: 1, name: "Veg Special Thali", category: "Vegetarian", meal: "Lunch", type: "veg", price: 320, img: "https://upload.wikimedia.org/wikipedia/commons/1/15/Veg_Thali.jpg", desc: "Paneer curry, dal tadka, jeera rice, rotis, raita & sweet." },
+      { id: 2, name: "Hyderabadi Chicken Biryani", category: "Non-Vegetarian", meal: "Dinner", type: "nonveg", price: 380, img: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Hyderabadi_Chicken_Biryani.jpg/1024px-Hyderabadi_Chicken_Biryani.jpg", desc: "Slow-cooked aromatic basmati rice with marinated chicken." },
+      { id: 3, name: "Paneer Butter Masala", category: "Vegetarian", meal: "Dinner", type: "veg", price: 290, img: "https://images.unsplash.com/photo-1631452180519-c014fe946bc7?w=800&auto=format&fit=crop&q=80", desc: "Rich creamy tomato gravy with soft cottage cheese cubes." },
+      { id: 4, name: "Tandoori Chicken Platter", category: "Non-Vegetarian", meal: "Dinner", type: "nonveg", price: 360, img: "https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?w=800&auto=format&fit=crop&q=80", desc: "Charcoal-grilled smoky spiced chicken with mint chutney." },
+      { id: 5, name: "LOKA Royal Maharaja Feast", category: "Special Food", meal: "Lunch", type: "veg", price: 540, img: "https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?w=800&auto=format&fit=crop&q=80", desc: "Signature festive thali with saffron pulao, 3 curries & sweets." },
+      { id: 6, name: "Morning Breakfast Platter", category: "Breakfast", meal: "Breakfast", type: "veg", price: 190, img: "https://images.unsplash.com/photo-1522322420883-600684d7f9f1?w=800&auto=format&fit=crop&q=80", desc: "Fresh morning breakfast buffet selection with hot beverages." },
+      { id: 7, name: "Crispy Chaat & Snack Bites", category: "Snacks", meal: "Snacks", type: "veg", price: 180, img: "https://images.unsplash.com/photo-1601050690597-df0568f70950?w=800&auto=format&fit=crop&q=80", desc: "Golden spiced street-style snacks served with tangy chutneys." },
+      { id: 8, name: "Chicken 65 & Crispy Bites", category: "Non-Vegetarian", meal: "Snacks", type: "nonveg", price: 310, img: "https://images.unsplash.com/photo-1606491956689-2ea866880c84?w=800&auto=format&fit=crop&q=80", desc: "Crisp curry-leaf spiced chicken appetizer." },
+      { id: 9, name: "Gulab Jamun & Festive Sweets", category: "Desserts", meal: "Desserts", type: "veg", price: 160, img: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800&auto=format&fit=crop&q=80", desc: "Traditional festive dessert bowls garnished with pistachios." },
+      { id: 10, name: "Fresh Fruit & Rose Lassi", category: "Beverages", meal: "Beverages", type: "veg", price: 95, img: "https://images.unsplash.com/photo-1543353071-c953d88f7033?w=800&auto=format&fit=crop&q=80", desc: "Chilled welcome drinks & refreshing spiced coolers." }
+    ];
+
+    const STAGES = [
+      "Order Placed",
+      "Booking Confirmed",
+      "Food Preparation",
+      "Food Packing",
+      "Ready for Delivery",
+      "Out for Delivery",
+      "Delivered"
+    ];
+
+    let currentStageIndex = 2;
+    let cart = [];
+    let cardQuantities = {};
+    let bookings = [{ id: "LOKA-1024", name: "Ananya Sharma", event: "Wedding", guests: 200 }];
+    let openaiKey = localStorage.getItem("loka_ai_key") || "";
+
+    // Cursor glow
+    const bubble = document.getElementById("cursorBubble");
+    document.addEventListener("mousemove", (e) => {
+      bubble.style.left = e.clientX + "px";
+      bubble.style.top = e.clientY + "px";
+    });
+
+    function renderMenu(filter = "All") {
+      const grid = document.getElementById("menuGrid");
+      const items = filter === "All" ? MENU : MENU.filter(i => i.category === filter || i.meal === filter);
+      grid.innerHTML = items.map(item => {
+        const q = cardQuantities[item.id] || 1;
+        return `
+          <div class="card">
+            <div class="food-img-wrap">
+              <span class="badge-type ${item.type}">${item.type === "veg" ? "VEG" : "NON-VEG"}</span>
+              <img src="${item.img}" alt="${item.name}" loading="lazy" />
+            </div>
+            <div class="card-body">
+              <div>
+                <div class="card-title">${item.name}</div>
+                <div class="card-desc">${item.desc}</div>
+              </div>
+              <div class="card-footer">
+                <span class="price">₹${item.price}</span>
+                <div class="qty-box">
+                  <button onclick="setCardQty(${item.id}, -1)">-</button>
+                  <span id="cqty-${item.id}">${q}</span>
+                  <button onclick="setCardQty(${item.id}, 1)">+</button>
+                </div>
+                <button class="add-btn" onclick="addToCart(${item.id}, event)">+ Add</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function setCardQty(id, delta) {
+      const next = Math.max(1, (cardQuantities[id] || 1) + delta);
+      cardQuantities[id] = next;
+      const el = document.getElementById("cqty-" + id);
+      if (el) el.textContent = next;
+    }
+
+    function filterMenu(category, el) {
+      document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+      el.classList.add("active");
+      renderMenu(category);
+    }
+
+    function addToCart(id, event, forceQty) {
+      const item = MENU.find(m => m.id === id);
+      const qtyToAdd = forceQty || cardQuantities[id] || 1;
+      const existing = cart.find(c => c.id === id);
+      if (existing) existing.qty += qtyToAdd;
+      else cart.push({ ...item, qty: qtyToAdd });
+      updateCartUI();
+
+      if (event) {
+        const fly = document.createElement("div");
+        fly.className = "fly-bubble";
+        fly.textContent = `+${qtyToAdd} ${item.name}`;
+        fly.style.left = event.clientX + "px";
+        fly.style.top = event.clientY + "px";
+        document.body.appendChild(fly);
+        setTimeout(() => fly.remove(), 700);
+      }
+    }
+
+    function updateCartUI() {
+      const count = cart.reduce((s, i) => s + i.qty, 0);
+      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      document.getElementById("cartCount").textContent = count;
+      document.getElementById("cartTotal").textContent = total;
+      document.getElementById("drawerTotal").textContent = total;
+
+      const list = document.getElementById("cartItems");
+      if (!cart.length) {
+        list.innerHTML = "<p style='color:#777;'>Your LOKA cart is empty.</p>";
+      } else {
+        list.innerHTML = cart.map(item => `
+          <div class="cart-row">
+            <div><strong>${item.name}</strong><br/><small>₹${item.price} × ${item.qty}</small></div>
+            <div>
+              <button onclick="changeQty(${item.id}, -1)">-</button>
+              <button onclick="changeQty(${item.id}, 1)">+</button>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      // Sync Live Kitchen, Packing & Vehicle Bay!
+      renderLivePacking();
+    }
+
+    function renderLivePacking() {
+      const grid = document.getElementById("packingGrid");
+      const totalPlates = cart.reduce((s, i) => s + i.qty, 0);
+      const trays = Math.ceil(totalPlates / 5) || 0;
+
+      document.getElementById("packedDishCount").textContent = totalPlates;
+      document.getElementById("packedTrayCount").textContent = trays;
+      document.getElementById("vanTrayCount").textContent = trays;
+      document.getElementById("kitchenOrderLabel").textContent =
+        totalPlates ? `Cooking ${totalPlates} plates across ${cart.length} dish types` : "Add dishes from menu to see live kitchen queue";
+
+      if (!cart.length) {
+        grid.innerHTML = `<p style="color:var(--muted);grid-column:1/-1;">No dishes added yet. Click <strong>+ Add</strong> on any dish in the menu to see plated containers update here!</p>`;
+        document.getElementById("vanLoadStatus").textContent = "Waiting for packed dishes";
+        document.getElementById("vanProgress").style.width = "0%";
+        return;
+      }
+
+      grid.innerHTML = cart.map(item => `
+        <div class="pack-item">
+          <img src="${item.img}" alt="${item.name} plated" />
+          <div class="pack-meta">
+            <strong>${item.name}</strong>
+            <div>Plates / Servings: <strong>${item.qty}</strong></div>
+            <span class="seal-badge">✓ Thermal Container Sealed</span>
+          </div>
+        </div>
+      `).join("");
+
+      document.getElementById("vanLoadStatus").textContent = `${trays} sealed thermal trays ready at loading dock`;
+    }
+
+    function simulateVanLoading() {
+      const trays = Number(document.getElementById("vanTrayCount").textContent);
+      if (!trays) return alert("Add dishes to your cart first so trays can be packed & loaded!");
+      document.getElementById("vanProgress").style.width = "100%";
+      document.getElementById("vanLoadStatus").textContent = `${trays} thermal trays safely loaded & locked inside LOKA-VAN-04!`;
+      advanceOrderStage(4);
+    }
+
+    function changeQty(id, delta) {
+      const item = cart.find(c => c.id === id);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) cart = cart.filter(c => c.id !== id);
+      updateCartUI();
+    }
+
+    function toggleCart() { document.getElementById("cartModal").classList.toggle("open"); }
+
+    function placeQuickOrder() {
+      if (!cart.length) return alert("Please add food items first.");
+      const id = "LOKA-" + Math.floor(1000 + Math.random() * 9000);
+      bookings.unshift({ id, name: document.getElementById("loggedUserChip").textContent, event: "Catering Order", guests: cart.reduce((s, i) => s + i.qty, 0) });
+      currentStageIndex = 2;
+      document.getElementById("trackInput").value = id;
+      toggleCart();
+      trackOrder();
+      renderRoleDashboard();
+      alert(`Order ${id} sent to LOKA Master Kitchen! Scroll to Kitchen Prep, Food Packing, and Van Loading to watch progress.`);
+    }
+
+    function submitBooking(e) {
+      e.preventDefault();
+      const id = "LOKA-" + Math.floor(1000 + Math.random() * 9000);
+      const name = document.getElementById("bName").value;
+      const guests = Number(document.getElementById("bGuests").value);
+      const rate = Number(document.getElementById("bPackage").value);
+      bookings.unshift({ id, name, event: document.getElementById("bType").value, guests });
+      currentStageIndex = 1;
+      document.getElementById("bookingConfirmation").textContent =
+        `LOKA Booking Confirmed! ID: ${id} | Total Estimate: ₹${(guests * rate).toLocaleString("en-IN")}`;
+      document.getElementById("trackInput").value = id;
+      trackOrder();
+      renderRoleDashboard();
+    }
+
+    function trackOrder() {
+      const id = document.getElementById("trackInput").value.trim() || "LOKA-1024";
+      document.getElementById("trackResult").textContent = `Order ${id} — Stage: ${STAGES[currentStageIndex]}`;
+      document.getElementById("trackTimeline").innerHTML = STAGES.map((stage, idx) =>
+        `<div class="step ${idx <= currentStageIndex ? "done" : ""}">${idx + 1}. ${stage}</div>`
+      ).join("");
+    }
+
+    function advanceOrderStage(idx) {
+      currentStageIndex = idx;
+      trackOrder();
+      renderRoleDashboard();
+    }
+
+    function renderRoleDashboard() {
+      const role = document.getElementById("roleSwitcher").value;
+      document.getElementById("activeRoleTitle").textContent = role;
+      const box = document.getElementById("roleDashboardContent");
+      box.innerHTML = `
+        <p style="margin-bottom:10px;"><strong>${role} Controls:</strong> Latest Order <strong>${bookings[0].id}</strong> (${bookings[0].name} • ${bookings[0].guests} servings).</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-gold" onclick="advanceOrderStage(1)">Confirm Booking</button>
+          <button class="btn btn-gold" onclick="advanceOrderStage(2)">Chef: Start Cooking</button>
+          <button class="btn btn-gold" onclick="advanceOrderStage(3)">Staff: Pack Food</button>
+          <button class="btn btn-gold" onclick="advanceOrderStage(4)">Load Van</button>
+          <button class="btn btn-maroon" onclick="advanceOrderStage(6)">Delivery: Mark Delivered</button>
+        </div>
+      `;
+    }
+
+    // --- LOKA CHAT ASSISTANT (ANSWERS ANY QUESTION + OPTIONAL LLM HOOK) ---
+    function toggleChat(force) {
+      const win = document.getElementById("chatbotWindow");
+      if (typeof force === "boolean") win.classList.toggle("open", force);
+      else win.classList.toggle("open");
+    }
+
+    function configureAIKey() {
+      const key = prompt("Optional: Paste an OpenAI-compatible API key to enable generative LLM replies (leave empty to use LOKA's built-in smart engine):", openaiKey);
+      if (key !== null) {
+        openaiKey = key.trim();
+        localStorage.setItem("loka_ai_key", openaiKey);
+        appendMessage(openaiKey ? "Live AI Key saved! LOKA Assistant will now use generative AI for open-ended questions." : "Switched back to LOKA's built-in assistant engine.", "bot");
+      }
+    }
+
+    function appendMessage(text, sender) {
+      const box = document.getElementById("chatMessages");
+      const div = document.createElement("div");
+      div.className = "msg " + sender;
+      div.innerHTML = text;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function appendFoodCard(item) {
+      const box = document.getElementById("chatMessages");
+      const card = document.createElement("div");
+      card.className = "chat-food-card";
+      card.innerHTML = `
+        <div class="chat-food-info">
+          <img class="chat-food-thumb" src="${item.img}" alt="${item.name}" />
+          <div>
+            <div style="font-weight:700;">${item.name}</div>
+            <div style="font-size:0.78rem;color:#9ca3af;">₹${item.price} • ${item.category}</div>
+            <span class="avail-tag">Available</span>
+          </div>
+        </div>
+        <button class="add-btn" onclick="addToCart(${item.id}, event, 1)">+ Add</button>
+      `;
+      box.appendChild(card);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function quickAsk(text) {
+      document.getElementById("chatInput").value = text;
+      sendMessage();
+    }
+
+    async function sendMessage() {
+      const input = document.getElementById("chatInput");
+      const text = input.value.trim();
+      if (!text) return;
+      appendMessage(text, "user");
+      input.value = "";
+
+      if (openaiKey) {
+        try {
+          const res = await fetch("https://api.openai.com/v1/chat/completions", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Authorization": "Bearer " + openaiKey },
+            body: JSON.stringify({
+              model: "gpt-4o-mini",
+              messages: [
+                { role: "system", content: "You are LOKA Chat Assistant for LOKA Cater Pro in India. Answer any customer question helpfully, concisely, and accurately about catering, food, events, pricing (packages ₹350 to ₹1200/guest), hygiene, packing, or general questions." },
+                { role: "user", content: text }
+              ]
+            })
+          });
+          const data = await res.json();
+          if (data.choices && data.choices[0]) {
+            appendMessage(data.choices[0].message.content, "bot");
+            return;
+          }
+        } catch (err) { /* fallback to built-in smart engine */ }
+      }
+
+      setTimeout(() => answerWithBuiltInBrain(text), 220);
+    }
+
+    function answerWithBuiltInBrain(text) {
+      const q = text.toLowerCase();
+
+      if (/^(hi|hello|hey|namaste|good morning|good evening)/.test(q)) {
+        appendMessage("Namaste! Welcome to LOKA Cater Pro. Ask me about menus, Jain/vegan dishes, pricing for your guest count, kitchen hygiene, food packing, delivery vans, or booking an event!", "bot");
+      } else if (q.includes("veg") && !q.includes("non")) {
+        appendMessage("Here are LOKA's popular vegetarian selections:", "bot");
+        appendFoodCard(MENU[0]);
+        appendFoodCard(MENU[2]);
+        appendFoodCard(MENU[4]);
+      } else if (q.includes("non-veg") || q.includes("nonveg") || q.includes("chicken") || q.includes("biryani") || q.includes("meat")) {
+        appendMessage("Here are LOKA's top non-vegetarian specialties:", "bot");
+        appendFoodCard(MENU[1]);
+        appendFoodCard(MENU[3]);
+        appendFoodCard(MENU[7]);
+      } else if (q.includes("breakfast") || q.includes("snack") || q.includes("dessert") || q.includes("sweet") || q.includes("drink") || q.includes("lassi")) {
+        appendMessage("Here are delicious options from our Breakfast, Snacks, Desserts & Drinks menu:", "bot");
+        appendFoodCard(MENU[5]);
+        appendFoodCard(MENU[6]);
+        appendFoodCard(MENU[8]);
+        appendFoodCard(MENU[9]);
+      } else if (q.includes("jain") || q.includes("vegan") || q.includes("allergy") || q.includes("gluten") || q.includes("halal")) {
+        appendMessage("Yes! LOKA prepares dedicated **Jain (no onion/no garlic)**, **100% Vegan**, **Gluten-Free**, and **Halal** menus in separate sanitized kitchen sections. Mention your preference in the booking notes!", "bot");
+      } else if (q.includes("kitchen") || q.includes("chef") || q.includes("hygiene") || q.includes("fresh") || q.includes("quality")) {
+        appendMessage("All LOKA dishes are freshly cooked on the event day by Master Chefs in our FSSAI-compliant commercial kitchen. You can inspect our live Kitchen Prep section right on this page!", "bot");
+      } else if (q.includes("pack") || q.includes("container") || q.includes("hot") || q.includes("plate")) {
+        const count = cart.reduce((s, i) => s + i.qty, 0);
+        appendMessage(`Every dish is sealed in food-grade insulated thermal containers that hold heat at 68°C+. Right now you have **${count} plates** queued in your Live Food Packing section!`, "bot");
+      } else if (q.includes("van") || q.includes("vehicle") || q.includes("deliver") || q.includes("transport") || q.includes("time")) {
+        appendMessage("LOKA uses dedicated insulated catering vans (#LOKA-VAN-04) with stainless tray locks. We arrive 60–90 minutes before serving time so chafing dishes are set up piping hot.", "bot");
+      } else if (q.includes("package") || q.includes("wedding") || q.includes("birthday") || q.includes("corporate")) {
+        appendMessage("LOKA Packages per guest:\n• Basic: ₹350\n• Birthday: ₹480\n• Corporate: ₹500\n• Standard: ₹550\n• Premium: ₹850\n• Wedding Royal Feast: ₹1,200\nCustom menus are also available!", "bot");
+      } else if (q.includes("price") || q.includes("cost") || q.includes("how much") || q.includes("estimate") || /\d+/.test(q)) {
+        const match = q.match(/\d+/);
+        const guests = match ? Number(match[0]) : 100;
+        appendMessage(`Estimated LOKA budget for **${guests} guests**:\n• Basic: ₹${(guests*350).toLocaleString("en-IN")}\n• Standard: ₹${(guests*550).toLocaleString("en-IN")}\n• Premium: ₹${(guests*850).toLocaleString("en-IN")}\n• Wedding: ₹${(guests*1200).toLocaleString("en-IN")}`, "bot");
+      } else if (q.includes("track") || q.includes("status") || q.includes("where is my order")) {
+        appendMessage(`Order **${document.getElementById("trackInput").value || "LOKA-1024"}** is currently at stage: **${STAGES[currentStageIndex]}**.`, "bot");
+      } else if (q.includes("staff") || q.includes("waiter") || q.includes("serve") || q.includes("cleanup")) {
+        appendMessage("Yes! Standard, Premium, and Wedding packages include uniformed LOKA serving staff, buffet chafing dishes, crockery, and complete post-event cleanup.", "bot");
+      } else if (q.includes("cancel") || q.includes("advance") || q.includes("payment") || q.includes("deposit") || q.includes("tasting")) {
+        appendMessage("You can reserve your event date with a 25% advance, schedule a pre-event food tasting for 100+ guest bookings, and reschedule free of charge up to 7 days prior.", "bot");
+      } else if (q.includes("thank")) {
+        appendMessage("You're most welcome! Let me know whenever you'd like to customize a menu or book your LOKA event.", "bot");
+      } else {
+        appendMessage(`Great question about "${text}"! At LOKA Cater Pro, we tailor everything to your event—whether it's custom spice levels, live chaat/tawa counters, venue timing, or special dietary plates. Tell me your guest count & event date, or click ⚙️ in the chat header to connect a live OpenAI key for unrestricted AI answers!`, "bot");
+      }
+    }
+
+    function handleAttachment(input) {
+      if (input.files && input.files[0]) {
+        appendMessage(`Uploaded: ${input.files[0].name}`, "user");
+        setTimeout(() => appendMessage("Got it! I attached your file to your LOKA Catering enquiry.", "bot"), 300);
+      }
+    }
+
+    function startVoice() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        alert("Voice recognition requires Chrome or Edge.");
+        return;
+      }
+      const micBtn = document.getElementById("micBtn");
+      const recognition = new SpeechRecognition();
+      recognition.lang = "en-IN";
+      micBtn.classList.add("listening");
+      recognition.onresult = (e) => {
+        document.getElementById("chatInput").value = e.results[0][0].transcript;
+        sendMessage();
+      };
+      recognition.onend = () => micBtn.classList.remove("listening");
+      recognition.start();
+    }
+
+    renderMenu();
+    updateCartUI();
+    trackOrder();
+    renderRoleDashboard();
+  </script>
+</body>
+</html>

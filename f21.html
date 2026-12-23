@@ -1,0 +1,1125 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LOKA — Smart AI Catering Management & Chatbot</title>
+  <style>
+    :root {
+      --maroon: #641220;
+      --maroon-dark: #3d0811;
+      --gold: #d4af37;
+      --gold-light: #f6e7bd;
+      --cream: #fffaf2;
+      --text: #221819;
+      --muted: #6c5d5f;
+      --chat-bg: #101214;
+      --chat-card: #1c2024;
+      --green: #16a34a;
+      --blue: #1d4ed8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--cream);
+      color: var(--text);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    /* Cursor glowing bubble */
+    .cursor-bubble {
+      position: fixed;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(212,175,55,0.45), rgba(100,18,32,0.08));
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      z-index: 9999;
+      transition: transform 0.08s ease-out;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(61, 8, 17, 0.96);
+      backdrop-filter: blur(8px);
+      color: #fff;
+      padding: 12px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 2px solid var(--gold);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--gold);
+      letter-spacing: 1px;
+    }
+    .brand-badge {
+      background: var(--gold);
+      color: var(--maroon-dark);
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+    }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+    }
+    nav a {
+      color: #f8f0e3;
+      text-decoration: none;
+      font-size: 0.9rem;
+      transition: color 0.2s;
+    }
+    nav a:hover { color: var(--gold); }
+
+    .role-select {
+      background: #2b060d;
+      color: var(--gold-light);
+      border: 1px solid var(--gold);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .cart-pill {
+      background: var(--gold);
+      color: var(--maroon-dark);
+      border: none;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    .cart-pill:hover { transform: scale(1.05); }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, rgba(61,8,17,0.94), rgba(100,18,32,0.88)),
+                  radial-gradient(circle at top right, rgba(212,175,55,0.45), transparent 45%);
+      color: #fff;
+      padding: 68px 24px;
+      text-align: center;
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      color: var(--gold-light);
+      margin-bottom: 10px;
+    }
+    .hero p {
+      max-width: 720px;
+      margin: 0 auto 24px;
+      color: #f5e9db;
+    }
+    .hero-actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .btn {
+      padding: 11px 20px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.18s;
+    }
+    .btn:active { transform: scale(0.95); }
+    .btn-gold { background: var(--gold); color: var(--maroon-dark); }
+    .btn-outline { background: transparent; color: #fff; border: 1.5px solid var(--gold); }
+
+    section {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 44px 20px;
+    }
+    h2.section-title {
+      font-size: 1.75rem;
+      color: var(--maroon);
+      margin-bottom: 6px;
+    }
+    .section-sub { color: var(--muted); margin-bottom: 22px; }
+
+    /* Animated Catering Operations Strip */
+    .ops-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+    }
+    .ops-card {
+      background: #fff;
+      border: 1px solid #eadbc8;
+      border-radius: 14px;
+      padding: 18px;
+      text-align: center;
+      transition: transform 0.25s;
+    }
+    .ops-card:hover { transform: translateY(-4px); }
+    .ops-anim {
+      font-size: 2.3rem;
+      display: inline-block;
+      animation: floatStep 2.4s ease-in-out infinite;
+    }
+    @keyframes floatStep {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    /* Filter chips */
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+    .chip {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid #d7c7b2;
+      background: #fff;
+      cursor: pointer;
+      font-size: 0.88rem;
+    }
+    .chip.active {
+      background: var(--maroon);
+      color: #fff;
+      border-color: var(--maroon);
+    }
+
+    /* Menu Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid #eee1d1;
+      box-shadow: 0 6px 20px rgba(66,9,19,0.06);
+      transition: transform 0.25s, box-shadow 0.25s;
+      display: flex;
+      flex-direction: column;
+    }
+    .card:hover {
+      transform: translateY(-5px) scale(1.01);
+      box-shadow: 0 12px 26px rgba(66,9,19,0.12);
+    }
+    .food-visual {
+      height: 140px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3.4rem;
+      background: linear-gradient(135deg, #f8ecda, #f0d7a7);
+      position: relative;
+    }
+    .badge-type {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #fff;
+    }
+    .veg { background: #15803d; }
+    .nonveg { background: #b91c1c; }
+
+    .card-body {
+      padding: 15px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .card-title { font-size: 1.05rem; font-weight: 700; color: var(--maroon-dark); }
+    .card-desc { font-size: 0.86rem; color: var(--muted); }
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .qty-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid #dfd1be;
+      border-radius: 999px;
+      padding: 2px 8px;
+    }
+    .qty-box button {
+      border: none;
+      background: none;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 1rem;
+      color: var(--maroon);
+    }
+    .price { font-weight: 700; color: var(--maroon); }
+    .add-btn {
+      background: var(--green);
+      color: #fff;
+      border: none;
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+    .add-btn:hover { transform: scale(1.07); }
+
+    /* Packages, Booking, Dashboards */
+    .split {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 22px;
+    }
+    .panel {
+      background: #fff;
+      padding: 22px;
+      border-radius: 16px;
+      border: 1px solid #eee1d1;
+    }
+    .pkg-item {
+      padding: 10px;
+      border-radius: 10px;
+      background: #fcf7ef;
+      border: 1px solid #efe3d2;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .form-grid .full { grid-column: 1 / -1; }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid #d7c7b2;
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+
+    /* Timeline */
+    .timeline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .step {
+      flex: 1 1 125px;
+      padding: 10px 8px;
+      border-radius: 10px;
+      background: #f5ede3;
+      text-align: center;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .step.done {
+      background: var(--maroon);
+      color: var(--gold-light);
+    }
+
+    /* Role Dashboards */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .stat-card {
+      background: #fcf7ef;
+      border: 1px solid #eadbc8;
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .stat-val { font-size: 1.4rem; font-weight: 800; color: var(--maroon); }
+
+    /* Floating Pop Bubble */
+    .fly-bubble {
+      position: fixed;
+      z-index: 9999;
+      background: var(--gold);
+      color: var(--maroon-dark);
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      pointer-events: none;
+      animation: flyUp 0.7s ease-out forwards;
+    }
+    @keyframes flyUp {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-60px) scale(0.6); }
+    }
+
+    /* LOKA Smart Catering Assistant Chatbot */
+    .chat-launcher {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 1000;
+      background: var(--maroon);
+      color: var(--gold-light);
+      border: 2px solid var(--gold);
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.28);
+    }
+
+    .chatbot-window {
+      position: fixed;
+      bottom: 80px;
+      right: 20px;
+      width: min(395px, calc(100vw - 24px));
+      height: 575px;
+      background: var(--chat-bg);
+      color: #fff;
+      border-radius: 18px;
+      border: 1px solid #2b3036;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.48);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 1000;
+    }
+    .chatbot-window.open { display: flex; }
+
+    .chat-header {
+      padding: 14px 16px;
+      background: #16191d;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #262b31;
+    }
+    .bot-id { display: flex; align-items: center; gap: 10px; }
+    .bot-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: #15803d;
+      display: grid;
+      place-items: center;
+      font-size: 1.2rem;
+    }
+    .bot-status { font-size: 0.78rem; color: #22c55e; }
+    .close-chat {
+      background: none; border: none; color: #9ca3af; font-size: 1.3rem; cursor: pointer;
+    }
+
+    .chat-messages {
+      flex: 1;
+      padding: 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .msg {
+      max-width: 86%;
+      padding: 10px 13px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+    }
+    .msg.bot {
+      align-self: flex-start;
+      background: #23272c;
+      color: #f3f4f6;
+    }
+    .msg.user {
+      align-self: flex-end;
+      background: var(--blue);
+      color: #fff;
+    }
+    .chat-food-card {
+      background: var(--chat-card);
+      border: 1px solid #2f353d;
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .chat-food-info { display: flex; align-items: center; gap: 10px; }
+    .chat-food-thumb {
+      width: 48px; height: 48px; border-radius: 10px;
+      background: #302418; display: grid; place-items: center; font-size: 1.6rem;
+    }
+    .avail-tag {
+      display: inline-block;
+      margin-top: 3px;
+      font-size: 0.72rem;
+      background: #14532d;
+      color: #4ade80;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .quick-actions {
+      display: flex;
+      gap: 6px;
+      padding: 8px 12px;
+      overflow-x: auto;
+      border-top: 1px solid #23272c;
+      background: #14171a;
+    }
+    .qa-btn {
+      white-space: nowrap;
+      background: #23272c;
+      color: #e5e7eb;
+      border: 1px solid #323840;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.76rem;
+      cursor: pointer;
+    }
+    .qa-btn:hover { border-color: var(--gold); }
+
+    .chat-input-bar {
+      padding: 10px;
+      background: #16191d;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-top: 1px solid #262b31;
+    }
+    .chat-input-bar input[type="text"] {
+      flex: 1;
+      background: #23272c;
+      border: 1px solid #323840;
+      color: #fff;
+      border-radius: 999px;
+      padding: 9px 14px;
+    }
+    .icon-btn {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: #2a2f36;
+      color: #fff;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 1rem;
+    }
+    .send-btn { background: #15803d; }
+    .mic-btn.listening { background: #dc2626; }
+
+    /* Cart Drawer */
+    .cart-modal {
+      position: fixed;
+      top: 0; right: -400px;
+      width: min(360px, 100vw);
+      height: 100vh;
+      background: #fff;
+      z-index: 1100;
+      box-shadow: -8px 0 30px rgba(0,0,0,0.22);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      transition: right 0.25s ease;
+    }
+    .cart-modal.open { right: 0; }
+    .cart-items { flex: 1; overflow-y: auto; margin: 14px 0; }
+    .cart-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid #eee;
+    }
+  </style>
+</head>
+<body>
+  <div class="cursor-bubble" id="cursorBubble"></div>
+
+  <header>
+    <div class="brand">
+      <div class="brand-badge">L</div>
+      <span>LOKA Catering</span>
+    </div>
+    <nav>
+      <a href="#operations">Workflow</a>
+      <a href="#menu">Menu</a>
+      <a href="#packages">Packages</a>
+      <a href="#booking">Booking</a>
+      <a href="#tracking">Tracking</a>
+      <a href="#dashboard">Role Panel</a>
+      <select class="role-select" id="roleSwitcher" onchange="renderRoleDashboard()">
+        <option value="Customer">Role: Customer</option>
+        <option value="Admin">Role: Admin</option>
+        <option value="Manager">Role: Catering Manager</option>
+        <option value="Chef">Role: Chef</option>
+        <option value="Staff">Role: Staff</option>
+        <option value="Delivery">Role: Delivery Team</option>
+      </select>
+      <button class="cart-pill" onclick="toggleCart()">Cart (<span id="cartCount">0</span>) • ₹<span id="cartTotal">0</span></button>
+    </nav>
+  </header>
+
+  <section class="hero" style="max-width:none;">
+    <h1>LOKA — Smart AI Catering & Event Management</h1>
+    <p>From authentic vegetarian & non-vegetarian menus to royal wedding feasts, instant cost estimation, live order tracking, and the LOKA Smart Catering Assistant.</p>
+    <div class="hero-actions">
+      <a href="#booking"><button class="btn btn-gold">Book Your Event</button></a>
+      <button class="btn btn-outline" onclick="toggleChat(true)">Chat with LOKA Assistant</button>
+    </div>
+  </section>
+
+  <!-- 5 Catering Animation Stages -->
+  <section id="operations">
+    <h2 class="section-title">LOKA Live Catering Workflow</h2>
+    <p class="section-sub">End-to-end catering operations from order placement to event serving.</p>
+    <div class="ops-grid">
+      <div class="ops-card"><div class="ops-anim">📱</div><h4>1. Food Ordering</h4><p class="card-desc">Browse dishes & pop items into your live cart.</p></div>
+      <div class="ops-card"><div class="ops-anim">👨‍🍳</div><h4>2. Kitchen Prep</h4><p class="card-desc">LOKA chefs prepare fresh biryanis, curries & platters.</p></div>
+      <div class="ops-card"><div class="ops-anim">🥡</div><h4>3. Food Packing</h4><p class="card-desc">Hygienic thermal catering containers sealed safely.</p></div>
+      <div class="ops-card"><div class="ops-anim">🚐</div><h4>4. Vehicle Loading</h4><p class="card-desc">Organized loading into LOKA catering vans.</p></div>
+      <div class="ops-card"><div class="ops-anim">🍽️</div><h4>5. Event Delivery</h4><p class="card-desc">On-time venue setup & warm serving for guests.</p></div>
+    </div>
+  </section>
+
+  <!-- Food Menu -->
+  <section id="menu">
+    <h2 class="section-title">LOKA Food Menu</h2>
+    <p class="section-sub">Select quantity and click <strong>+ Add</strong> to add dishes to your cart.</p>
+    <div class="filters">
+      <button class="chip active" onclick="filterMenu('All', this)">All</button>
+      <button class="chip" onclick="filterMenu('Vegetarian', this)">Vegetarian</button>
+      <button class="chip" onclick="filterMenu('Non-Vegetarian', this)">Non-Vegetarian</button>
+      <button class="chip" onclick="filterMenu('Special Food', this)">Special Food</button>
+      <button class="chip" onclick="filterMenu('Breakfast', this)">Breakfast</button>
+      <button class="chip" onclick="filterMenu('Lunch', this)">Lunch</button>
+      <button class="chip" onclick="filterMenu('Dinner', this)">Dinner</button>
+      <button class="chip" onclick="filterMenu('Snacks', this)">Snacks</button>
+      <button class="chip" onclick="filterMenu('Desserts', this)">Desserts</button>
+      <button class="chip" onclick="filterMenu('Beverages', this)">Beverages</button>
+    </div>
+    <div class="grid" id="menuGrid"></div>
+  </section>
+
+  <!-- Packages & Event Booking -->
+  <section id="packages">
+    <h2 class="section-title">LOKA Catering Packages & Event Booking</h2>
+    <p class="section-sub">7 tailored packages for weddings, birthdays, and corporate gatherings.</p>
+    <div class="split">
+      <div class="panel">
+        <h3 style="color:var(--maroon);margin-bottom:12px;">Catering Packages (Per Guest)</h3>
+        <div class="pkg-item"><strong>Basic Package (₹350):</strong> 2 Starters, 2 Mains, Rice, Dessert (Min 30 guests)</div>
+        <div class="pkg-item"><strong>Standard Package (₹550):</strong> 3 Starters, 4 Mains, Biryani, 2 Desserts</div>
+        <div class="pkg-item"><strong>Premium Package (₹850):</strong> Live Counters, 5 Mains, Desserts & Welcome Drinks</div>
+        <div class="pkg-item"><strong>Wedding Package (₹1,200):</strong> Royal Feast, Chaats, Live Counters & Full Service Staff</div>
+        <div class="pkg-item"><strong>Birthday Package (₹480):</strong> Kids Specials, Snacks, Pasta, Mains & Dessert Bar</div>
+        <div class="pkg-item"><strong>Corporate Package (₹500):</strong> Executive Buffet, Tea/Coffee & Quick Service</div>
+        <div class="pkg-item"><strong>Custom Package:</strong> Fully customizable menu via LOKA Assistant</div>
+      </div>
+
+      <div class="panel" id="booking">
+        <h3 style="color:var(--maroon);margin-bottom:12px;">Book Your LOKA Event</h3>
+        <form id="bookingForm" class="form-grid" onsubmit="submitBooking(event)">
+          <input type="text" id="bName" placeholder="Customer Name" required />
+          <input type="tel" id="bPhone" placeholder="Phone Number" required />
+          <input type="email" id="bEmail" placeholder="Email Address" required />
+          <select id="bType">
+            <option>Wedding</option>
+            <option>Birthday</option>
+            <option>Corporate Event</option>
+            <option>Private Party</option>
+          </select>
+          <input type="date" id="bDate" required />
+          <input type="number" id="bGuests" placeholder="Guests" min="10" value="150" required />
+          <select id="bCategory">
+            <option>Vegetarian</option>
+            <option>Non-Vegetarian</option>
+            <option>Mixed (Veg + Non-Veg)</option>
+          </select>
+          <select id="bPackage">
+            <option value="350">Basic (₹350/guest)</option>
+            <option value="550">Standard (₹550/guest)</option>
+            <option value="850">Premium (₹850/guest)</option>
+            <option value="1200">Wedding (₹1,200/guest)</option>
+            <option value="480">Birthday (₹480/guest)</option>
+            <option value="500">Corporate (₹500/guest)</option>
+          </select>
+          <input type="text" id="bLocation" class="full" placeholder="Event Location / Venue" required />
+          <textarea id="bNotes" class="full" rows="2" placeholder="Special requirements (Jain menu, live chaat counter, etc.)"></textarea>
+          <button type="submit" class="btn btn-gold full">Confirm LOKA Booking</button>
+        </form>
+        <div id="bookingConfirmation" style="margin-top:12px;font-weight:700;color:var(--green);"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Order Tracking -->
+  <section id="tracking">
+    <h2 class="section-title">Live Order Tracking</h2>
+    <p class="section-sub">Track every milestone from kitchen preparation to delivery.</p>
+    <div class="panel">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <input type="text" id="trackInput" placeholder="Enter Order ID (e.g., LOKA-1024)" style="max-width:300px;" value="LOKA-1024" />
+        <button class="btn btn-gold" onclick="trackOrder()">Track Order</button>
+      </div>
+      <div id="trackResult" style="margin-top:12px;font-weight:600;"></div>
+      <div class="timeline" id="trackTimeline"></div>
+    </div>
+  </section>
+
+  <!-- 6-Role Interactive Dashboard Preview -->
+  <section id="dashboard">
+    <h2 class="section-title">LOKA Role Dashboard (<span id="activeRoleTitle">Customer</span>)</h2>
+    <p class="section-sub">Switch roles in the top bar to test Admin, Manager, Chef, Staff, and Delivery workflows.</p>
+    <div class="panel" id="roleDashboardContent"></div>
+  </section>
+
+  <!-- Customer Feedback -->
+  <section id="feedback">
+    <h2 class="section-title">Customer Feedback</h2>
+    <div class="panel">
+      <form class="form-grid" onsubmit="submitFeedback(event)">
+        <input type="text" id="fName" placeholder="Your Name" required />
+        <select id="fRating">
+          <option>⭐⭐⭐⭐⭐ (5/5) Excellent</option>
+          <option>⭐⭐⭐⭐ (4/5) Very Good</option>
+          <option>⭐⭐⭐ (3/5) Good</option>
+        </select>
+        <textarea id="fComment" class="full" rows="2" placeholder="Share your experience with LOKA Catering..." required></textarea>
+        <button type="submit" class="btn btn-gold full">Submit Feedback</button>
+      </form>
+      <div id="feedbackList" style="margin-top:14px;display:grid;gap:8px;"></div>
+    </div>
+  </section>
+
+  <!-- Cart Drawer -->
+  <div class="cart-modal" id="cartModal">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h3 style="color:var(--maroon);">LOKA Cart</h3>
+      <button onclick="toggleCart()" style="background:none;border:none;font-size:1.4rem;cursor:pointer;">×</button>
+    </div>
+    <div class="cart-items" id="cartItems"></div>
+    <div style="border-top:1px solid #ddd;padding-top:12px;">
+      <div style="display:flex;justify-content:space-between;font-weight:700;margin-bottom:10px;">
+        <span>Total</span>
+        <span>₹<span id="drawerTotal">0</span></span>
+      </div>
+      <button class="btn btn-gold" style="width:100%;" onclick="placeQuickOrder()">Confirm LOKA Order</button>
+    </div>
+  </div>
+
+  <!-- LOKA Smart Catering Assistant -->
+  <button class="chat-launcher" onclick="toggleChat()">💬 LOKA Assistant</button>
+
+  <div class="chatbot-window open" id="chatbotWindow">
+    <div class="chat-header">
+      <div class="bot-id">
+        <div class="bot-avatar">🤖</div>
+        <div>
+          <div style="font-weight:700;">LOKA Catering Assistant</div>
+          <div class="bot-status">● Online</div>
+        </div>
+      </div>
+      <button class="close-chat" onclick="toggleChat(false)">×</button>
+    </div>
+
+    <div class="chat-messages" id="chatMessages">
+      <div class="msg bot">Hello! Welcome to <strong>LOKA Catering</strong>. What would you like to order today?</div>
+    </div>
+
+    <div class="quick-actions">
+      <button class="qa-btn" onclick="quickAsk('Show me vegetarian food')">View Menu</button>
+      <button class="qa-btn" onclick="quickAsk('Book catering')">Book Catering</button>
+      <button class="qa-btn" onclick="quickAsk('View packages')">View Packages</button>
+      <button class="qa-btn" onclick="quickAsk('Check pricing for 150 guests')">Check Pricing</button>
+      <button class="qa-btn" onclick="quickAsk('Track order LOKA-1024')">Track Order</button>
+      <button class="qa-btn" onclick="quickAsk('Contact support')">Contact Support</button>
+    </div>
+
+    <div class="chat-input-bar">
+      <input type="file" id="chatFile" style="display:none;" accept="image/*,.pdf" onchange="handleAttachment(this)" />
+      <button class="icon-btn" title="Upload image or document" onclick="document.getElementById('chatFile').click()">+</button>
+      <input type="text" id="chatInput" placeholder="Type your message..." onkeydown="if(event.key==='Enter') sendMessage()" />
+      <button class="icon-btn mic-btn" id="micBtn" title="Voice input" onclick="startVoice()">🎤</button>
+      <button class="icon-btn send-btn" title="Send" onclick="sendMessage()">➤</button>
+    </div>
+  </div>
+
+  <script>
+    const MENU = [
+      { id: 1, name: "Veg Special Thali", category: "Vegetarian", meal: "Lunch", type: "veg", price: 320, icon: "🍛", desc: "Paneer butter masala, dal tadka, jeera rice, rotis, raita & sweet." },
+      { id: 2, name: "Hyderabadi Chicken Biryani", category: "Non-Vegetarian", meal: "Dinner", type: "nonveg", price: 380, icon: "🍲", desc: "Slow-cooked aromatic basmati rice with tender spiced chicken." },
+      { id: 3, name: "LOKA Royal Maharaja Feast", category: "Special Food", meal: "Dinner", type: "veg", price: 540, icon: "👑", desc: "Signature LOKA festive platter with saffron pulao & 3 royal curries." },
+      { id: 4, name: "South Indian Breakfast Platter", category: "Breakfast", meal: "Breakfast", type: "veg", price: 180, icon: "🥞", desc: "Mini idlis, crispy masala dosa, medu vada, sambar & chutneys." },
+      { id: 5, name: "Paneer Tikka & Samosa Bites", category: "Snacks", meal: "Snacks", type: "veg", price: 210, icon: "🥟", desc: "Char-grilled paneer cubes with crispy cocktail samosas." },
+      { id: 6, name: "Mutton Rogan Josh", category: "Non-Vegetarian", meal: "Lunch", type: "nonveg", price: 460, icon: "🍖", desc: "Rich slow-simmered traditional mutton curry." },
+      { id: 7, name: "Gulab Jamun & Rasmalai", category: "Desserts", meal: "Desserts", type: "veg", price: 150, icon: "🍮", desc: "Warm saffron gulab jamun paired with chilled rasmalai." },
+      { id: 8, name: "Rose Lassi & Masala Chaas", category: "Beverages", meal: "Beverages", type: "veg", price: 95, icon: "🥤", desc: "Refreshing welcome drinks served chilled." }
+    ];
+
+    const STAGES = [
+      "Order Placed",
+      "Booking Confirmed",
+      "Food Preparation",
+      "Food Packing",
+      "Ready for Delivery",
+      "Out for Delivery",
+      "Delivered"
+    ];
+
+    let currentStageIndex = 2; // Food Preparation
+    let cart = [];
+    let cardQuantities = {};
+    let bookings = [{ id: "LOKA-1024", name: "Ananya Sharma", event: "Wedding", guests: 200, status: STAGES[2] }];
+
+    // Cursor glow
+    const bubble = document.getElementById("cursorBubble");
+    document.addEventListener("mousemove", (e) => {
+      bubble.style.left = e.clientX + "px";
+      bubble.style.top = e.clientY + "px";
+    });
+
+    function renderMenu(filter = "All") {
+      const grid = document.getElementById("menuGrid");
+      const items = filter === "All"
+        ? MENU
+        : MENU.filter(i => i.category === filter || i.meal === filter);
+
+      grid.innerHTML = items.map(item => {
+        const q = cardQuantities[item.id] || 1;
+        return `
+          <div class="card">
+            <div class="food-visual">
+              <span class="badge-type ${item.type}">${item.type === "veg" ? "VEG" : "NON-VEG"}</span>
+              <span>${item.icon}</span>
+            </div>
+            <div class="card-body">
+              <div>
+                <div class="card-title">${item.name}</div>
+                <div class="card-desc">${item.desc}</div>
+              </div>
+              <div class="card-footer">
+                <span class="price">₹${item.price}</span>
+                <div class="qty-box">
+                  <button onclick="setCardQty(${item.id}, -1)">-</button>
+                  <span id="cqty-${item.id}">${q}</span>
+                  <button onclick="setCardQty(${item.id}, 1)">+</button>
+                </div>
+                <button class="add-btn" onclick="addToCart(${item.id}, event)">+ Add</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function setCardQty(id, delta) {
+      const next = Math.max(1, (cardQuantities[id] || 1) + delta);
+      cardQuantities[id] = next;
+      const el = document.getElementById("cqty-" + id);
+      if (el) el.textContent = next;
+    }
+
+    function filterMenu(category, el) {
+      document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+      el.classList.add("active");
+      renderMenu(category);
+    }
+
+    function addToCart(id, event, forceQty) {
+      const item = MENU.find(m => m.id === id);
+      const qtyToAdd = forceQty || cardQuantities[id] || 1;
+      const existing = cart.find(c => c.id === id);
+      if (existing) existing.qty += qtyToAdd;
+      else cart.push({ ...item, qty: qtyToAdd });
+      updateCartUI();
+
+      if (event) {
+        const fly = document.createElement("div");
+        fly.className = "fly-bubble";
+        fly.textContent = `+${qtyToAdd} ${item.name}`;
+        fly.style.left = event.clientX + "px";
+        fly.style.top = event.clientY + "px";
+        document.body.appendChild(fly);
+        setTimeout(() => fly.remove(), 700);
+      }
+    }
+
+    function updateCartUI() {
+      const count = cart.reduce((s, i) => s + i.qty, 0);
+      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      document.getElementById("cartCount").textContent = count;
+      document.getElementById("cartTotal").textContent = total;
+      document.getElementById("drawerTotal").textContent = total;
+
+      const list = document.getElementById("cartItems");
+      if (!cart.length) {
+        list.innerHTML = "<p style='color:#777;'>Your LOKA cart is empty.</p>";
+        return;
+      }
+      list.innerHTML = cart.map(item => `
+        <div class="cart-row">
+          <div>
+            <strong>${item.name}</strong><br/>
+            <small>₹${item.price} × ${item.qty}</small>
+          </div>
+          <div>
+            <button onclick="changeQty(${item.id}, -1)">-</button>
+            <button onclick="changeQty(${item.id}, 1)">+</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function changeQty(id, delta) {
+      const item = cart.find(c => c.id === id);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) cart = cart.filter(c => c.id !== id);
+      updateCartUI();
+    }
+
+    function toggleCart() {
+      document.getElementById("cartModal").classList.toggle("open");
+    }
+
+    function placeQuickOrder() {
+      if (!cart.length) return alert("Please add food items first.");
+      const id = "LOKA-" + Math.floor(1000 + Math.random() * 9000);
+      bookings.unshift({ id, name: "Walk-in Customer", event: "Food Order", guests: cart.reduce((s, i) => s + i.qty, 0), status: STAGES[0] });
+      currentStageIndex = 0;
+      document.getElementById("trackInput").value = id;
+      cart = [];
+      updateCartUI();
+      toggleCart();
+      trackOrder();
+      renderRoleDashboard();
+      alert("LOKA Order Confirmed! Your Tracking ID is " + id);
+    }
+
+    function submitBooking(e) {
+      e.preventDefault();
+      const id = "LOKA-" + Math.floor(1000 + Math.random() * 9000);
+      const name = document.getElementById("bName").value;
+      const eventType = document.getElementById("bType").value;
+      const guests = Number(document.getElementById("bGuests").value);
+      const rate = Number(document.getElementById("bPackage").value);
+      const total = guests * rate;
+      bookings.unshift({ id, name, event: eventType, guests, status: STAGES[1] });
+      currentStageIndex = 1;
+      document.getElementById("bookingConfirmation").textContent =
+        `LOKA Booking Confirmed! ID: ${id} | Estimated Total: ₹${total.toLocaleString("en-IN")}`;
+      document.getElementById("trackInput").value = id;
+      trackOrder();
+      renderRoleDashboard();
+    }
+
+    function trackOrder() {
+      const id = document.getElementById("trackInput").value.trim() || "LOKA-1024";
+      document.getElementById("trackResult").textContent =
+        `Order ${id} — Current Stage: ${STAGES[currentStageIndex]}`;
+      document.getElementById("trackTimeline").innerHTML = STAGES.map((stage, idx) =>
+        `<div class="step ${idx <= currentStageIndex ? "done" : ""}">${idx + 1}. ${stage}</div>`
+      ).join("");
+    }
+
+    function advanceOrderStage(stageIdx) {
+      currentStageIndex = stageIdx;
+      trackOrder();
+      renderRoleDashboard();
+    }
+
+    function renderRoleDashboard() {
+      const role = document.getElementById("roleSwitcher").value;
+      document.getElementById("activeRoleTitle").textContent = role;
+      const box = document.getElementById("roleDashboardContent");
+
+      if (role === "Customer") {
+        box.innerHTML = `
+          <p><strong>Customer Portal:</strong> Browse menus, place orders, track live status (currently <em>${STAGES[currentStageIndex]}</em>), or ask the LOKA Chatbot for help.</p>
+        `;
+      } else if (role === "Admin") {
+        box.innerHTML = `
+          <div class="stats-row">
+            <div class="stat-card"><div>Total Customers</div><div class="stat-val">428</div></div>
+            <div class="stat-card"><div>Menu Items</div><div class="stat-val">${MENU.length}</div></div>
+            <div class="stat-card"><div>Active Bookings</div><div class="stat-val">${bookings.length}</div></div>
+            <div class="stat-card"><div>Monthly Revenue</div><div class="stat-val">₹8.4L</div></div>
+          </div>
+          <p>Recent Booking: <strong>${bookings[0].id}</strong> (${bookings[0].name} — ${bookings[0].event}, ${bookings[0].guests} guests)</p>
+        `;
+      } else if (role === "Manager") {
+        box.innerHTML = `
+          <p style="margin-bottom:10px;"><strong>Catering Manager Controls:</strong> Coordinate chefs, packing staff & delivery schedule.</p>
+          <button class="btn btn-gold" onclick="advanceOrderStage(1)">Confirm Booking Stage</button>
+        `;
+      } else if (role === "Chef") {
+        box.innerHTML = `
+          <p style="margin-bottom:10px;"><strong>LOKA Kitchen Queue:</strong> Active Order ${bookings[0].id} (${bookings[0].guests} guests).</p>
+          <button class="btn btn-gold" onclick="advanceOrderStage(2)">Mark: Food Preparation</button>
+        `;
+      } else if (role === "Staff") {
+        box.innerHTML = `
+          <p style="margin-bottom:10px;"><strong>Packing & Serving Team:</strong> Pack thermal trays & prep venue arrangement.</p>
+          <button class="btn btn-gold" onclick="advanceOrderStage(3)">Mark: Food Packing</button>
+          <button class="btn btn-gold" onclick="advanceOrderStage(4)">Mark: Ready for Delivery</button>
+        `;
+      } else if (role === "Delivery") {
+        box.innerHTML = `
+          <p style="margin-bottom:10px;"><strong>Delivery Fleet Dispatch:</strong> Update live van delivery status.</p>
+          <button class="btn btn-gold" onclick="advanceOrderStage(5)">Mark: Out for Delivery</button>
+          <button class="btn btn-gold" onclick="advanceOrderStage(6)">Confirm Delivered</button>
+        `;
+      }
+    }
+
+    function submitFeedback(e) {
+      e.preventDefault();
+      const name = document.getElementById("fName").value;
+      const rating = document.getElementById("fRating").value;
+      const comment = document.getElementById("fComment").value;
+      const list = document.getElementById("feedbackList");
+      const item = document.createElement("div");
+      item.className = "pkg-item";
+      item.innerHTML = `<strong>${name}</strong> • ${rating}<br/>${comment}`;
+      list.prepend(item);
+      e.target.reset();
+    }
+
+    // Chatbot logic
+    function toggleChat(force) {
+      const win = document.getElementById("chatbotWindow");
+      if (typeof force === "boolean") win.classList.toggle("open", force);
+      else win.classList.toggle("open");
+    }
+
+    function appendMessage(text, sender) {
+      const box = document.getElementById("chatMessages");
+      const div = document.createElement("div");
+      div.className = "msg " + sender;
+      div.textContent = text;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function appendFoodCard(item) {
+      const box = document.getElementById("chatMessages");
+      const card = document.createElement("div");
+      card.className = "chat-food-card";
+      card.innerHTML = `
+        <div class="chat-food-info">
+          <div class="chat-food-thumb">${item.icon}</div>
+          <div>
+            <div style="font-weight:700;">${item.name}</div>
+            <div style="font-size:0.78rem;color:#9ca3af;">Food recommendation • ₹${item.price}</div>
+            <span class="avail-tag">Available</span>
+          </div>
+        </div>
+        <button class="add-btn" onclick="addToCart(${item.id}, event, 1)">+ Add</button>
+      `;
+      box.appendChild(card);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function quickAsk(text) {
+      document.getElementById("chatInput").value = text;
+      sendMessage();
+    }
+
+    function sendMessage() {
+      const input = document.getElementById("chatInput");
+      const text = input.value.trim();
+      if (!text) return;
+      appendMessage(text, "user");
+      input.value = "";
+
+      const lower = text.toLowerCase();
+      setTimeout(() => {
+        if (lower.includes("veg") && !lower.includes("non")) {
+          appendMessage("Here are LOKA's top vegetarian recommendations:", "bot");
+          appendFoodCard(MENU[0]);
+          appendFoodCard(MENU[2]);
+        } else if (lower.includes("non-veg") || lower.includes("chicken") || lower.includes("biryani") || lower.includes("mutton")) {
+          appendMessage("Here are LOKA's popular non-vegetarian dishes:", "bot");
+          appendFoodCard(MENU[1]);
+          appendFoodCard(MENU[5]);
+        } else if (lower.includes("package")) {
+          appendMessage("LOKA Packages: Basic ₹350, Birthday ₹480, Corporate ₹500, Standard ₹550, Premium ₹850, Wedding ₹1,200 per guest.", "bot");
+        } else if (lower.includes("price") || lower.includes("cost") || lower.includes("calculate")) {
+          const match = text.match(/\d+/);
+          const guests = match ? Number(match[0]) : 150;
+          appendMessage(`LOKA Estimate for ${guests} guests: Basic ₹${(guests*350).toLocaleString("en-IN")}, Standard ₹${(guests*550).toLocaleString("en-IN")}, Premium ₹${(guests*850).toLocaleString("en-IN")}, Wedding ₹${(guests*1200).toLocaleString("en-IN")}.`, "bot");
+        } else if (lower.includes("track") || lower.includes("order")) {
+          appendMessage(`Order ${document.getElementById("trackInput").value || "LOKA-1024"} is currently at stage: ${STAGES[currentStageIndex]}.`, "bot");
+        } else if (lower.includes("support") || lower.includes("contact")) {
+          appendMessage("Reach LOKA Catering Support at care@lokacatering.com or fill out the Event Booking form on this page!", "bot");
+        } else if (lower.includes("book")) {
+          appendMessage("Sure! Scroll to 'Book Your LOKA Event' or type your guest count (e.g., 'Check pricing for 200 guests') for an instant quote.", "bot");
+        } else {
+          appendMessage("Welcome to LOKA! Ask me for vegetarian food, non-veg biryani, catering packages, cost estimates, or order tracking.", "bot");
+        }
+      }, 250);
+    }
+
+    function handleAttachment(input) {
+      if (input.files && input.files[0]) {
+        appendMessage(`Uploaded file: ${input.files[0].name}`, "user");
+        setTimeout(() => appendMessage("Thank you! Your file has been attached to your LOKA Catering enquiry.", "bot"), 300);
+      }
+    }
+
+    function startVoice() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        alert("Voice recognition is not supported in this browser. Try Chrome or Edge.");
+        return;
+      }
+      const micBtn = document.getElementById("micBtn");
+      const recognition = new SpeechRecognition();
+      recognition.lang = "en-IN";
+      micBtn.classList.add("listening");
+      recognition.onresult = (e) => {
+        document.getElementById("chatInput").value = e.results[0][0].transcript;
+        sendMessage();
+      };
+      recognition.onend = () => micBtn.classList.remove("listening");
+      recognition.start();
+    }
+
+    renderMenu();
+    updateCartUI();
+    trackOrder();
+    renderRoleDashboard();
+  </script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AeroNexus — User Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; font-family: Inter, sans-serif; color: #e2e8f0; background: linear-gradient(135deg, #050c18, #10213a); }
+    nav { height: 72px; display:flex; align-items:center; justify-content:space-between; padding: 0 32px; border-bottom: 1px solid rgba(56,189,248,.18); background: rgba(5,12,24,.84); }
+    .brand { font-family: Orbitron, sans-serif; } .brand span { color:#38bdf8; }
+    button { border: 1px solid #38bdf8; border-radius: 10px; background:#0ea5e9; color:white; padding:10px 14px; font-weight:700; cursor:pointer; }
+    main { max-width: 1000px; margin: 0 auto; padding: 48px 24px; }
+    .welcome { margin-bottom: 24px; } .welcome h1 { margin:8px 0; } .welcome p { color:#94a3b8; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; }
+    .card { border:1px solid rgba(56,189,248,.18); border-radius:18px; background:rgba(10,22,40,.82); padding:22px; }
+    .card h2 { margin:0 0 8px; font-size:18px; } .card p { color:#94a3b8; line-height:1.6; font-size:14px; }
+  </style>
+</head>
+<body>
+  <nav><div class="brand">AERO <span>NEXUS</span></div><button id="logout">Logout</button></nav>
+  <main>
+    <section class="welcome">
+      <p>User account</p>
+      <h1 id="name">Welcome</h1>
+      <p>This dashboard is available only to signed-in user accounts.</p>
+    </section>
+    <section class="grid">
+      <article class="card"><h2>Flight Tracking</h2><p>View general flight status and public airport activity.</p></article>
+      <article class="card"><h2>Flight Map</h2><p>Explore the interactive North America flight map.</p></article>
+      <article class="card"><h2>Account Profile</h2><p id="profile">Loading account details...</p></article>
+    </section>
+  </main>
+  <script>
+    fetch('/api/auth/me').then(r => r.ok ? r.json() : null).then(data => {
+      if (!data?.authenticated) { window.location.href='/auth.html'; return; }
+      if (data.user.role === 'admin') { window.location.href='/tracking.html'; return; }
+      document.getElementById('name').textContent = 'Welcome, ' + data.user.name;
+      document.getElementById('profile').textContent = data.user.email + ' • User account';
+    }).catch(() => { window.location.href='/auth.html'; });
+    document.getElementById('logout').addEventListener('click', async () => {
+      await fetch('/api/auth/logout', { method:'POST' });
+      window.location.href='/auth.html';
+    });
+  </script>
+</body>
+</html>

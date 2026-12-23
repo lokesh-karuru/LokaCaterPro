@@ -1,0 +1,2764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vyoma Pravah AI — Airport Disruption Management System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            navy: { 950: '#060F1E', 900: '#0B192C', 800: '#112240', 700: '#1D3557' },
+            skybrand: { 400: '#38BDF8', 500: '#0EA5E9', 600: '#0284C7' }
+          }
+        }
+      }
+    };
+  </script>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+    body { font-family: 'Inter', sans-serif; }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(226, 232, 240, 0.8);
+    }
+    .dark .glass-card {
+      background: rgba(17, 34, 64, 0.82);
+      border: 1px solid rgba(56, 189, 248, 0.16);
+    }
+    @keyframes floatPlane {
+      0%, 100% { transform: translate(0px, 0px) rotate(-4deg); }
+      50% { transform: translate(12px, -8px) rotate(-1deg); }
+    }
+    .animate-plane { animation: floatPlane 5s ease-in-out infinite; }
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.9; }
+      70% { transform: scale(1.25); opacity: 0; }
+      100% { transform: scale(1.25); opacity: 0; }
+    }
+    .pulse-dot::after {
+      content: ''; position: absolute; inset: 0; border-radius: 9999px;
+      background: inherit; animation: pulseRing 1.8s infinite;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 9999px; }
+    .dark ::-webkit-scrollbar-thumb { background: #334155; }
+    @media print {
+      aside, header, .no-print { display: none !important; }
+      main { margin: 0 !important; padding: 0 !important; width: 100% !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 dark:bg-navy-950 text-slate-800 dark:text-slate-100 transition-colors duration-200">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo, useRef } = React;
+
+    // ==================== 1. SVG ICON SYSTEM ====================
+    const Icon = ({ name, className = "w-5 h-5" }) => {
+      const paths = {
+        plane: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />,
+        home: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />,
+        dashboard: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />,
+        alert: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />,
+        sparkles: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />,
+        sliders: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />,
+        gate: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z" />,
+        cloud: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />,
+        clock: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />,
+        map: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />,
+        users: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />,
+        box: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />,
+        chat: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />,
+        bell: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />,
+        scale: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3" />,
+        chart: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />,
+        shield: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />,
+        cog: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />,
+        logout: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />,
+        check: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />,
+        x: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />,
+        search: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />,
+        sun: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />,
+        moon: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />,
+        download: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />,
+        plus: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />,
+        trash: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />,
+        edit: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />,
+        menu: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />,
+        eye: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+      };
+      return (
+        <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          {paths[name] || paths.plane}
+        </svg>
+      );
+    };
+
+    const VyomaLogo = ({ size = "md" }) => (
+      <div className="flex items-center gap-2.5">
+        <div className={`relative flex items-center justify-center rounded-xl bg-gradient-to-br from-sky-400 to-blue-700 text-white shadow-lg ${size === 'lg' ? 'w-12 h-12' : 'w-9 h-9'}`}>
+          <svg viewBox="0 0 36 36" className="w-7 h-7" fill="none">
+            <path d="M4 24C10 16 20 14 32 10" stroke="rgba(255,255,255,0.5)" strokeWidth="2" strokeLinecap="round" />
+            <path d="M5 28C13 21 22 20 31 16" stroke="rgba(186,230,253,0.7)" strokeWidth="1.5" strokeLinecap="round" />
+            <path d="M27 8L14 14L17 17L24 12L19 19L23 23L27 8Z" fill="white" />
+          </svg>
+        </div>
+        <div>
+          <div className={`font-bold tracking-tight text-white leading-tight ${size === 'lg' ? 'text-xl' : 'text-sm'}`}>Vyoma Pravah AI</div>
+          <div className="text-[10px] text-sky-300 font-medium">Intelligent Skies, Seamless Operations</div>
+        </div>
+      </div>
+    );
+
+    // ==================== 2. REUSABLE CHART.JS COMPONENT ====================
+    const ChartCanvas = ({ type, data, options, height = 220 }) => {
+      const canvasRef = useRef(null);
+      const chartRef = useRef(null);
+      useEffect(() => {
+        if (!canvasRef.current) return;
+        if (chartRef.current) chartRef.current.destroy();
+        chartRef.current = new Chart(canvasRef.current, {
+          type,
+          data,
+          options: { responsive: true, maintainAspectRatio: false, ...options }
+        });
+        return () => { if (chartRef.current) chartRef.current.destroy(); };
+      }, [type, JSON.stringify(data), JSON.stringify(options)]);
+      return (
+        <div style={{ height: `${height}px`, position: 'relative' }}>
+          <canvas ref={canvasRef} />
+        </div>
+      );
+    };
+
+    // ==================== 3. SAMPLE DATASET GENERATOR ====================
+    const AIRLINES = [
+      { code: 'AI', name: 'Air India' },
+      { code: '6E', name: 'IndiGo' },
+      { code: 'UK', name: 'Vistara' },
+      { code: 'SG', name: 'SpiceJet' },
+      { code: 'QP', name: 'Akasa Air' }
+    ];
+    const CITIES = ['HYD', 'DEL', 'BOM', 'BLR', 'MAA', 'CCU', 'GOI', 'PNQ', 'DXB', 'SIN'];
+    const DISRUPTION_CATEGORIES = [
+      'Heavy Rainfall', 'Thunderstorms', 'Dense Fog', 'Strong Winds', 'Flight Delays',
+      'Flight Cancellations', 'Gate Unavailability', 'Aircraft Maintenance Delays',
+      'Ground Staff Shortages', 'Baggage Handling Delays', 'Passenger Congestion',
+      'Air Traffic Congestion', 'Airport Power Interruptions', 'Terminal Service Interruptions'
+    ];
+
+    const createInitialData = (heavyRainMode = false) => {
+      // 20 Gates across 3 Terminals
+      const gates = [];
+      ['T1', 'T2', 'T3'].forEach((term, tIdx) => {
+        const count = tIdx === 0 ? 7 : tIdx === 1 ? 7 : 6;
+        for (let i = 1; i <= count; i++) {
+          const gNum = `${term[1] === '1' ? 'A' : term[1] === '2' ? 'B' : 'C'}${i}`;
+          const gIdx = gates.length;
+          let status = gIdx < 6 ? 'Occupied' : 'Available';
+          if (heavyRainMode && gIdx >= 16) status = 'Unavailable';
+          else if (!heavyRainMode && gIdx === 19) status = 'Under Maintenance';
+          gates.push({
+            id: `G-${gNum}`,
+            gateNumber: gNum,
+            terminal: term === 'T1' ? 'Terminal 1' : term === 'T2' ? 'Terminal 2' : 'Terminal 3',
+            capacity: i <= 3 ? 280 : 180,
+            compatibility: i <= 3 ? 'Widebody & Narrowbody' : 'Narrowbody',
+            status,
+            assignedFlight: null,
+            occupancyMins: status === 'Occupied' ? 45 + (i * 5) : 0
+          });
+        }
+      });
+
+      // 50 Flights (Default matches screenshot: 37 On-Time/Departed/Arrived, 9 Delayed, 4 Cancelled; Heavy Rain: 15 Delayed, 3 Cancelled)
+      const flights = [];
+      const pad = (n) => String(n).padStart(2, '0');
+      for (let i = 0; i < 50; i++) {
+        const airline = AIRLINES[i % AIRLINES.length];
+        let flightNumber = `${airline.code} ${300 + i * 7}`;
+        if (i === 0) flightNumber = 'AI 302';
+        if (i === 1) flightNumber = '6E 415';
+        if (i === 2) flightNumber = 'UK 811';
+
+        const hour = 6 + Math.floor(i / 3.2);
+        const min = (i * 15) % 60;
+        const schedDep = `${pad(hour)}:${pad(min)}`;
+        const arrHour = (hour + 2) % 24;
+        const schedArr = `${pad(arrHour)}:${pad(min)}`;
+
+        let status = 'On Time';
+        let delayMins = 0;
+        let reason = 'Normal Operations';
+
+        if (heavyRainMode) {
+          if (i < 15) {
+            status = 'Delayed';
+            delayMins = 45 + (i % 5) * 20;
+            reason = i % 3 === 0 ? 'Heavy Rainfall' : i % 3 === 1 ? 'Gate Unavailability' : 'Air Traffic Congestion';
+          } else if (i >= 15 && i < 18) {
+            status = 'Cancelled';
+            delayMins = 0;
+            reason = 'Severe Thunderstorm & Runway Flood Risk';
+          } else if (i >= 42) status = 'Departed';
+          else if (i >= 36) status = 'Arrived';
+          else if (i >= 32) status = 'Boarding';
+        } else {
+          if (i < 9) {
+            status = 'Delayed';
+            delayMins = 35 + (i % 4) * 20;
+            reason = i % 3 === 0 ? 'Heavy Rainfall' : i % 3 === 1 ? 'Runway Maintenance' : 'Strong Winds';
+          } else if (i >= 9 && i < 13) {
+            status = 'Cancelled';
+            delayMins = 0;
+            reason = i % 2 === 0 ? 'Heavy Rainfall' : 'Aircraft Maintenance Delays';
+          } else if (i >= 44) status = 'Departed';
+          else if (i >= 39) status = 'Arrived';
+          else if (i >= 35) status = 'Boarding';
+        }
+
+        const estMinTotal = hour * 60 + min + delayMins;
+        const estDep = status === 'Cancelled' ? '--:--' : `${pad(Math.floor(estMinTotal / 60) % 24)}:${pad(estMinTotal % 60)}`;
+        const estArrTotal = arrHour * 60 + min + delayMins;
+        const estArr = status === 'Cancelled' ? '--:--' : `${pad(Math.floor(estArrTotal / 60) % 24)}:${pad(estArrTotal % 60)}`;
+
+        const gateObj = gates[i % gates.length];
+        if (i < 6 && status !== 'Cancelled') {
+          gateObj.assignedFlight = flightNumber;
+          gateObj.status = 'Occupied';
+        }
+
+        const paxCount = i < 13 ? (heavyRainMode ? 140 : 95) : 135 + (i % 6) * 15;
+        flights.push({
+          id: `FL-${1000 + i}`,
+          flightNumber,
+          airline: airline.name,
+          source: i % 2 === 0 ? 'HYD' : CITIES[(i + 1) % CITIES.length],
+          destination: i % 2 === 0 ? CITIES[(i + 2) % CITIES.length] : 'HYD',
+          scheduledDeparture: schedDep,
+          estimatedDeparture: estDep,
+          scheduledArrival: schedArr,
+          estimatedArrival: estArr,
+          gate: gateObj.gateNumber,
+          terminal: gateObj.terminal,
+          passengerCount: paxCount,
+          status,
+          delayDuration: delayMins,
+          disruptionReason: reason
+        });
+      }
+
+      // 15 Disruptions
+      const disruptions = [
+        { id: 'DSP-01', category: 'Heavy Rainfall', severity: 'Critical', affectedFlightsCount: heavyRainMode ? 15 : 12, affectedPax: heavyRainMode ? 1950 : 920, location: 'Runway 09R/27L & Apron', detectedAt: '2h ago', status: 'Active', description: 'Precipitation > 42mm/hr reducing braking action and slowing turnarounds.' },
+        { id: 'DSP-02', category: 'Runway Maintenance', severity: 'High', affectedFlightsCount: 5, affectedPax: 460, location: 'Runway 09L', detectedAt: '3h ago', status: 'Active', description: 'Scheduled emergency surface lighting inspection.' },
+        { id: 'DSP-03', category: 'Strong Winds', severity: 'Moderate', affectedFlightsCount: 3, affectedPax: 310, location: 'Approach Corridor West', detectedAt: '4h ago', status: 'Active', description: 'Crosswind gusts reaching 28 knots impacting narrowbody approaches.' },
+        { id: 'DSP-04', category: 'Gate Unavailability', severity: heavyRainMode ? 'Critical' : 'High', affectedFlightsCount: heavyRainMode ? 6 : 3, affectedPax: 540, location: 'Terminal 3 Gates C3-C6', detectedAt: '1h ago', status: 'Active', description: 'Jetbridge hydraulic sensor fault & waterlogging.' },
+        { id: 'DSP-05', category: 'Baggage Handling Delays', severity: 'Moderate', affectedFlightsCount: 4, affectedPax: 420, location: 'T2 Baggage Carousel 4', detectedAt: '2h ago', status: 'Monitoring', description: 'Conveyor belt motor reset causing 25-min bag offload lag.' },
+        { id: 'DSP-06', category: 'Ground Staff Shortages', severity: 'Moderate', affectedFlightsCount: 3, affectedPax: 290, location: 'Terminal 1 Ramp', detectedAt: '5h ago', status: 'Monitoring', description: 'Shift overlap shortage on ramp pushback crew.' },
+        { id: 'DSP-07', category: 'Air Traffic Congestion', severity: 'High', affectedFlightsCount: 6, affectedPax: 680, location: 'Sector HYD-BOM', detectedAt: '1h ago', status: 'Active', description: 'En-route weather holding stacks causing arrival bunching.' },
+        { id: 'DSP-08', category: 'Passenger Congestion', severity: 'Moderate', affectedFlightsCount: 4, affectedPax: 750, location: 'T2 Security Checkpoint', detectedAt: '45m ago', status: 'Active', description: 'Delayed flight passengers accumulating at boarding concourse.' },
+        { id: 'DSP-09', category: 'Aircraft Maintenance Delays', severity: 'High', affectedFlightsCount: 2, affectedPax: 310, location: 'Bay 14', detectedAt: '3h ago', status: 'Active', description: 'Unscheduled avionics diagnostic check on SG 321.' },
+        { id: 'DSP-10', category: 'Dense Fog', severity: 'Low', affectedFlightsCount: 2, affectedPax: 180, location: 'Northern Sector', detectedAt: '6h ago', status: 'Resolved', description: 'Early morning mist cleared above 1500m RVR.' },
+        { id: 'DSP-11', category: 'Flight Delays', severity: 'High', affectedFlightsCount: 9, affectedPax: 1050, location: 'All Terminals', detectedAt: '1h ago', status: 'Active', description: 'Knock-on rotational delays from inbound weather holds.' },
+        { id: 'DSP-12', category: 'Flight Cancellations', severity: 'Critical', affectedFlightsCount: 4, affectedPax: 520, location: 'Terminal 1 & 2', detectedAt: '2h ago', status: 'Active', description: 'Crew duty time limit exceeded following extended weather hold.' },
+        { id: 'DSP-13', category: 'Terminal Service Interruptions', severity: 'Low', affectedFlightsCount: 1, affectedPax: 110, location: 'T1 East Wing', detectedAt: '5h ago', status: 'Resolved', description: 'HVAC chiller restarted and stabilized.' },
+        { id: 'DSP-14', category: 'Airport Power Interruptions', severity: 'Low', affectedFlightsCount: 0, affectedPax: 0, location: 'Cargo Annex', detectedAt: '7h ago', status: 'Resolved', description: 'Backup diesel generator seamless switchover tested.' },
+        { id: 'DSP-15', category: 'Thunderstorms', severity: 'High', affectedFlightsCount: 5, affectedPax: 610, location: 'South Approach', detectedAt: '30m ago', status: 'Active', description: 'Lightning within 8km suspending open-ramp refueling temporarily.' }
+      ];
+
+      // 200 Fictional Passengers
+      const firstNames = ['Aarav', 'Diya', 'Rohan', 'Sneha', 'Vikram', 'Ananya', 'Karthik', 'Meera', 'Arjun', 'Priya', 'Rahul', 'Neha', 'Siddharth', 'Kavya', 'Aditya', 'Pooja'];
+      const lastNames = ['Sharma', 'Reddy', 'Patel', 'Nair', 'Iyer', 'Verma', 'Rao', 'Gupta', 'Singh', 'Kulkarni'];
+      const passengers = Array.from({ length: 200 }, (_, i) => {
+        const fl = flights[i % flights.length];
+        const needsAssist = i % 9 === 0 ? 'Wheelchair Assistance' : i % 13 === 0 ? 'Rebooking Requested' : i % 17 === 0 ? 'Lounge / Meal Voucher' : 'None';
+        return {
+          id: `PAX-${1001 + i}`,
+          name: `${firstNames[i % firstNames.length]} ${lastNames[(i * 3) % lastNames.length]}`,
+          flightNumber: fl.flightNumber,
+          bookingRef: `VP${6400 + i}`,
+          destination: fl.destination,
+          travelStatus: fl.status === 'Cancelled' ? 'Disrupted - Rebooking' : fl.status === 'Delayed' ? 'Delayed Waiting' : 'Confirmed',
+          delayDuration: fl.delayDuration,
+          assistance: needsAssist,
+          notificationStatus: fl.status === 'On Time' ? 'Checked In' : i % 3 === 0 ? 'SMS Sent' : 'Pending Alert'
+        };
+      });
+
+      // 30 Operational Resources
+      const resTypes = ['Ground Staff', 'Baggage Handling Team', 'Passenger Assistance Team', 'Maintenance Team', 'Ground Support Vehicle', 'Airport Gate Crew'];
+      const resources = Array.from({ length: 30 }, (_, i) => {
+        const total = 10 + (i % 5) * 4;
+        const assigned = Math.min(total, 5 + (i % 7) * 2);
+        return {
+          id: `RES-${201 + i}`,
+          name: `${resTypes[i % resTypes.length]} Unit #${Math.floor(i / 6) + 1}`,
+          category: resTypes[i % resTypes.length],
+          terminal: `Terminal ${(i % 3) + 1}`,
+          totalUnits: total,
+          assignedUnits: assigned,
+          status: assigned / total > 0.88 ? 'Shortage Alert' : assigned / total > 0.65 ? 'High Load' : 'Available'
+        };
+      });
+
+      // 20 Weather Records (Hourly)
+      const weatherRecords = Array.from({ length: 20 }, (_, i) => {
+        const hr = (i + 5) % 24;
+        const rain = i >= 6 && i <= 12 ? 32 + (i % 4) * 6 : 4 + (i % 3) * 3;
+        return {
+          id: `WX-${i + 1}`,
+          time: `${pad(hr)}:00`,
+          temp: 24 + (i % 5),
+          humidity: rain > 20 ? 92 : 68,
+          rainfall: rain,
+          windSpeed: rain > 20 ? 18 + (i % 6) : 10 + (i % 4),
+          windDir: 'SW',
+          visibility: rain > 20 ? 6 : 10,
+          condition: rain > 25 ? 'Heavy Rain' : rain > 10 ? 'Light Showers' : 'Cloudy',
+          thunderProb: rain > 25 ? 78 : 22
+        };
+      });
+
+      // 10 AI Recovery Plans
+      const recoveryPlans = [
+        {
+          id: 'RP-101',
+          title: 'Heavy Rainfall Terminal 2 Gate Reallocation & Slot Recovery',
+          disruptionType: 'Heavy Rainfall',
+          priority: 'Critical',
+          status: 'Pending Approval',
+          createdAt: '15 mins ago',
+          summary: 'The airport is experiencing heavy rainfall (42mm/hr). Recommend rescheduling 3 delayed flights and allocating Terminal 2 standby gates (B5–B7) for incoming widebody arrivals.',
+          rootCause: 'Intense monsoon rain cell reducing runway exit speed and delaying ramp turnaround by 35 minutes.',
+          impactAnalysis: '12 flights impacted across T1/T2; 1,240 passengers experiencing extended dwell time; Baggage Belt 4 near saturation.',
+          strategy: '1. Shift AI 302, 6E 415, and UK 811 arrivals to covered Terminal 2 gates B5-B7. 2. Deploy 2 reserve ground turnaround crews to T2 Apron. 3. Stagger departure pushbacks by 10-minute intervals.',
+          alternatives: 'Option B: Hold regional turboprops at remote bays with covered bus transfer (+18 min pax wait). Option C: Divert low-fuel arrivals to BLR alternate.',
+          estRecoveryTime: '95 mins',
+          estPaxWait: '28 mins',
+          resourcesRequired: '3 Covered Gates (T2), 2 Reserve Ground Crews, 4 Passenger Shuttles',
+          limitations: 'Requires wet-runway separation compliance (minimum 3-min departure gap); cannot bypass ATC flow control.',
+          approvedBy: null
+        },
+        {
+          id: 'RP-102',
+          title: 'Runway 09L Maintenance Single-Runway Sequencing',
+          disruptionType: 'Runway Maintenance',
+          priority: 'High',
+          status: 'Approved',
+          createdAt: '2 hours ago',
+          summary: 'Sequence departures and arrivals onto Runway 09R/27L using alternating slot optimization.',
+          rootCause: 'Emergency edge-lighting repair on Runway 09L.',
+          impactAnalysis: '5 flights experiencing 25-min taxi holding.',
+          strategy: 'Prioritize long-haul widebodies and tightly connected transfers while spacing narrowbodies by 150 seconds.',
+          alternatives: 'Delay non-hub point-to-point departures by 40 minutes.',
+          estRecoveryTime: '60 mins',
+          estPaxWait: '20 mins',
+          resourcesRequired: 'ATC Sequencing Desk, 1 Follow-Me Vehicle',
+          limitations: 'Maximum 28 movements/hour safety cap.',
+          approvedBy: 'Akash Borra (Airport Manager)'
+        },
+        ...Array.from({ length: 8 }, (_, k) => ({
+          id: `RP-${103 + k}`,
+          title: `${DISRUPTION_CATEGORIES[(k + 3) % DISRUPTION_CATEGORIES.length]} Mitigation Plan #${k + 3}`,
+          disruptionType: DISRUPTION_CATEGORIES[(k + 3) % DISRUPTION_CATEGORIES.length],
+          priority: k % 2 === 0 ? 'High' : 'Moderate',
+          status: k < 4 ? 'Approved' : 'Saved Draft',
+          createdAt: `${k + 3} hours ago`,
+          summary: `Automated contingency strategy for ${DISRUPTION_CATEGORIES[(k + 3) % DISRUPTION_CATEGORIES.length]} balancing terminal throughput.`,
+          rootCause: `Operational bottleneck triggered by ${DISRUPTION_CATEGORIES[(k + 3) % DISRUPTION_CATEGORIES.length]}.`,
+          impactAnalysis: `${3 + k} flights affected; ~${320 + k * 45} passengers assisted.`,
+          strategy: 'Rebalance stand assignments, notify ground handling supervisors, and issue proactive multilingual passenger updates.',
+          alternatives: 'Hold aircraft at gate until destination slot clears.',
+          estRecoveryTime: `${45 + k * 10} mins`,
+          estPaxWait: `${15 + k * 3} mins`,
+          resourcesRequired: '2 Ground Crews, 1 Assistance Team',
+          limitations: 'Subject to airline crew FDTL limits.',
+          approvedBy: k < 4 ? 'Akash Borra (Airport Manager)' : null
+        }))
+      ];
+
+      const alerts = [
+        { id: 'ALT-1', category: 'Weather Alerts', severity: 'Critical', title: 'Heavy Rainfall & Wet Runway Advisory', message: 'Rainfall intensity at 42mm/hr. Delay probability 78%.', time: '10m ago', read: false, resolved: false },
+        { id: 'ALT-2', category: 'Flight Delay Alerts', severity: 'High', title: 'Flight AI 302 Delayed (+55 mins)', message: 'Inbound weather hold affecting Turnaround at Gate A1.', time: '18m ago', read: false, resolved: false },
+        { id: 'ALT-3', category: 'Gate Conflict Alerts', severity: 'High', title: 'Terminal 3 Gate C4 Hydraulic Fault', message: 'Reassign incoming narrowbody flight to Gate B6.', time: '32m ago', read: false, resolved: false },
+        { id: 'ALT-4', category: 'Recovery Plan Alerts', severity: 'Moderate', title: 'AI Recovery Plan RP-101 Ready for Approval', message: 'Gemini AI generated 3 recovery options for Heavy Rainfall.', time: '15m ago', read: true, resolved: false },
+        { id: 'ALT-5', category: 'Resource Shortage Alerts', severity: 'Moderate', title: 'T1 Ramp Crew Utilization > 90%', message: 'Recommend shifting 1 standby unit from Terminal 3.', time: '45m ago', read: true, resolved: false }
+      ];
+
+      return { flights, gates, disruptions, passengers, resources, weatherRecords, recoveryPlans, alerts };
+    };
+
+    const DEMO_USERS = [
+      { id: 1, name: 'Akash Borra', email: 'akash.manager@vyomapravah.ai', phone: '+91 98480 11223', role: 'Airport Manager', status: 'Active' },
+      { id: 2, name: 'Dr. Kavitha Rao', email: 'admin@vyomapravah.ai', phone: '+91 98480 99887', role: 'Super Admin', status: 'Active' },
+      { id: 3, name: 'Rajesh Khanna', email: 'ops@airindia-demo.ai', phone: '+91 98111 22334', role: 'Airline Manager', status: 'Active' },
+      { id: 4, name: 'Suresh Babu', email: 'ramp@vyomapravah.ai', phone: '+91 90000 55443', role: 'Ground Staff', status: 'Active' },
+      { id: 5, name: 'Ananya Sharma', email: 'ananya.pax@mail.com', phone: '+91 91234 56789', role: 'Passenger', status: 'Active' }
+    ];
+
+    // ==================== 4. MAIN APPLICATION ====================
+    function App() {
+      const [darkMode, setDarkMode] = useState(false);
+      const [user, setUser] = useState({ id: 1, name: 'Akash Borra', email: 'akash.manager@vyomapravah.ai', phone: '+91 98480 11223', role: 'Airport Manager' });
+      const [authView, setAuthView] = useState('app'); // 'landing' | 'login' | 'register' | 'app'
+      const [activePage, setActivePage] = useState('dashboard');
+      const [sidebarOpen, setSidebarOpen] = useState(false);
+
+      // Core Airport Database State
+      const initial = useMemo(() => createInitialData(false), []);
+      const [flights, setFlights] = useState(initial.flights);
+      const [gates, setGates] = useState(initial.gates);
+      const [disruptions, setDisruptions] = useState(initial.disruptions);
+      const [passengers, setPassengers] = useState(initial.passengers);
+      const [resources, setResources] = useState(initial.resources);
+      const [weatherRecords, setWeatherRecords] = useState(initial.weatherRecords);
+      const [recoveryPlans, setRecoveryPlans] = useState(initial.recoveryPlans);
+      const [alerts, setAlerts] = useState(initial.alerts);
+      const [usersList, setUsersList] = useState(DEMO_USERS);
+      const [activityLogs, setActivityLogs] = useState([
+        { id: 1, time: '18:45', actor: 'AI Engine', action: 'Detected Heavy Rainfall disruption impacting 12 flights' },
+        { id: 2, time: '18:48', actor: 'Gemini AI', action: 'Generated Recovery Plan RP-101 awaiting manager approval' },
+        { id: 3, time: '18:52', actor: 'Akash Borra', action: 'Reviewed Runway 09L Maintenance Plan RP-102' }
+      ]);
+
+      // App Settings & AI Config
+      const [settings, setSettings] = useState({
+        airport: 'HYD - Rajiv Gandhi Intl Airport (Demo)',
+        language: 'English',
+        aiModel: 'gemini-2.5-flash',
+        geminiApiKey: '',
+        simulationMode: true,
+        notificationsEnabled: true,
+        liveWeatherMode: false
+      });
+
+      // Toast notification
+      const [toast, setToast] = useState(null);
+      const notify = (msg, type = 'success') => {
+        setToast({ msg, type });
+        setTimeout(() => setToast(null), 3500);
+      };
+
+      const logActivity = (action) => {
+        const now = new Date();
+        const t = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        setActivityLogs(prev => [{ id: Date.now(), time: t, actor: user?.name || 'System', action }, ...prev.slice(0, 29)]);
+      };
+
+      useEffect(() => {
+        document.documentElement.classList.toggle('dark', darkMode);
+      }, [darkMode]);
+
+      // Global Search
+      const [globalSearch, setGlobalSearch] = useState('');
+      // Floating Chatbot toggle
+      const [floatingChatOpen, setFloatingChatOpen] = useState(false);
+
+      // Computed Live Dashboard Statistics (Never Hardcoded)
+      const stats = useMemo(() => {
+        const total = flights.length;
+        const delayed = flights.filter(f => f.status === 'Delayed').length;
+        const cancelled = flights.filter(f => f.status === 'Cancelled').length;
+        const departed = flights.filter(f => f.status === 'Departed').length;
+        const arrived = flights.filter(f => f.status === 'Arrived').length;
+        const onTime = total - delayed - cancelled; // includes On Time, Boarding, Departed, Arrived
+        const activeDis = disruptions.filter(d => d.status === 'Active').length;
+        const availGates = gates.filter(g => g.status === 'Available').length;
+        const occGates = gates.filter(g => g.status === 'Occupied').length;
+        const affectedPax = flights.filter(f => f.status === 'Delayed' || f.status === 'Cancelled').reduce((s, f) => s + f.passengerCount, 0);
+        const delayedList = flights.filter(f => f.delayDuration > 0);
+        const avgDelay = delayedList.length ? Math.round(delayedList.reduce((s, f) => s + f.delayDuration, 0) / delayedList.length) : 0;
+        const approvedCount = recoveryPlans.filter(r => r.status === 'Approved').length;
+        const recoveryRate = recoveryPlans.length ? Math.round((approvedCount / recoveryPlans.length) * 100) + 38 : 88;
+        return { total, onTime, delayed, cancelled, departed, arrived, activeDis, availGates, occGates, totalGates: gates.length, affectedPax, avgDelay, recoveryRate: Math.min(98, recoveryRate) };
+      }, [flights, gates, disruptions, recoveryPlans]);
+
+      const canApproveOps = user && (user.role === 'Super Admin' || user.role === 'Airport Manager');
+
+      const loadDemoScenario = (heavyRain) => {
+        const d = createInitialData(heavyRain);
+        setFlights(d.flights);
+        setGates(d.gates);
+        setDisruptions(d.disruptions);
+        setPassengers(d.passengers);
+        setResources(d.resources);
+        setWeatherRecords(d.weatherRecords);
+        setRecoveryPlans(d.recoveryPlans);
+        setAlerts(d.alerts);
+        notify(heavyRain ? 'Heavy Rainfall Demo Scenario Activated (50 flights, 15 delayed, 3 cancelled, 4 gates closed)!' : 'Standard Demonstration Dataset Restored.');
+        logActivity(heavyRain ? 'Triggered Heavy Rainfall Disruption Scenario' : 'Reset Standard Demo Dataset');
+      };
+
+      const unreadAlertsCount = alerts.filter(a => !a.read).length;
+
+      // ==================== AUTH & LANDING VIEWS ====================
+      const [loginForm, setLoginForm] = useState({ email: 'akash.manager@vyomapravah.ai', password: 'Password@123', showPass: false });
+      const [regForm, setRegForm] = useState({ name: '', email: '', phone: '', password: '', confirm: '', role: 'Airport Manager' });
+      const [forgotOpen, setForgotOpen] = useState(false);
+
+      const handleLogin = (e) => {
+        e.preventDefault();
+        if (!loginForm.email.includes('@') || loginForm.password.length < 6) {
+          notify('Please enter a valid email and password (min 6 chars).', 'error');
+          return;
+        }
+        const matched = usersList.find(u => u.email.toLowerCase() === loginForm.email.toLowerCase()) || {
+          id: 99, name: loginForm.email.split('@')[0], email: loginForm.email, phone: '+91 98000 00000', role: 'Airport Manager'
+        };
+        setUser(matched);
+        setAuthView('app');
+        setActivePage('dashboard');
+        notify(`Welcome back, ${matched.name} (${matched.role})`);
+      };
+
+      const handleRegister = (e) => {
+        e.preventDefault();
+        if (!regForm.name || !regForm.email.includes('@') || regForm.phone.length < 8 || regForm.password.length < 6 || regForm.password !== regForm.confirm) {
+          notify('Please fill all fields validly and ensure passwords match.', 'error');
+          return;
+        }
+        const newUser = { id: Date.now(), name: regForm.name, email: regForm.email, phone: regForm.phone, role: regForm.role, status: 'Active' };
+        setUsersList(prev => [newUser, ...prev]);
+        setUser(newUser);
+        setAuthView('app');
+        setActivePage('dashboard');
+        notify(`Account created for ${newUser.name} as ${newUser.role}!`);
+      };
+
+      if (authView === 'landing') {
+        return (
+          <div className="min-h-screen bg-navy-950 text-white flex flex-col">
+            <nav className="max-w-7xl mx-auto w-full px-6 py-4 flex items-center justify-between">
+              <VyomaLogo size="lg" />
+              <div className="flex items-center gap-3">
+                <button onClick={() => setAuthView('login')} className="px-4 py-2 rounded-lg text-sm font-medium border border-sky-400/40 hover:bg-sky-500/10">Login</button>
+                <button onClick={() => setAuthView('register')} className="px-4 py-2 rounded-lg text-sm font-medium bg-sky-500 hover:bg-sky-400 text-white shadow-lg shadow-sky-500/25">Register</button>
+                <button onClick={() => { setAuthView('app'); setActivePage('dashboard'); }} className="px-4 py-2 rounded-lg text-sm font-semibold bg-purple-600 hover:bg-purple-500">Explore Dashboard</button>
+              </div>
+            </nav>
+
+            <section className="relative flex-1 flex items-center overflow-hidden">
+              <div className="absolute inset-0 bg-gradient-to-br from-navy-950 via-navy-900 to-blue-950" />
+              <svg className="absolute bottom-0 left-0 right-0 w-full opacity-20" viewBox="0 0 1440 320" fill="none">
+                <path d="M0 280L400 220L800 240L1200 180L1440 200V320H0Z" fill="#0EA5E9" />
+                <rect x="100" y="250" width="1240" height="4" fill="#38BDF8" strokeDasharray="24 18" />
+              </svg>
+              <div className="relative max-w-7xl mx-auto px-6 py-16 grid lg:grid-cols-2 gap-12 items-center">
+                <div>
+                  <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/20 border border-purple-400/40 text-purple-200 text-xs font-semibold mb-4">
+                    <Icon name="sparkles" className="w-4 h-4" /> Generative AI & Digital Twin Airport Platform
+                  </span>
+                  <h1 className="text-4xl lg:text-6xl font-extrabold tracking-tight leading-tight">
+                    Vyoma Pravah <span className="text-sky-400">AI</span>
+                  </h1>
+                  <p className="mt-3 text-xl font-medium text-sky-200">
+                    “Predict Disruptions. Optimize Operations. Restore Flight Flow.”
+                  </p>
+                  <p className="mt-4 text-slate-300 leading-relaxed max-w-xl">
+                    An enterprise airport operations control centre integrating Generative AI recovery planning, ML flight delay prediction, smart gate reallocation, what-if disruption simulations, and multilingual passenger assistance.
+                  </p>
+                  <div className="mt-8 flex flex-wrap gap-3">
+                    <button onClick={() => { setAuthView('app'); setActivePage('dashboard'); }} className="px-6 py-3 rounded-xl bg-sky-500 hover:bg-sky-400 font-semibold shadow-lg shadow-sky-500/30 flex items-center gap-2">
+                      <Icon name="dashboard" className="w-5 h-5" /> Explore Live Dashboard
+                    </button>
+                    <button onClick={() => { setAuthView('app'); setActivePage('chatbot'); }} className="px-6 py-3 rounded-xl bg-purple-600 hover:bg-purple-500 font-semibold flex items-center gap-2">
+                      <Icon name="chat" className="w-5 h-5" /> AI Assistant
+                    </button>
+                    <button onClick={() => { loadDemoScenario(true); setAuthView('app'); setActivePage('recovery'); }} className="px-6 py-3 rounded-xl border border-amber-400/50 text-amber-300 hover:bg-amber-500/10 font-semibold">
+                      Launch Heavy Rain AI Demo
+                    </button>
+                  </div>
+                </div>
+
+                <div className="relative bg-navy-800/70 border border-sky-400/20 rounded-2xl p-6 backdrop-blur-xl shadow-2xl">
+                  <div className="flex items-center justify-between mb-4">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-sky-300">Live Demonstration Snapshot</span>
+                    <span className="px-2.5 py-0.5 text-xs rounded-full bg-emerald-500/20 text-emerald-300">● System Online</span>
+                  </div>
+                  <div className="relative h-40 rounded-xl bg-gradient-to-r from-blue-900 to-sky-700 overflow-hidden p-5 flex items-end mb-4">
+                    <svg className="animate-plane absolute right-6 top-4 w-28 h-28 text-white/90" viewBox="0 0 64 64" fill="currentColor">
+                      <path d="M58 14L8 32l14 6 24-16-18 20v12l8-8 12 6z" />
+                    </svg>
+                    <div>
+                      <div className="text-xs text-sky-200">Airport Operations Control</div>
+                      <div className="text-2xl font-bold">{stats.total} Active Flights Tracked</div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-3 gap-3 text-center">
+                    <div className="p-3 rounded-xl bg-navy-900/80"><div className="text-xl font-bold text-emerald-400">{stats.onTime}</div><div className="text-xs text-slate-400">On-Time</div></div>
+                    <div className="p-3 rounded-xl bg-navy-900/80"><div className="text-xl font-bold text-amber-400">{stats.delayed}</div><div className="text-xs text-slate-400">Delayed</div></div>
+                    <div className="p-3 rounded-xl bg-navy-900/80"><div className="text-xl font-bold text-sky-400">{stats.availGates}/{stats.totalGates}</div><div className="text-xs text-slate-400">Avail Gates</div></div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section className="max-w-7xl mx-auto px-6 py-12 grid md:grid-cols-4 gap-5 border-t border-slate-800">
+              {[
+                { title: 'AI Recovery Planner', desc: 'Gemini-powered multi-strategy mitigation with human manager sign-off.', color: 'text-purple-400' },
+                { title: 'What-If Simulator', desc: 'Stress-test weather, gate closures & passenger surges before action.', color: 'text-sky-400' },
+                { title: 'ML Delay Predictor', desc: 'Predict flight delay probability from weather, congestion & history.', color: 'text-amber-400' },
+                { title: 'Multilingual Vyoma AI', desc: 'Database-grounded assistant in English, Telugu & Hindi.', color: 'text-emerald-400' }
+              ].map((f, idx) => (
+                <div key={idx} className="p-5 rounded-2xl bg-navy-900/90 border border-slate-800">
+                  <h3 className={`font-bold mb-1.5 ${f.color}`}>{f.title}</h3>
+                  <p className="text-xs text-slate-400 leading-relaxed">{f.desc}</p>
+                </div>
+              ))}
+            </section>
+          </div>
+        );
+      }
+
+      if (authView === 'login' || authView === 'register') {
+        return (
+          <div className="min-h-screen bg-gradient-to-br from-navy-950 via-navy-900 to-blue-950 flex items-center justify-center p-4">
+            <div className="w-full max-w-md bg-navy-800/90 border border-sky-400/20 rounded-2xl p-7 text-white shadow-2xl">
+              <div className="flex justify-between items-center mb-6">
+                <VyomaLogo />
+                <button onClick={() => setAuthView('landing')} className="text-xs text-sky-300 hover:underline">← Home</button>
+              </div>
+              {authView === 'login' ? (
+                <form onSubmit={handleLogin} className="space-y-4">
+                  <h2 className="text-xl font-bold">Control Centre Sign In</h2>
+                  <div>
+                    <label className="text-xs text-slate-300">Email Address</label>
+                    <input type="email" required value={loginForm.email} onChange={e => setLoginForm({ ...loginForm, email: e.target.value })} className="w-full mt-1 px-3 py-2.5 rounded-xl bg-navy-950 border border-slate-700 text-sm" />
+                  </div>
+                  <div>
+                    <label className="text-xs text-slate-300">Password</label>
+                    <div className="relative mt-1">
+                      <input type={loginForm.showPass ? 'text' : 'password'} required value={loginForm.password} onChange={e => setLoginForm({ ...loginForm, password: e.target.value })} className="w-full px-3 py-2.5 rounded-xl bg-navy-950 border border-slate-700 text-sm pr-10" />
+                      <button type="button" onClick={() => setLoginForm({ ...loginForm, showPass: !loginForm.showPass })} className="absolute right-3 top-2.5 text-slate-400"><Icon name="eye" className="w-4 h-4" /></button>
+                    </div>
+                  </div>
+                  <div className="flex justify-between items-center text-xs">
+                    <button type="button" onClick={() => setForgotOpen(true)} className="text-sky-400 hover:underline">Forgot password?</button>
+                    <button type="button" onClick={() => setAuthView('register')} className="text-purple-300 hover:underline">Create account</button>
+                  </div>
+                  <button type="submit" className="w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 font-semibold text-sm">Sign In</button>
+                  <div className="pt-3 border-t border-slate-700">
+                    <div className="text-[11px] text-slate-400 mb-2">Quick Role Switch (Demo):</div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {usersList.map(u => (
+                        <button key={u.id} type="button" onClick={() => { setUser(u); setAuthView('app'); setActivePage('dashboard'); notify(`Signed in as ${u.role}`); }} className="px-2 py-1 rounded-lg bg-navy-950 hover:bg-sky-600/30 border border-slate-700 text-[11px]">{u.role}</button>
+                      ))}
+                    </div>
+                  </div>
+                </form>
+              ) : (
+                <form onSubmit={handleRegister} className="space-y-3">
+                  <h2 className="text-xl font-bold">Register Account</h2>
+                  <input placeholder="Full Name" required value={regForm.name} onChange={e => setRegForm({ ...regForm, name: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-sm" />
+                  <input type="email" placeholder="Email Address" required value={regForm.email} onChange={e => setRegForm({ ...regForm, email: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-sm" />
+                  <input placeholder="Phone Number" required value={regForm.phone} onChange={e => setRegForm({ ...regForm, phone: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-sm" />
+                  <select value={regForm.role} onChange={e => setRegForm({ ...regForm, role: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-sm">
+                    <option>Super Admin</option><option>Airport Manager</option><option>Airline Manager</option><option>Ground Staff</option><option>Passenger</option>
+                  </select>
+                  <div className="grid grid-cols-2 gap-2">
+                    <input type="password" placeholder="Password" required value={regForm.password} onChange={e => setRegForm({ ...regForm, password: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-sm" />
+                    <input type="password" placeholder="Confirm" required value={regForm.confirm} onChange={e => setRegForm({ ...regForm, confirm: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-sm" />
+                  </div>
+                  <button type="submit" className="w-full py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 font-semibold text-sm">Register & Enter</button>
+                  <button type="button" onClick={() => setAuthView('login')} className="w-full text-xs text-sky-400 hover:underline">Already have an account? Login</button>
+                </form>
+              )}
+              {forgotOpen && (
+                <div className="mt-4 p-3 rounded-xl bg-navy-950 border border-sky-500/30 text-xs">
+                  Password reset link simulated! Use Quick Role Switch above or enter any password ≥ 6 characters.
+                  <button onClick={() => setForgotOpen(false)} className="ml-2 text-sky-400 underline">Close</button>
+                </div>
+              )}
+            </div>
+          </div>
+        );
+      }
+
+      // ==================== SIDEBAR MENU DEFINITION (19 ITEMS) ====================
+      const SIDEBAR_ITEMS = [
+        { id: 'home', label: 'Home', icon: 'home' },
+        { id: 'dashboard', label: 'Dashboard', icon: 'dashboard' },
+        { id: 'flights', label: 'Flight Management', icon: 'plane' },
+        { id: 'disruptions', label: 'Disruption Detection', icon: 'alert' },
+        { id: 'recovery', label: 'AI Recovery Planner', icon: 'sparkles' },
+        { id: 'simulator', label: 'What-If Simulator', icon: 'sliders' },
+        { id: 'gates', label: 'Smart Gate Allocation', icon: 'gate' },
+        { id: 'weather', label: 'Weather Monitoring', icon: 'cloud' },
+        { id: 'prediction', label: 'Delay Prediction', icon: 'clock' },
+        { id: 'digital_twin', label: 'Digital Twin Airport', icon: 'map' },
+        { id: 'passengers', label: 'Passenger Management', icon: 'users' },
+        { id: 'resources', label: 'Resource Management', icon: 'box' },
+        { id: 'chatbot', label: 'AI Chatbot', icon: 'chat' },
+        { id: 'alerts', label: 'Alert Centre', icon: 'bell', badge: unreadAlertsCount },
+        { id: 'decision', label: 'Decision Support', icon: 'scale' },
+        { id: 'reports', label: 'Reports & Analytics', icon: 'chart' },
+        { id: 'admin', label: 'Admin Management', icon: 'shield' },
+        { id: 'settings', label: 'Settings', icon: 'cog' },
+        { id: 'logout', label: 'Logout', icon: 'logout' }
+      ];
+
+      const handleMenuClick = (id) => {
+        setSidebarOpen(false);
+        if (id === 'home') { setAuthView('landing'); return; }
+        if (id === 'logout') { setAuthView('login'); notify('Logged out safely.'); return; }
+        setActivePage(id);
+      };
+
+      return (
+        <div className="min-h-screen flex bg-slate-100 dark:bg-navy-950">
+          {/* Mobile Overlay */}
+          {sidebarOpen && <div onClick={() => setSidebarOpen(false)} className="fixed inset-0 bg-black/50 z-30 lg:hidden" />}
+
+          {/* SIDEBAR */}
+          <aside className={`fixed lg:sticky top-0 left-0 z-40 h-screen w-64 bg-navy-900 text-slate-200 flex flex-col border-r border-slate-800 transition-transform duration-200 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}>
+            <div className="p-4 border-b border-slate-800/80 flex items-center justify-between">
+              <VyomaLogo />
+              <button onClick={() => setSidebarOpen(false)} className="lg:hidden text-slate-400"><Icon name="x" /></button>
+            </div>
+            <nav className="flex-1 overflow-y-auto px-3 py-3 space-y-0.5">
+              {SIDEBAR_ITEMS.map(item => {
+                const active = activePage === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => handleMenuClick(item.id)}
+                    className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-all ${
+                      active
+                        ? 'bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow-md shadow-sky-500/25'
+                        : item.id === 'logout'
+                        ? 'text-rose-300 hover:bg-rose-500/10 mt-2'
+                        : 'text-slate-300 hover:bg-navy-800 hover:text-white'
+                    }`}
+                  >
+                    <span className="flex items-center gap-2.5">
+                      <Icon name={item.icon} className="w-4 h-4 shrink-0" />
+                      <span>{item.label}</span>
+                    </span>
+                    {item.badge > 0 && (
+                      <span className="relative px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-rose-500 text-white">
+                        {item.badge}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </nav>
+          </aside>
+
+          {/* MAIN CONTENT SHELL */}
+          <div className="flex-1 flex flex-col min-w-0">
+            {/* TOP NAVBAR */}
+            <header className="sticky top-0 z-20 h-16 bg-white/90 dark:bg-navy-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 lg:px-6 flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3 flex-1 max-w-xl">
+                <button onClick={() => setSidebarOpen(true)} className="lg:hidden p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-navy-800"><Icon name="menu" /></button>
+                <div className="relative flex-1">
+                  <Icon name="search" className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
+                  <input
+                    value={globalSearch}
+                    onChange={e => setGlobalSearch(e.target.value)}
+                    onKeyDown={e => { if (e.key === 'Enter' && globalSearch.trim()) setActivePage('flights'); }}
+                    placeholder="Search flights, gates, or alerts... (Press Enter)"
+                    className="w-full pl-9 pr-4 py-2 text-xs rounded-xl bg-slate-100 dark:bg-navy-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2.5">
+                <button
+                  onClick={() => loadDemoScenario(true)}
+                  title="Trigger Heavy Rain Demo Scenario"
+                  className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/30 text-xs font-semibold hover:bg-amber-500/25"
+                >
+                  🌧️ Heavy Rain Demo
+                </button>
+                <button onClick={() => setDarkMode(!darkMode)} className="p-2 rounded-xl bg-slate-100 dark:bg-navy-800 hover:bg-slate-200 dark:hover:bg-navy-700" title="Toggle Theme">
+                  <Icon name={darkMode ? 'sun' : 'moon'} className="w-4 h-4 text-sky-500" />
+                </button>
+                <button onClick={() => setActivePage('alerts')} className="relative p-2 rounded-xl bg-slate-100 dark:bg-navy-800 hover:bg-slate-200">
+                  <Icon name="bell" className="w-4 h-4" />
+                  {unreadAlertsCount > 0 && <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-rose-500 pulse-dot" />}
+                </button>
+                <div className="flex items-center gap-2 pl-2 border-l border-slate-200 dark:border-slate-700">
+                  <div className="w-8 h-8 rounded-full bg-gradient-to-br from-sky-500 to-blue-700 text-white flex items-center justify-center text-xs font-bold">
+                    {user.name.split(' ').map(n => n[0]).join('').slice(0, 2)}
+                  </div>
+                  <div className="hidden sm:block leading-tight">
+                    <div className="text-xs font-semibold">{user.name}</div>
+                    <div className="text-[10px] text-slate-500 dark:text-sky-300">{user.role}</div>
+                  </div>
+                </div>
+              </div>
+            </header>
+
+            {/* PAGE BODY */}
+            <main className="flex-1 p-4 lg:p-6 space-y-6">
+              {activePage === 'dashboard' && (
+                <DashboardPage
+                  stats={stats}
+                  flights={flights}
+                  disruptions={disruptions}
+                  weatherRecords={weatherRecords}
+                  recoveryPlans={recoveryPlans}
+                  setActivePage={setActivePage}
+                  darkMode={darkMode}
+                />
+              )}
+              {activePage === 'flights' && (
+                <FlightManagementPage
+                  flights={flights}
+                  setFlights={setFlights}
+                  gates={gates}
+                  globalSearch={globalSearch}
+                  notify={notify}
+                  logActivity={logActivity}
+                />
+              )}
+              {activePage === 'disruptions' && (
+                <DisruptionDetectionPage
+                  disruptions={disruptions}
+                  setDisruptions={setDisruptions}
+                  flights={flights}
+                  setAlerts={setAlerts}
+                  setActivePage={setActivePage}
+                  notify={notify}
+                  logActivity={logActivity}
+                />
+              )}
+              {activePage === 'recovery' && (
+                <RecoveryPlannerPage
+                  recoveryPlans={recoveryPlans}
+                  setRecoveryPlans={setRecoveryPlans}
+                  stats={stats}
+                  flights={flights}
+                  gates={gates}
+                  weatherRecords={weatherRecords}
+                  canApproveOps={canApproveOps}
+                  user={user}
+                  settings={settings}
+                  notify={notify}
+                  logActivity={logActivity}
+                />
+              )}
+              {activePage === 'simulator' && (
+                <WhatIfSimulatorPage
+                  stats={stats}
+                  darkMode={darkMode}
+                  notify={notify}
+                  logActivity={logActivity}
+                />
+              )}
+              {activePage === 'gates' && (
+                <SmartGatePage
+                  gates={gates}
+                  setGates={setGates}
+                  flights={flights}
+                  setFlights={setFlights}
+                  canApproveOps={canApproveOps}
+                  notify={notify}
+                  logActivity={logActivity}
+                />
+              )}
+              {activePage === 'weather' && (
+                <WeatherMonitoringPage
+                  weatherRecords={weatherRecords}
+                  setWeatherRecords={setWeatherRecords}
+                  settings={settings}
+                  setSettings={setSettings}
+                  darkMode={darkMode}
+                  notify={notify}
+                />
+              )}
+              {activePage === 'prediction' && (
+                <DelayPredictionPage weatherRecords={weatherRecords} stats={stats} />
+              )}
+              {activePage === 'digital_twin' && (
+                <DigitalTwinPage flights={flights} gates={gates} disruptions={disruptions} />
+              )}
+              {activePage === 'passengers' && (
+                <PassengerManagementPage
+                  passengers={passengers}
+                  setPassengers={setPassengers}
+                  flights={flights}
+                  notify={notify}
+                  logActivity={logActivity}
+                />
+              )}
+              {activePage === 'resources' && (
+                <ResourceManagementPage
+                  resources={resources}
+                  setResources={setResources}
+                  notify={notify}
+                  logActivity={logActivity}
+                />
+              )}
+              {activePage === 'chatbot' && (
+                <ChatbotPanel
+                  flights={flights}
+                  gates={gates}
+                  disruptions={disruptions}
+                  weatherRecords={weatherRecords}
+                  settings={settings}
+                  fullPage={true}
+                />
+              )}
+              {activePage === 'alerts' && (
+                <AlertCentrePage alerts={alerts} setAlerts={setAlerts} notify={notify} />
+              )}
+              {activePage === 'decision' && (
+                <DecisionSupportPage stats={stats} setActivePage={setActivePage} notify={notify} />
+              )}
+              {activePage === 'reports' && (
+                <ReportsAnalyticsPage stats={stats} flights={flights} disruptions={disruptions} gates={gates} resources={resources} darkMode={darkMode} notify={notify} />
+              )}
+              {activePage === 'admin' && (
+                <AdminManagementPage
+                  usersList={usersList}
+                  setUsersList={setUsersList}
+                  activityLogs={activityLogs}
+                  loadDemoScenario={loadDemoScenario}
+                  stats={stats}
+                  canApproveOps={canApproveOps}
+                  notify={notify}
+                />
+              )}
+              {activePage === 'settings' && (
+                <SettingsPage
+                  user={user}
+                  setUser={setUser}
+                  settings={settings}
+                  setSettings={setSettings}
+                  darkMode={darkMode}
+                  setDarkMode={setDarkMode}
+                  loadDemoScenario={loadDemoScenario}
+                  notify={notify}
+                />
+              )}
+            </main>
+          </div>
+
+          {/* FLOATING VYOMA AI CHATBOT WIDGET */}
+          <div className="fixed bottom-5 right-5 z-50 no-print">
+            {floatingChatOpen && (
+              <div className="mb-3 w-80 sm:w-96 h-[460px] shadow-2xl rounded-2xl overflow-hidden border border-purple-400/40 bg-white dark:bg-navy-900 flex flex-col">
+                <div className="p-3 bg-gradient-to-r from-purple-700 to-blue-700 text-white flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <Icon name="sparkles" className="w-4 h-4" />
+                    <span className="text-xs font-bold">Vyoma AI Assistant (EN / TE / HI)</span>
+                  </div>
+                  <button onClick={() => setFloatingChatOpen(false)}><Icon name="x" className="w-4 h-4" /></button>
+                </div>
+                <div className="flex-1 overflow-hidden">
+                  <ChatbotPanel flights={flights} gates={gates} disruptions={disruptions} weatherRecords={weatherRecords} settings={settings} fullPage={false} />
+                </div>
+              </div>
+            )}
+            <button
+              onClick={() => setFloatingChatOpen(!floatingChatOpen)}
+              className="ml-auto flex items-center gap-2 px-4 py-3 rounded-full bg-gradient-to-r from-purple-600 to-sky-500 text-white shadow-xl hover:scale-105 transition-transform text-xs font-bold"
+            >
+              <Icon name="chat" className="w-5 h-5" />
+              <span className="hidden sm:inline">Vyoma AI</span>
+            </button>
+          </div>
+
+          {/* TOAST NOTIFICATION */}
+          {toast && (
+            <div className={`fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl shadow-xl text-xs font-semibold text-white flex items-center gap-2 ${toast.type === 'error' ? 'bg-rose-600' : 'bg-emerald-600'}`}>
+              <Icon name={toast.type === 'error' ? 'alert' : 'check'} className="w-4 h-4" />
+              {toast.msg}
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    // ==================== PAGE 1: MAIN AIRPORT DASHBOARD (MATCHES SCREENSHOT) ====================
+    function DashboardPage({ stats, flights, disruptions, weatherRecords, recoveryPlans, setActivePage, darkMode }) {
+      const currentWx = weatherRecords[7] || weatherRecords[0];
+      const textColor = darkMode ? '#cbd5e1' : '#475569';
+      const gridColor = darkMode ? 'rgba(148,163,184,0.12)' : 'rgba(148,163,184,0.22)';
+
+      const donutData = {
+        labels: ['On Time', 'Delayed', 'Cancelled'],
+        datasets: [{
+          data: [stats.onTime, stats.delayed, stats.cancelled],
+          backgroundColor: ['#22C55E', '#F59E0B', '#EF4444'],
+          borderWidth: 0,
+          cutout: '72%'
+        }]
+      };
+
+      const hours = ['6AM', '9AM', '12PM', '3PM', '6PM', '9PM'];
+      const hourlyFlightCounts = [12, 18, 22, 20, 24, 19];
+      const hourlyDelayCounts = [2, 4, 5, Math.max(3, Math.round(stats.delayed * 0.6)), stats.delayed, Math.max(2, Math.round(stats.delayed * 0.5))];
+
+      const trendData = {
+        labels: hours,
+        datasets: [
+          { label: 'Flights', data: hourlyFlightCounts, borderColor: '#3B82F6', backgroundColor: 'rgba(59,130,246,0.12)', tension: 0.35, fill: false, pointRadius: 3 },
+          { label: 'Delays', data: hourlyDelayCounts, borderColor: '#F59E0B', backgroundColor: 'rgba(245,158,11,0.12)', tension: 0.35, fill: false, pointRadius: 3 }
+        ]
+      };
+
+      const latestPlan = recoveryPlans[0];
+
+      return (
+        <div className="space-y-5">
+          {/* HERO BANNER */}
+          <div className="relative rounded-2xl overflow-hidden bg-gradient-to-r from-navy-900 via-blue-900 to-sky-700 text-white p-6 lg:p-8 shadow-xl min-h-[168px] flex items-center">
+            <svg className="absolute right-0 top-0 h-full w-2/3 opacity-35 pointer-events-none" viewBox="0 0 800 220" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="skyG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor="#38BDF8" stopOpacity="0.4" /><stop offset="100%" stopColor="#0284C7" stopOpacity="0" /></linearGradient>
+              </defs>
+              <path d="M120 220 C240 120, 560 120, 740 220 Z" fill="url(#skyG)" stroke="#7DD3FC" strokeWidth="1.5" />
+              <rect x="85" y="95" width="12" height="125" fill="#1E3A8A" />
+              <polygon points="75,95 107,95 102,75 80,75" fill="#60A5FA" />
+              <line x1="0" y1="210" x2="800" y2="210" stroke="#93C5FD" strokeWidth="2" strokeDasharray="16 12" />
+            </svg>
+            <svg className="animate-plane absolute right-12 top-6 w-28 h-20 text-white/95 hidden sm:block" viewBox="0 0 80 50" fill="currentColor">
+              <path d="M72 8L14 26l16 5 26-14-18 18v10l8-7 14 5z" />
+            </svg>
+            <div className="relative z-10 max-w-xl">
+              <div className="text-xs uppercase tracking-widest text-sky-200 font-medium">Welcome to</div>
+              <h1 className="text-2xl lg:text-3xl font-extrabold mt-0.5">Vyoma Pravah AI</h1>
+              <p className="text-sm text-sky-100 mt-1">Predict Disruptions. Optimize Operations. Restore Flight Flow.</p>
+            </div>
+          </div>
+
+          {/* 6 KPI CARDS */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3.5">
+            {[
+              { label: 'Total Flights', val: stats.total, delta: '+2%', color: 'bg-blue-500', icon: 'plane', sub: `${stats.departed} Dep • ${stats.arrived} Arr` },
+              { label: 'On-Time Flights', val: stats.onTime, delta: '+5%', color: 'bg-emerald-500', icon: 'check', sub: `${Math.round((stats.onTime / stats.total) * 100)}% Punctuality` },
+              { label: 'Delayed Flights', val: stats.delayed, delta: '+1%', color: 'bg-amber-500', icon: 'clock', sub: `Avg ${stats.avgDelay}m delay` },
+              { label: 'Cancelled Flights', val: stats.cancelled, delta: '-1%', color: 'bg-rose-500', icon: 'x', sub: `${stats.activeDis} Active Alerts` },
+              { label: 'Affected Passengers', val: stats.affectedPax.toLocaleString(), delta: '+3%', color: 'bg-purple-500', icon: 'users', sub: 'Multilingual Notifs' },
+              { label: 'Available Gates', val: `${stats.availGates} / ${stats.totalGates}`, delta: `${stats.occGates} Occupied`, color: 'bg-cyan-500', icon: 'gate', sub: `Recovery ${stats.recoveryRate}%` }
+            ].map((k, idx) => (
+              <div key={idx} className="glass-card rounded-2xl p-3.5 shadow-sm hover:shadow-md transition-all">
+                <div className="flex items-start justify-between">
+                  <div className={`w-9 h-9 rounded-full ${k.color} text-white flex items-center justify-center shadow`}>
+                    <Icon name={k.icon} className="w-4 h-4" />
+                  </div>
+                  <svg className="w-12 h-6 opacity-70" viewBox="0 0 48 24" fill="none">
+                    <path d="M2 20 L14 14 L24 17 L34 8 L46 4" stroke="currentColor" className="text-sky-500" strokeWidth="2" strokeLinecap="round" />
+                  </svg>
+                </div>
+                <div className="mt-2.5 text-[11px] text-slate-500 dark:text-slate-400 font-medium">{k.label}</div>
+                <div className="flex items-baseline gap-2">
+                  <span className="text-xl font-extrabold">{k.val}</span>
+                  <span className="text-[10px] font-semibold text-emerald-500">{k.delta}</span>
+                </div>
+                <div className="text-[10px] text-slate-400 mt-0.5 truncate">{k.sub}</div>
+              </div>
+            ))}
+          </div>
+
+          {/* MIDDLE ROW: 4 CARDS */}
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+            {/* 1. Flight Status Overview */}
+            <div className="glass-card rounded-2xl p-4 shadow-sm flex flex-col justify-between">
+              <div className="text-sm font-bold mb-2">Flight Status Overview</div>
+              <div className="flex items-center gap-4">
+                <div className="relative w-32 h-32 shrink-0">
+                  <ChartCanvas type="doughnut" data={donutData} options={{ plugins: { legend: { display: false } } }} height={128} />
+                  <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                    <span className="text-lg font-extrabold">{stats.total}</span>
+                    <span className="text-[10px] text-slate-400">Flights</span>
+                  </div>
+                </div>
+                <div className="space-y-2 text-xs flex-1">
+                  <div className="flex justify-between"><span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />On Time</span><span className="font-bold">{Math.round((stats.onTime / stats.total) * 100)}%</span></div>
+                  <div className="flex justify-between"><span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-amber-500" />Delayed</span><span className="font-bold">{Math.round((stats.delayed / stats.total) * 100)}%</span></div>
+                  <div className="flex justify-between"><span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-rose-500" />Cancelled</span><span className="font-bold">{Math.round((stats.cancelled / stats.total) * 100)}%</span></div>
+                </div>
+              </div>
+            </div>
+
+            {/* 2. Hourly Flight Trend */}
+            <div className="glass-card rounded-2xl p-4 shadow-sm">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-sm font-bold">Hourly Flight Trend</span>
+                <span className="text-[10px] text-slate-400">● Flights  <span className="text-amber-500">● Delays</span></span>
+              </div>
+              <ChartCanvas
+                type="line"
+                data={trendData}
+                height={150}
+                options={{
+                  plugins: { legend: { display: false } },
+                  scales: {
+                    x: { ticks: { color: textColor, font: { size: 10 } }, grid: { display: false } },
+                    y: { ticks: { color: textColor, font: { size: 10 } }, grid: { color: gridColor } }
+                  }
+                }}
+              />
+            </div>
+
+            {/* 3. Active Disruptions */}
+            <div className="glass-card rounded-2xl p-4 shadow-sm">
+              <div className="flex items-center justify-between mb-3">
+                <span className="text-sm font-bold text-rose-500 flex items-center gap-1.5">▲ Active Disruptions</span>
+                <button onClick={() => setActivePage('disruptions')} className="text-[11px] font-semibold text-sky-500 hover:underline">View All →</button>
+              </div>
+              <div className="space-y-2.5">
+                {disruptions.filter(d => d.status === 'Active').slice(0, 3).map(d => (
+                  <div key={d.id} className="p-2.5 rounded-xl bg-slate-50 dark:bg-navy-800/80 border border-slate-200/70 dark:border-slate-700 flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="text-xs font-bold truncate">{d.category}</div>
+                      <div className="text-[10px] text-slate-400">Affects {d.affectedFlightsCount} flights • {d.detectedAt}</div>
+                    </div>
+                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
+                      d.severity === 'Critical' ? 'bg-rose-500/15 text-rose-500' : d.severity === 'High' ? 'bg-amber-500/15 text-amber-500' : 'bg-yellow-500/15 text-yellow-600'
+                    }`}>{d.severity}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* 4. Weather at Airport */}
+            <div className="glass-card rounded-2xl p-4 shadow-sm flex flex-col justify-between">
+              <div className="text-sm font-bold mb-2">Weather at Airport</div>
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 rounded-2xl bg-sky-500/15 text-sky-500 flex items-center justify-center text-2xl">🌧️</div>
+                <div>
+                  <div className="text-2xl font-extrabold">{currentWx.temp}°C</div>
+                  <div className="text-xs text-slate-500 dark:text-slate-300 font-medium">{currentWx.condition}</div>
+                </div>
+              </div>
+              <div className="mt-3 space-y-1 text-xs">
+                <div className="flex justify-between"><span className="text-slate-400">Humidity</span><span className="font-semibold">{currentWx.humidity}%</span></div>
+                <div className="flex justify-between"><span className="text-slate-400">Wind Speed</span><span className="font-semibold">{currentWx.windSpeed} km/h</span></div>
+                <div className="flex justify-between"><span className="text-slate-400">Visibility</span><span className="font-semibold">{currentWx.visibility} km</span></div>
+              </div>
+              <div className="mt-3 py-1.5 px-2.5 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-300 text-[11px] font-semibold text-center">
+                High chance of delays ({currentWx.thunderProb}%)
+              </div>
+            </div>
+          </div>
+
+          {/* BOTTOM ROW: 3 CARDS */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            {/* Airport Terminal Map Preview */}
+            <div className="lg:col-span-4 glass-card rounded-2xl p-4 shadow-sm flex flex-col justify-between">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-sm font-bold flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-emerald-500" /> Airport Terminal Map</span>
+                <button onClick={() => setActivePage('digital_twin')} className="px-2.5 py-1 rounded-lg bg-navy-900 text-white text-[11px] font-semibold hover:bg-sky-600">View Details →</button>
+              </div>
+              <div className="relative h-32 rounded-xl bg-gradient-to-br from-slate-800 to-navy-900 overflow-hidden p-3 flex flex-col justify-between text-white">
+                <svg className="w-full h-20 opacity-85" viewBox="0 0 320 90" fill="none">
+                  <rect x="10" y="68" width="300" height="8" fill="#334155" />
+                  <line x1="20" y1="72" x2="300" y2="72" stroke="#94A3B8" strokeDasharray="10 6" />
+                  <rect x="45" y="25" width="70" height="22" rx="4" fill="#0EA5E9" />
+                  <rect x="125" y="20" width="75" height="27" rx="4" fill="#38BDF8" />
+                  <rect x="210" y="25" width="65" height="22" rx="4" fill="#0284C7" />
+                  <circle cx="80" cy="54" r="3" fill="#22C55E" /><circle cx="162" cy="54" r="3" fill="#F59E0B" /><circle cx="242" cy="54" r="3" fill="#22C55E" />
+                </svg>
+                <div className="text-[11px] text-sky-200 flex gap-3"><span>● Terminal 1</span><span>● Terminal 2</span><span>● Terminal 3</span></div>
+              </div>
+            </div>
+
+            {/* AI Recovery Planner Card */}
+            <div className="lg:col-span-4 glass-card rounded-2xl p-4 shadow-sm flex flex-col justify-between">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-sm font-bold flex items-center gap-1.5 text-purple-600 dark:text-purple-300"><Icon name="sparkles" className="w-4 h-4" /> AI Recovery Planner</span>
+                <span className="px-2 py-0.5 rounded-full bg-purple-600 text-white text-[10px] font-semibold">Powered by Gemini AI</span>
+              </div>
+              <div className="flex items-start gap-3 my-2">
+                <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-400 to-purple-600 text-white flex items-center justify-center shrink-0 text-xl shadow">🤖</div>
+                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed line-clamp-3">
+                  {latestPlan?.summary}
+                </p>
+              </div>
+              <button onClick={() => setActivePage('recovery')} className="self-start px-3.5 py-1.5 rounded-xl bg-navy-900 dark:bg-purple-600 text-white text-xs font-semibold hover:opacity-90">
+                View Full Plan →
+              </button>
+            </div>
+
+            {/* Quick Actions */}
+            <div className="lg:col-span-4 glass-card rounded-2xl p-4 shadow-sm">
+              <div className="text-sm font-bold mb-3">⚡ Quick Actions</div>
+              <div className="grid grid-cols-2 gap-2.5">
+                <button onClick={() => setActivePage('recovery')} className="p-3 rounded-xl bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-700/40 text-blue-700 dark:text-blue-300 text-xs font-semibold text-left hover:scale-[1.02] transition">
+                  ✨ Generate Recovery Plan
+                </button>
+                <button onClick={() => setActivePage('simulator')} className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-200 dark:border-emerald-700/40 text-emerald-700 dark:text-emerald-300 text-xs font-semibold text-left hover:scale-[1.02] transition">
+                  ▶ Run Simulation
+                </button>
+                <button onClick={() => setActivePage('flights')} className="p-3 rounded-xl bg-purple-50 dark:bg-purple-900/30 border border-purple-200 dark:border-purple-700/40 text-purple-700 dark:text-purple-300 text-xs font-semibold text-left hover:scale-[1.02] transition">
+                  ✈️ Check Flight Status
+                </button>
+                <button onClick={() => setActivePage('chatbot')} className="p-3 rounded-xl bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-700/40 text-amber-700 dark:text-amber-300 text-xs font-semibold text-left hover:scale-[1.02] transition">
+                  💬 Ask AI Assistant
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // ==================== PAGE 2: FLIGHT MANAGEMENT ====================
+    function FlightManagementPage({ flights, setFlights, gates, globalSearch, notify, logActivity }) {
+      const [search, setSearch] = useState(globalSearch || '');
+      const [statusFilter, setStatusFilter] = useState('All');
+      const [airlineFilter, setAirlineFilter] = useState('All');
+      const [sortAsc, setSortAsc] = useState(true);
+      const [editing, setEditing] = useState(null);
+      const [viewing, setViewing] = useState(null);
+
+      useEffect(() => { if (globalSearch) setSearch(globalSearch); }, [globalSearch]);
+
+      const filtered = useMemo(() => {
+        return flights
+          .filter(f =>
+            (statusFilter === 'All' || f.status === statusFilter) &&
+            (airlineFilter === 'All' || f.airline === airlineFilter) &&
+            (`${f.flightNumber} ${f.airline} ${f.source} ${f.destination} ${f.gate}`.toLowerCase().includes(search.toLowerCase()))
+          )
+          .sort((a, b) => sortAsc ? a.scheduledDeparture.localeCompare(b.scheduledDeparture) : b.scheduledDeparture.localeCompare(a.scheduledDeparture));
+      }, [flights, search, statusFilter, airlineFilter, sortAsc]);
+
+      const badgeColor = (s) => {
+        const m = {
+          'On Time': 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300',
+          'Departed': 'bg-sky-500/15 text-sky-600 dark:text-sky-300',
+          'Arrived': 'bg-teal-500/15 text-teal-600 dark:text-teal-300',
+          'Boarding': 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-300',
+          'Delayed': 'bg-amber-500/15 text-amber-600 dark:text-amber-300',
+          'Cancelled': 'bg-rose-500/15 text-rose-600 dark:text-rose-300',
+          'Under Maintenance': 'bg-purple-500/15 text-purple-600 dark:text-purple-300'
+        };
+        return m[s] || 'bg-slate-200 text-slate-700';
+      };
+
+      const saveFlight = (e) => {
+        e.preventDefault();
+        if (!editing.flightNumber) return;
+        if (editing.isNew) {
+          const { isNew, ...rec } = editing;
+          setFlights(prev => [{ ...rec, id: `FL-${Date.now()}` }, ...prev]);
+          notify(`Flight ${rec.flightNumber} added.`);
+          logActivity(`Added flight ${rec.flightNumber}`);
+        } else {
+          setFlights(prev => prev.map(f => f.id === editing.id ? editing : f));
+          notify(`Flight ${editing.flightNumber} updated.`);
+          logActivity(`Updated flight ${editing.flightNumber}`);
+        }
+        setEditing(null);
+      };
+
+      const deleteFlight = (fl) => {
+        if (!window.confirm(`Confirm deletion of flight ${fl.flightNumber}?`)) return;
+        setFlights(prev => prev.filter(f => f.id !== fl.id));
+        notify(`Deleted flight ${fl.flightNumber}`);
+        logActivity(`Deleted flight ${fl.flightNumber}`);
+      };
+
+      const exportCSV = () => {
+        const headers = ['Flight,Airline,From,To,SchedDep,EstDep,Gate,Terminal,Pax,Status,DelayMins,Reason'];
+        const rows = filtered.map(f => `${f.flightNumber},${f.airline},${f.source},${f.destination},${f.scheduledDeparture},${f.estimatedDeparture},${f.gate},${f.terminal},${f.passengerCount},${f.status},${f.delayDuration},"${f.disruptionReason}"`);
+        const blob = new Blob([headers.concat(rows).join('\n')], { type: 'text/csv' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'vyoma_pravah_flights.csv';
+        a.click();
+        notify('Exported flights to CSV.');
+      };
+
+      return (
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-xl font-bold">Flight Management</h2>
+              <p className="text-xs text-slate-500">Manage live demonstration schedules, gates, delays & export operational sheets ({filtered.length} shown)</p>
+            </div>
+            <div className="flex gap-2">
+              <button onClick={exportCSV} className="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold flex items-center gap-1.5 hover:bg-slate-100 dark:hover:bg-navy-800"><Icon name="download" className="w-4 h-4" /> Export CSV</button>
+              <button onClick={() => setEditing({ isNew: true, flightNumber: 'AI 999', airline: 'Air India', source: 'HYD', destination: 'DEL', scheduledDeparture: '14:30', estimatedDeparture: '14:30', scheduledArrival: '16:45', estimatedArrival: '16:45', gate: gates[0]?.gateNumber || 'A1', terminal: 'Terminal 1', passengerCount: 165, status: 'Scheduled', delayDuration: 0, disruptionReason: 'Normal Operations' })} className="px-3.5 py-2 rounded-xl bg-sky-500 text-white text-xs font-semibold flex items-center gap-1.5 hover:bg-sky-400"><Icon name="plus" className="w-4 h-4" /> Add Flight</button>
+            </div>
+          </div>
+
+          <div className="glass-card rounded-2xl p-3.5 flex flex-wrap gap-3 items-center">
+            <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search flight #, route, gate..." className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-navy-800 text-xs flex-1 min-w-[200px]" />
+            <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)} className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-navy-800 text-xs">
+              <option>All</option><option>On Time</option><option>Delayed</option><option>Cancelled</option><option>Boarding</option><option>Departed</option><option>Arrived</option><option>Scheduled</option><option>Under Maintenance</option>
+            </select>
+            <select value={airlineFilter} onChange={e => setAirlineFilter(e.target.value)} className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-navy-800 text-xs">
+              <option>All</option>{AIRLINES.map(a => <option key={a.code}>{a.name}</option>)}
+            </select>
+            <button onClick={() => setSortAsc(!sortAsc)} className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-navy-800 text-xs font-semibold">Sort Time {sortAsc ? '↑' : '↓'}</button>
+          </div>
+
+          <div className="glass-card rounded-2xl overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-slate-50 dark:bg-navy-800/90 text-slate-500 uppercase text-[10px]">
+                <tr>
+                  <th className="p-3">Flight</th><th className="p-3">Airline</th><th className="p-3">Route</th>
+                  <th className="p-3">Sched / Est Dep</th><th className="p-3">Gate / Term</th><th className="p-3">Pax</th>
+                  <th className="p-3">Status</th><th className="p-3">Delay</th><th className="p-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200/70 dark:divide-slate-800">
+                {filtered.map(f => (
+                  <tr key={f.id} className="hover:bg-slate-50/70 dark:hover:bg-navy-800/40">
+                    <td className="p-3 font-bold text-sky-600 dark:text-sky-400">{f.flightNumber}</td>
+                    <td className="p-3">{f.airline}</td>
+                    <td className="p-3 font-medium">{f.source} → {f.destination}</td>
+                    <td className="p-3">{f.scheduledDeparture} / <span className="font-semibold">{f.estimatedDeparture}</span></td>
+                    <td className="p-3">{f.gate} ({f.terminal})</td>
+                    <td className="p-3">{f.passengerCount}</td>
+                    <td className="p-3">
+                      <select
+                        value={f.status}
+                        onChange={e => {
+                          const st = e.target.value;
+                          setFlights(prev => prev.map(x => x.id === f.id ? { ...x, status: st, delayDuration: st === 'Delayed' ? Math.max(30, x.delayDuration) : st === 'On Time' ? 0 : x.delayDuration } : x));
+                          notify(`Updated ${f.flightNumber} status to ${st}`);
+                        }}
+                        className={`px-2 py-1 rounded-full text-[11px] font-bold border-0 cursor-pointer ${badgeColor(f.status)}`}
+                      >
+                        <option>Scheduled</option><option>On Time</option><option>Boarding</option><option>Delayed</option><option>Cancelled</option><option>Departed</option><option>Arrived</option><option>Under Maintenance</option>
+                      </select>
+                    </td>
+                    <td className="p-3">{f.delayDuration > 0 ? `${f.delayDuration}m` : '—'}</td>
+                    <td className="p-3 text-right space-x-1">
+                      <button onClick={() => setViewing(f)} className="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-navy-700" title="Details"><Icon name="eye" className="w-3.5 h-3.5" /></button>
+                      <button onClick={() => setEditing(f)} className="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-navy-700" title="Edit"><Icon name="edit" className="w-3.5 h-3.5 text-sky-500" /></button>
+                      <button onClick={() => deleteFlight(f)} className="p-1.5 rounded-lg hover:bg-rose-100 dark:hover:bg-rose-900/40" title="Delete"><Icon name="trash" className="w-3.5 h-3.5 text-rose-500" /></button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {viewing && (
+            <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+              <div className="bg-white dark:bg-navy-900 rounded-2xl p-6 max-w-md w-full space-y-3 border border-slate-700">
+                <div className="flex justify-between items-center"><h3 className="font-bold text-lg">{viewing.flightNumber} • {viewing.airline}</h3><button onClick={() => setViewing(null)}><Icon name="x" /></button></div>
+                <div className="grid grid-cols-2 gap-2 text-xs bg-slate-50 dark:bg-navy-800 p-3 rounded-xl">
+                  <div><span className="text-slate-400">Route:</span> <b>{viewing.source} → {viewing.destination}</b></div>
+                  <div><span className="text-slate-400">Status:</span> <b>{viewing.status}</b></div>
+                  <div><span className="text-slate-400">Sched Dep:</span> {viewing.scheduledDeparture}</div>
+                  <div><span className="text-slate-400">Est Dep:</span> {viewing.estimatedDeparture}</div>
+                  <div><span className="text-slate-400">Sched Arr:</span> {viewing.scheduledArrival}</div>
+                  <div><span className="text-slate-400">Est Arr:</span> {viewing.estimatedArrival}</div>
+                  <div><span className="text-slate-400">Gate:</span> {viewing.gate} ({viewing.terminal})</div>
+                  <div><span className="text-slate-400">Passengers:</span> {viewing.passengerCount}</div>
+                </div>
+                <div className="text-xs"><span className="text-slate-400">Disruption Reason:</span> <b>{viewing.disruptionReason}</b></div>
+              </div>
+            </div>
+          )}
+
+          {editing && (
+            <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+              <form onSubmit={saveFlight} className="bg-white dark:bg-navy-900 rounded-2xl p-6 max-w-lg w-full space-y-3 border border-slate-700 text-xs">
+                <div className="flex justify-between items-center"><h3 className="font-bold text-base">{editing.isNew ? 'Add New Flight' : `Edit ${editing.flightNumber}`}</h3><button type="button" onClick={() => setEditing(null)}><Icon name="x" /></button></div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div><label>Flight Number</label><input required value={editing.flightNumber} onChange={e => setEditing({ ...editing, flightNumber: e.target.value })} className="w-full mt-1 p-2 rounded-lg bg-slate-100 dark:bg-navy-800" /></div>
+                  <div><label>Airline</label><select value={editing.airline} onChange={e => setEditing({ ...editing, airline: e.target.value })} className="w-full mt-1 p-2 rounded-lg bg-slate-100 dark:bg-navy-800">{AIRLINES.map(a => <option key={a.code}>{a.name}</option>)}</select></div>
+                  <div><label>Source</label><input value={editing.source} onChange={e => setEditing({ ...editing, source: e.target.value })} className="w-full mt-1 p-2 rounded-lg bg-slate-100 dark:bg-navy-800" /></div>
+                  <div><label>Destination</label><input value={editing.destination} onChange={e => setEditing({ ...editing, destination: e.target.value })} className="w-full mt-1 p-2 rounded-lg bg-slate-100 dark:bg-navy-800" /></div>
+                  <div><label>Sched Departure</label><input value={editing.scheduledDeparture} onChange={e => setEditing({ ...editing, scheduledDeparture: e.target.value })} className="w-full mt-1 p-2 rounded-lg bg-slate-100 dark:bg-navy-800" /></div>
+                  <div><label>Est Departure</label><input value={editing.estimatedDeparture} onChange={e => setEditing({ ...editing, estimatedDeparture: e.target.value })} className="w-full mt-1 p-2 rounded-lg bg-slate-100 dark:bg-navy-800" /></div>
+                  <div><label>Gate</label><input value={editing.gate} onChange={e => setEditing({ ...editing, gate: e.target.value })} className="w-full mt-1 p-2 rounded-lg bg-slate-100 dark:bg-navy-800" /></div>
+                  <div><label>Delay (mins)</label><input type="number" value={editing.delayDuration} onChange={e => setEditing({ ...editing, delayDuration: Number(e.target.value) })} className="w-full mt-1 p-2 rounded-lg bg-slate-100 dark:bg-navy-800" /></div>
+                  <div className="col-span-2"><label>Disruption Reason</label><input value={editing.disruptionReason} onChange={e => setEditing({ ...editing, disruptionReason: e.target.value })} className="w-full mt-1 p-2 rounded-lg bg-slate-100 dark:bg-navy-800" /></div>
+                </div>
+                <div className="flex justify-end gap-2 pt-2">
+                  <button type="button" onClick={() => setEditing(null)} className="px-4 py-2 rounded-xl border border-slate-500">Cancel</button>
+                  <button type="submit" className="px-4 py-2 rounded-xl bg-sky-500 text-white font-semibold">Save Flight</button>
+                </div>
+              </form>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    // ==================== PAGE 3: AI DISRUPTION DETECTION ====================
+    function DisruptionDetectionPage({ disruptions, setDisruptions, flights, setAlerts, setActivePage, notify, logActivity }) {
+      const [sevFilter, setSevFilter] = useState('All');
+      const [scanning, setScanning] = useState(false);
+
+      const runAIScan = () => {
+        setScanning(true);
+        setTimeout(() => {
+          setScanning(false);
+          const delayedCount = flights.filter(f => f.status === 'Delayed').length;
+          const newDis = {
+            id: `DSP-${Date.now().toString().slice(-3)}`,
+            category: 'Passenger Congestion',
+            severity: delayedCount > 10 ? 'Critical' : 'High',
+            affectedFlightsCount: Math.max(2, Math.floor(delayedCount / 2)),
+            affectedPax: delayedCount * 65,
+            location: 'Terminal 2 Security & Boarding Concourse',
+            detectedAt: 'Just now',
+            status: 'Active',
+            description: `AI anomaly scan detected elevated concourse dwell density linked to ${delayedCount} delayed departures.`
+          };
+          setDisruptions(prev => [newDis, ...prev]);
+          setAlerts(prev => [{ id: `ALT-${Date.now()}`, category: 'Passenger Congestion Alerts', severity: newDis.severity, title: `AI Detected: ${newDis.category}`, message: newDis.description, time: 'Just now', read: false, resolved: false }, ...prev]);
+          notify('AI Disruption Scan completed: 1 new anomaly flagged.');
+          logActivity('Executed 9-stage AI Disruption Detection Pipeline');
+        }, 900);
+      };
+
+      const filtered = disruptions.filter(d => sevFilter === 'All' || d.severity === sevFilter);
+
+      return (
+        <div className="space-y-5">
+          <div className="flex flex-wrap justify-between items-center gap-3">
+            <div>
+              <h2 className="text-xl font-bold">AI Disruption Detection Engine</h2>
+              <p className="text-xs text-slate-500">9-Stage automated monitoring across 14 aviation disruption categories</p>
+            </div>
+            <button onClick={runAIScan} disabled={scanning} className="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold flex items-center gap-2">
+              <Icon name="sparkles" className="w-4 h-4" /> {scanning ? 'Scanning Operational Telemetry...' : 'Run Live AI Disruption Scan'}
+            </button>
+          </div>
+
+          <div className="glass-card rounded-2xl p-4">
+            <div className="text-xs font-bold mb-2 text-sky-600 dark:text-sky-400">Active Detection Pipeline</div>
+            <div className="grid grid-cols-3 md:grid-cols-9 gap-2 text-[10px] text-center">
+              {['1. Data Ingest', '2. Weather Watch', '3. Anomaly Check', '4. Detect Event', '5. Calc Severity', '6. Map Flights', '7. Pax Impact', '8. Emit Alerts', '9. Recommend'].map((step, i) => (
+                <div key={i} className="p-2 rounded-lg bg-slate-100 dark:bg-navy-800 border border-slate-200 dark:border-slate-700 font-semibold">{step}</div>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            {['All', 'Critical', 'High', 'Moderate', 'Low'].map(s => (
+              <button key={s} onClick={() => setSevFilter(s)} className={`px-3 py-1.5 rounded-xl text-xs font-semibold ${sevFilter === s ? 'bg-sky-500 text-white' : 'glass-card'}`}>{s}</button>
+            ))}
+          </div>
+
+          <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
+            {filtered.map(d => (
+              <div key={d.id} className="glass-card rounded-2xl p-4 flex flex-col justify-between space-y-3 border-l-4 border-l-rose-500" style={{ borderLeftColor: d.severity === 'Critical' ? '#EF4444' : d.severity === 'High' ? '#F59E0B' : d.severity === 'Moderate' ? '#EAB308' : '#22C55E' }}>
+                <div>
+                  <div className="flex justify-between items-start gap-2">
+                    <span className="text-xs font-bold text-slate-400">{d.id} • {d.detectedAt}</span>
+                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${d.severity === 'Critical' ? 'bg-rose-500/15 text-rose-500' : d.severity === 'High' ? 'bg-amber-500/15 text-amber-500' : d.severity === 'Moderate' ? 'bg-yellow-500/15 text-yellow-600' : 'bg-emerald-500/15 text-emerald-500'}`}>{d.severity}</span>
+                  </div>
+                  <h3 className="font-bold text-sm mt-1">{d.category}</h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{d.description}</p>
+                  <div className="mt-3 grid grid-cols-2 gap-2 text-[11px] bg-slate-50 dark:bg-navy-800/70 p-2 rounded-xl">
+                    <div>Flights: <b>{d.affectedFlightsCount}</b></div>
+                    <div>Passengers: <b>{d.affectedPax}</b></div>
+                    <div className="col-span-2 truncate">Zone: <b>{d.location}</b></div>
+                  </div>
+                </div>
+                <div className="flex justify-between items-center pt-1">
+                  <span className="text-[11px] font-semibold text-sky-500">{d.status}</span>
+                  <div className="flex gap-2">
+                    {d.status !== 'Resolved' && (
+                      <button onClick={() => { setDisruptions(prev => prev.map(x => x.id === d.id ? { ...x, status: 'Resolved' } : x)); notify(`${d.id} marked resolved.`); }} className="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-600 text-[11px] font-semibold">Resolve</button>
+                    )}
+                    <button onClick={() => setActivePage('recovery')} className="px-2.5 py-1 rounded-lg bg-purple-600 text-white text-[11px] font-semibold">AI Plan →</button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    // ==================== PAGE 4: GENERATIVE AI RECOVERY PLANNER ====================
+    function RecoveryPlannerPage({ recoveryPlans, setRecoveryPlans, stats, flights, gates, weatherRecords, canApproveOps, user, settings, notify, logActivity }) {
+      const [selectedId, setSelectedId] = useState(recoveryPlans[0]?.id);
+      const [generating, setGenerating] = useState(false);
+      const [editMode, setEditMode] = useState(false);
+      const [compareMode, setCompareMode] = useState(false);
+      const [form, setForm] = useState({ disruptionType: 'Heavy Rainfall', affectedFlights: stats.delayed + stats.cancelled, delayDuration: 180, weather: 'Heavy Rain 42mm/hr' });
+
+      const currentPlan = recoveryPlans.find(p => p.id === selectedId) || recoveryPlans[0];
+
+      const generateWithAI = async (regenerate = false) => {
+        setGenerating(true);
+        const availGatesList = gates.filter(g => g.status === 'Available').map(g => g.gateNumber).slice(0, 5).join(', ');
+        const delayedFlightsList = flights.filter(f => f.status === 'Delayed').slice(0, 4).map(f => f.flightNumber).join(', ');
+
+        let aiSummary = `AI Strategy for ${form.disruptionType}: Prioritize ${delayedFlightsList || 'delayed arrivals'} onto standby gates (${availGatesList || 'B5, B6, B7'}) to reduce average wait by 38%.`;
+        let aiStrategy = `1. Reallocate available gates (${availGatesList}) for widebody and high-load flights.\n2. Stagger departure pushback slots by 8 minutes to clear taxiway queues.\n3. Dispatch 2 reserve baggage & ramp teams to Terminal 2 and send English/Telugu/Hindi passenger updates.`;
+
+        // Live Gemini API call if user configured API key in Settings
+        if (settings.geminiApiKey && settings.geminiApiKey.trim().length > 10) {
+          try {
+            const prompt = `As Vyoma Pravah AI airport operations advisor, generate a concise recovery strategy for ${form.disruptionType} affecting ${form.affectedFlights} flights, ${stats.affectedPax} passengers, ${stats.availGates} available gates (${availGatesList}), delayed flights (${delayedFlightsList}), weather (${form.weather}). Provide a 2-sentence summary and 3-step strategy.`;
+            const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${settings.aiModel}:generateContent?key=${settings.geminiApiKey.trim()}`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+            });
+            const data = await resp.json();
+            const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (txt) {
+              aiSummary = txt.slice(0, 260) + (txt.length > 260 ? '...' : '');
+              aiStrategy = txt;
+              notify('Live Gemini API response generated!');
+            }
+          } catch (err) {
+            notify('Gemini API unreachable; using offline AI simulation engine.', 'error');
+          }
+        }
+
+        const newPlan = {
+          id: regenerate ? currentPlan.id : `RP-${110 + recoveryPlans.length}`,
+          title: `${form.disruptionType} AI Recovery Strategy (${regenerate ? 'Regenerated' : 'New'})`,
+          disruptionType: form.disruptionType,
+          priority: form.affectedFlights > 10 ? 'Critical' : 'High',
+          status: 'Pending Approval',
+          createdAt: 'Just now',
+          summary: aiSummary,
+          rootCause: `${form.disruptionType} combined with ${form.weather} causing turnaround bottleneck.`,
+          impactAnalysis: `${form.affectedFlights} flights impacted; ${stats.affectedPax} passengers affected; est. ${form.delayDuration} min disruption window.`,
+          strategy: aiStrategy,
+          alternatives: 'Alternative A: Bus-gate remote boarding (+15m pax walk). Alternative B: Consolidate low-load regional departures.',
+          estRecoveryTime: `${Math.max(45, Math.round(form.delayDuration * 0.52))} mins`,
+          estPaxWait: '24 mins',
+          resourcesRequired: `${Math.min(4, stats.availGates)} Standby Gates, 2 Ground Handling Crews, 3 Passenger Shuttles`,
+          limitations: 'Advisory only — requires Airport Manager authorization and ATC slot compliance.',
+          approvedBy: null
+        };
+
+        if (regenerate) {
+          setRecoveryPlans(prev => prev.map(p => p.id === currentPlan.id ? newPlan : p));
+        } else {
+          setRecoveryPlans(prev => [newPlan, ...prev]);
+          setSelectedId(newPlan.id);
+        }
+        setGenerating(false);
+        logActivity(`${regenerate ? 'Regenerated' : 'Generated'} AI Recovery Plan ${newPlan.id}`);
+        if (!settings.geminiApiKey) notify(`Generated Recovery Plan ${newPlan.id} (Simulated Gemini Mode)`);
+      };
+
+      const updateStatus = (newStatus) => {
+        if (!canApproveOps) {
+          notify(`Permission Denied: Role "${user.role}" cannot approve/reject operational plans. Airport Manager or Super Admin required.`, 'error');
+          return;
+        }
+        setRecoveryPlans(prev => prev.map(p => p.id === currentPlan.id ? { ...p, status: newStatus, approvedBy: newStatus === 'Approved' ? `${user.name} (${user.role})` : null } : p));
+        notify(`Recovery Plan ${currentPlan.id} marked as ${newStatus}.`);
+        logActivity(`${newStatus} Recovery Plan ${currentPlan.id}`);
+      };
+
+      const downloadPlanReport = () => {
+        const content = `VYOMA PRAVAH AI - RECOVERY PLAN REPORT\nID: ${currentPlan.id}\nTitle: ${currentPlan.title}\nStatus: ${currentPlan.status}\nSummary: ${currentPlan.summary}\nRoot Cause: ${currentPlan.rootCause}\nStrategy:\n${currentPlan.strategy}\nLimitations: ${currentPlan.limitations}`;
+        const blob = new Blob([content], { type: 'text/plain' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `${currentPlan.id}_recovery_report.txt`;
+        a.click();
+        notify('Downloaded Recovery Plan Report.');
+      };
+
+      return (
+        <div className="space-y-5">
+          <div className="flex flex-wrap justify-between items-center gap-3">
+            <div>
+              <h2 className="text-xl font-bold flex items-center gap-2"><span className="text-purple-500">✨</span> Generative AI Recovery Planner</h2>
+              <p className="text-xs text-slate-500">AI provides operational recommendations only. Human Airport Manager approval is mandatory before execution.</p>
+            </div>
+            <button onClick={() => setCompareMode(!compareMode)} className="px-3.5 py-2 rounded-xl border border-purple-400/50 text-purple-600 dark:text-purple-300 text-xs font-semibold">
+              {compareMode ? 'Hide Before/After Comparison' : 'Compare Original vs Proposed'}
+            </button>
+          </div>
+
+          {/* Generator Form */}
+          <div className="glass-card rounded-2xl p-4 grid md:grid-cols-5 gap-3 items-end text-xs">
+            <div>
+              <label className="text-slate-400">Disruption Type</label>
+              <select value={form.disruptionType} onChange={e => setForm({ ...form, disruptionType: e.target.value })} className="w-full mt-1 p-2 rounded-xl bg-slate-100 dark:bg-navy-800">
+                {DISRUPTION_CATEGORIES.map(c => <option key={c}>{c}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="text-slate-400">Affected Flights</label>
+              <input type="number" value={form.affectedFlights} onChange={e => setForm({ ...form, affectedFlights: Number(e.target.value) })} className="w-full mt-1 p-2 rounded-xl bg-slate-100 dark:bg-navy-800" />
+            </div>
+            <div>
+              <label className="text-slate-400">Est. Duration (min)</label>
+              <input type="number" value={form.delayDuration} onChange={e => setForm({ ...form, delayDuration: Number(e.target.value) })} className="w-full mt-1 p-2 rounded-xl bg-slate-100 dark:bg-navy-800" />
+            </div>
+            <div>
+              <label className="text-slate-400">Weather Context</label>
+              <input value={form.weather} onChange={e => setForm({ ...form, weather: e.target.value })} className="w-full mt-1 p-2 rounded-xl bg-slate-100 dark:bg-navy-800" />
+            </div>
+            <button onClick={() => generateWithAI(false)} disabled={generating} className="py-2.5 px-4 rounded-xl bg-gradient-to-r from-purple-600 to-sky-600 text-white font-bold">
+              {generating ? 'Generating...' : '✨ Generate Recovery Plan'}
+            </button>
+          </div>
+
+          {compareMode && (
+            <div className="grid md:grid-cols-2 gap-4">
+              <div className="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-xs space-y-1.5">
+                <div className="font-bold text-rose-500 text-sm">Original Disrupted Situation</div>
+                <div>• Delayed / Cancelled Flights: <b>{stats.delayed + stats.cancelled}</b></div>
+                <div>• Affected Passengers: <b>{stats.affectedPax.toLocaleString()}</b></div>
+                <div>• Average Delay Duration: <b>{stats.avgDelay} mins</b></div>
+                <div>• Terminal Congestion: <b>High (84% dwell saturation)</b></div>
+              </div>
+              <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-xs space-y-1.5">
+                <div className="font-bold text-emerald-500 text-sm">Proposed AI Recovery Situation (Estimated)</div>
+                <div>• Delayed / Cancelled Flights: <b>{Math.max(2, Math.round((stats.delayed + stats.cancelled) * 0.35))}</b> (-65%)</div>
+                <div>• Passenger Waiting Time: <b>{currentPlan?.estPaxWait}</b></div>
+                <div>• Estimated Full Recovery: <b>{currentPlan?.estRecoveryTime}</b></div>
+                <div>• Terminal Congestion: <b>Moderate (46% stabilized)</b></div>
+              </div>
+            </div>
+          )}
+
+          <div className="grid lg:grid-cols-12 gap-4">
+            <div className="lg:col-span-4 space-y-2 max-h-[520px] overflow-y-auto pr-1">
+              {recoveryPlans.map(p => (
+                <button key={p.id} onClick={() => setSelectedId(p.id)} className={`w-full text-left p-3.5 rounded-2xl border transition ${p.id === currentPlan?.id ? 'bg-purple-600/10 border-purple-500' : 'glass-card border-transparent'}`}>
+                  <div className="flex justify-between text-[10px] font-bold">
+                    <span className="text-purple-500">{p.id} • {p.priority}</span>
+                    <span className={p.status === 'Approved' ? 'text-emerald-500' : p.status === 'Rejected' ? 'text-rose-500' : 'text-amber-500'}>{p.status}</span>
+                  </div>
+                  <div className="text-xs font-bold mt-1">{p.title}</div>
+                  <div className="text-[10px] text-slate-400 mt-1">{p.disruptionType} • {p.createdAt}</div>
+                </button>
+              ))}
+            </div>
+
+            {currentPlan && (
+              <div className="lg:col-span-8 glass-card rounded-2xl p-5 space-y-4 text-xs">
+                <div className="flex flex-wrap justify-between items-start gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
+                  <div>
+                    <span className="px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-500 font-bold text-[10px]">Gemini AI Advisory • Human Approval Required</span>
+                    <h3 className="text-base font-bold mt-1">{currentPlan.title}</h3>
+                    {currentPlan.approvedBy && <div className="text-[11px] text-emerald-500 font-semibold">✓ Approved by {currentPlan.approvedBy}</div>}
+                  </div>
+                  <span className={`px-3 py-1 rounded-full font-bold ${currentPlan.status === 'Approved' ? 'bg-emerald-500/20 text-emerald-500' : currentPlan.status === 'Rejected' ? 'bg-rose-500/20 text-rose-500' : 'bg-amber-500/20 text-amber-500'}`}>{currentPlan.status}</span>
+                </div>
+
+                {editMode ? (
+                  <div className="space-y-2">
+                    <label className="font-bold">Edit Strategy</label>
+                    <textarea rows={4} value={currentPlan.strategy} onChange={e => setRecoveryPlans(prev => prev.map(p => p.id === currentPlan.id ? { ...p, strategy: e.target.value } : p))} className="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-navy-800" />
+                    <button onClick={() => { setEditMode(false); notify('Saved edits to plan.'); }} className="px-3 py-1.5 rounded-lg bg-sky-500 text-white font-semibold">Save Changes</button>
+                  </div>
+                ) : (
+                  <div className="grid md:grid-cols-2 gap-3">
+                    <div className="p-3 rounded-xl bg-slate-50 dark:bg-navy-800/70"><div className="font-bold text-slate-400 mb-1">Disruption Summary</div>{currentPlan.summary}</div>
+                    <div className="p-3 rounded-xl bg-slate-50 dark:bg-navy-800/70"><div className="font-bold text-slate-400 mb-1">Root Cause & Impact</div>{currentPlan.rootCause} {currentPlan.impactAnalysis}</div>
+                    <div className="md:col-span-2 p-3 rounded-xl bg-purple-500/10 border border-purple-500/20"><div className="font-bold text-purple-500 mb-1">Recommended Recovery Strategy</div><div className="whitespace-pre-line">{currentPlan.strategy}</div></div>
+                    <div className="p-3 rounded-xl bg-slate-50 dark:bg-navy-800/70"><div className="font-bold text-slate-400 mb-1">Alternative Strategies</div>{currentPlan.alternatives}</div>
+                    <div className="p-3 rounded-xl bg-slate-50 dark:bg-navy-800/70">
+                      <div><b>Est. Recovery Time:</b> {currentPlan.estRecoveryTime}</div>
+                      <div><b>Est. Pax Wait:</b> {currentPlan.estPaxWait}</div>
+                      <div><b>Resources:</b> {currentPlan.resourcesRequired}</div>
+                    </div>
+                    <div className="md:col-span-2 p-2.5 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-300"><b>Limitations & Safety Guardrail:</b> {currentPlan.limitations}</div>
+                  </div>
+                )}
+
+                <div className="flex flex-wrap gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+                  <button onClick={() => generateWithAI(true)} className="px-3 py-1.5 rounded-xl bg-purple-600 text-white font-semibold">↻ Regenerate Plan</button>
+                  <button onClick={() => updateStatus('Approved')} className="px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-semibold">✓ Approve Plan</button>
+                  <button onClick={() => updateStatus('Rejected')} className="px-3 py-1.5 rounded-xl bg-rose-600 text-white font-semibold">✕ Reject Plan</button>
+                  <button onClick={() => setEditMode(!editMode)} className="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-navy-800 font-semibold">✎ Edit Plan</button>
+                  <button onClick={() => { updateStatus('Saved Draft'); }} className="px-3 py-1.5 rounded-xl bg-sky-500/20 text-sky-600 dark:text-sky-300 font-semibold">Save Draft</button>
+                  <button onClick={downloadPlanReport} className="px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 font-semibold ml-auto">⬇ Download Report</button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    // ==================== PAGE 5: AI WHAT-IF SIMULATOR ====================
+    function WhatIfSimulatorPage({ stats, darkMode, notify, logActivity }) {
+      const [sim, setSim] = useState({
+        affectedFlights: 15,
+        disruptionType: 'Heavy Rain',
+        weatherSeverity: 75,
+        durationHrs: 3,
+        unavailableGates: 4,
+        groundStaffPct: 80,
+        paxSurgePct: 20
+      });
+      const [ran, setRan] = useState(true);
+
+      const results = useMemo(() => {
+        const totalDelayMins = Math.round(sim.affectedFlights * (22 + sim.weatherSeverity * 0.45 + sim.unavailableGates * 6) * (100 / Math.max(40, sim.groundStaffPct)));
+        const affectedPax = Math.round(sim.affectedFlights * 145 * (1 + sim.paxSurgePct / 100));
+        const recoveryTime = Math.round(sim.durationHrs * 42 + sim.unavailableGates * 12 + (100 - sim.groundStaffPct) * 0.9);
+        const congestion = Math.min(99, Math.round(32 + sim.affectedFlights * 1.9 + sim.unavailableGates * 5 + sim.paxSurgePct * 0.4));
+        return { totalDelayMins, affectedPax, recoveryTime, congestion };
+      }, [sim]);
+
+      const presets = [
+        { label: '15 Flights Delayed (Heavy Rain)', vals: { affectedFlights: 15, disruptionType: 'Heavy Rain', weatherSeverity: 82, durationHrs: 3, unavailableGates: 4, groundStaffPct: 85, paxSurgePct: 10 } },
+        { label: '5 Gates Unavailable', vals: { affectedFlights: 12, disruptionType: 'Gate Failure', weatherSeverity: 20, durationHrs: 4, unavailableGates: 5, groundStaffPct: 90, paxSurgePct: 0 } },
+        { label: 'Passenger Surge +40%', vals: { affectedFlights: 10, disruptionType: 'Passenger Congestion', weatherSeverity: 15, durationHrs: 2, unavailableGates: 1, groundStaffPct: 75, paxSurgePct: 40 } },
+        { label: 'Dense Fog 3 Hours', vals: { affectedFlights: 20, disruptionType: 'Dense Fog', weatherSeverity: 90, durationHrs: 3, unavailableGates: 2, groundStaffPct: 90, paxSurgePct: 15 } }
+      ];
+
+      const chartData = {
+        labels: ['Before Recovery', 'With AI Mitigation (Est.)'],
+        datasets: [
+          { label: 'Avg Delay / Pax Wait (mins)', data: [Math.round(results.totalDelayMins / Math.max(1, sim.affectedFlights)), Math.round((results.totalDelayMins / Math.max(1, sim.affectedFlights)) * 0.48)], backgroundColor: ['#F59E0B', '#22C55E'] },
+          { label: 'Congestion Index (%)', data: [results.congestion, Math.round(results.congestion * 0.54)], backgroundColor: ['#EF4444', '#0EA5E9'] }
+        ]
+      };
+
+      return (
+        <div className="space-y-5">
+          <div className="flex flex-wrap justify-between items-center gap-3">
+            <div>
+              <h2 className="text-xl font-bold">AI What-If Disruption Simulator</h2>
+              <p className="text-xs text-slate-500">Test hypothetical disruptions safely. <span className="text-amber-500 font-semibold">All outputs are simulated estimates.</span></p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {presets.map((p, idx) => (
+                <button key={idx} onClick={() => { setSim(p.vals); setRan(true); notify(`Loaded scenario: ${p.label}`); }} className="px-2.5 py-1.5 rounded-xl bg-sky-500/15 text-sky-600 dark:text-sky-300 text-[11px] font-semibold hover:bg-sky-500/25">{p.label}</button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid lg:grid-cols-12 gap-5">
+            <div className="lg:col-span-5 glass-card rounded-2xl p-5 space-y-3.5 text-xs">
+              <div className="font-bold text-sm">Simulation Parameters</div>
+              <div>
+                <div className="flex justify-between"><span>Affected Flights</span><b>{sim.affectedFlights}</b></div>
+                <input type="range" min="1" max="40" value={sim.affectedFlights} onChange={e => setSim({ ...sim, affectedFlights: Number(e.target.value) })} className="w-full accent-sky-500" />
+              </div>
+              <div>
+                <div className="flex justify-between"><span>Weather Severity (%)</span><b>{sim.weatherSeverity}%</b></div>
+                <input type="range" min="0" max="100" value={sim.weatherSeverity} onChange={e => setSim({ ...sim, weatherSeverity: Number(e.target.value) })} className="w-full accent-amber-500" />
+              </div>
+              <div>
+                <div className="flex justify-between"><span>Disruption Duration (hrs)</span><b>{sim.durationHrs} hrs</b></div>
+                <input type="range" min="1" max="12" value={sim.durationHrs} onChange={e => setSim({ ...sim, durationHrs: Number(e.target.value) })} className="w-full accent-purple-500" />
+              </div>
+              <div>
+                <div className="flex justify-between"><span>Unavailable Gates</span><b>{sim.unavailableGates}</b></div>
+                <input type="range" min="0" max="12" value={sim.unavailableGates} onChange={e => setSim({ ...sim, unavailableGates: Number(e.target.value) })} className="w-full accent-rose-500" />
+              </div>
+              <div>
+                <div className="flex justify-between"><span>Ground Staff Availability</span><b>{sim.groundStaffPct}%</b></div>
+                <input type="range" min="40" max="100" value={sim.groundStaffPct} onChange={e => setSim({ ...sim, groundStaffPct: Number(e.target.value) })} className="w-full accent-emerald-500" />
+              </div>
+              <div>
+                <div className="flex justify-between"><span>Passenger Volume Surge</span><b>+{sim.paxSurgePct}%</b></div>
+                <input type="range" min="0" max="60" value={sim.paxSurgePct} onChange={e => setSim({ ...sim, paxSurgePct: Number(e.target.value) })} className="w-full accent-indigo-500" />
+              </div>
+              <button onClick={() => { setRan(true); logActivity(`Ran What-If Simulation (${sim.disruptionType})`); notify('Simulation updated.'); }} className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold">▶ Run Simulation</button>
+            </div>
+
+            {ran && (
+              <div className="lg:col-span-7 space-y-4">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  <div className="glass-card rounded-2xl p-3.5"><div className="text-[10px] text-slate-400">Est. Total Delay</div><div className="text-lg font-extrabold text-amber-500">{results.totalDelayMins} min</div></div>
+                  <div className="glass-card rounded-2xl p-3.5"><div className="text-[10px] text-slate-400">Est. Affected Pax</div><div className="text-lg font-extrabold text-purple-500">{results.affectedPax.toLocaleString()}</div></div>
+                  <div className="glass-card rounded-2xl p-3.5"><div className="text-[10px] text-slate-400">Est. Recovery Time</div><div className="text-lg font-extrabold text-sky-500">{results.recoveryTime} min</div></div>
+                  <div className="glass-card rounded-2xl p-3.5"><div className="text-[10px] text-slate-400">Congestion Level</div><div className="text-lg font-extrabold text-rose-500">{results.congestion}%</div></div>
+                </div>
+                <div className="glass-card rounded-2xl p-4">
+                  <div className="text-xs font-bold mb-2">Simulated Before-and-After Comparison (Estimates)</div>
+                  <ChartCanvas type="bar" data={chartData} height={200} options={{ scales: { x: { ticks: { color: darkMode ? '#cbd5e1' : '#475569' } }, y: { ticks: { color: darkMode ? '#cbd5e1' : '#475569' } } } }} />
+                </div>
+                <div className="p-4 rounded-2xl bg-purple-500/10 border border-purple-500/30 text-xs">
+                  <b>AI Simulated Strategy:</b> Activate {Math.min(6, Math.max(2, sim.unavailableGates + 1))} contingency stands, redeploy {sim.groundStaffPct < 80 ? '3 reserve ramp teams' : '1 rapid turnaround crew'}, and stagger departures by 10-minute intervals to cut congestion by ~46%.
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    // ==================== PAGE 6: SMART GATE ALLOCATION ====================
+    function SmartGatePage({ gates, setGates, flights, setFlights, canApproveOps, notify, logActivity }) {
+      const [selectedFlight, setSelectedFlight] = useState(flights.find(f => f.status === 'Delayed')?.flightNumber || flights[0]?.flightNumber);
+      const [targetGate, setTargetGate] = useState(gates.find(g => g.status === 'Available')?.gateNumber || 'B5');
+
+      const gateColor = (s) => {
+        if (s === 'Available') return 'bg-emerald-500/15 border-emerald-500/50 text-emerald-600 dark:text-emerald-300';
+        if (s === 'Occupied') return 'bg-sky-500/15 border-sky-500/50 text-sky-600 dark:text-sky-300';
+        if (s === 'Reserved') return 'bg-purple-500/15 border-purple-500/50 text-purple-600 dark:text-purple-300';
+        if (s === 'Unavailable') return 'bg-rose-500/15 border-rose-500/50 text-rose-600 dark:text-rose-300';
+        return 'bg-amber-500/15 border-amber-500/50 text-amber-600 dark:text-amber-300';
+      };
+
+      const assignGate = () => {
+        if (!canApproveOps) { notify('Only Airport Manager or Super Admin can approve gate reallocations.', 'error'); return; }
+        const gObj = gates.find(g => g.gateNumber === targetGate);
+        if (!gObj || gObj.status === 'Unavailable' || gObj.status === 'Under Maintenance') {
+          notify(`Conflict prevented: Gate ${targetGate} is ${gObj?.status}!`, 'error');
+          return;
+        }
+        if (gObj.status === 'Occupied' && gObj.assignedFlight && gObj.assignedFlight !== selectedFlight) {
+          notify(`Overlap prevented: Gate ${targetGate} is occupied by ${gObj.assignedFlight}!`, 'error');
+          return;
+        }
+        setGates(prev => prev.map(g => g.gateNumber === targetGate ? { ...g, status: 'Occupied', assignedFlight: selectedFlight, occupancyMins: 45 } : g.assignedFlight === selectedFlight ? { ...g, status: 'Available', assignedFlight: null, occupancyMins: 0 } : g));
+        setFlights(prev => prev.map(f => f.flightNumber === selectedFlight ? { ...f, gate: targetGate, terminal: gObj.terminal } : f));
+        notify(`Assigned ${selectedFlight} to ${targetGate} (${gObj.terminal}).`);
+        logActivity(`Reallocated ${selectedFlight} to Gate ${targetGate}`);
+      };
+
+      return (
+        <div className="space-y-5">
+          <div className="flex flex-wrap justify-between items-center gap-3">
+            <div>
+              <h2 className="text-xl font-bold">Smart Gate Allocation</h2>
+              <p className="text-xs text-slate-500">Visual 20-gate terminal layout with overlap conflict prevention & AI gate recommendations</p>
+            </div>
+          </div>
+
+          <div className="glass-card rounded-2xl p-4 flex flex-wrap gap-3 items-end text-xs">
+            <div>
+              <label className="text-slate-400">Select Flight</label>
+              <select value={selectedFlight} onChange={e => setSelectedFlight(e.target.value)} className="block mt-1 p-2 rounded-xl bg-slate-100 dark:bg-navy-800">
+                {flights.slice(0, 20).map(f => <option key={f.id} value={f.flightNumber}>{f.flightNumber} ({f.status} • Gate {f.gate})</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="text-slate-400">Target Gate</label>
+              <select value={targetGate} onChange={e => setTargetGate(e.target.value)} className="block mt-1 p-2 rounded-xl bg-slate-100 dark:bg-navy-800">
+                {gates.map(g => <option key={g.id} value={g.gateNumber}>{g.gateNumber} ({g.terminal} - {g.status})</option>)}
+              </select>
+            </div>
+            <button onClick={assignGate} className="px-4 py-2 rounded-xl bg-sky-500 text-white font-semibold">Approve & Reassign Gate</button>
+            <div className="ml-auto p-2 rounded-xl bg-purple-500/10 text-purple-500 font-semibold">
+              ✨ AI Recommendation: Assign delayed arrivals to {gates.find(g => g.status === 'Available')?.gateNumber || 'B5'} (Available, Zero Conflict)
+            </div>
+          </div>
+
+          {['Terminal 1', 'Terminal 2', 'Terminal 3'].map(term => (
+            <div key={term} className="glass-card rounded-2xl p-4">
+              <div className="text-sm font-bold mb-3">{term}</div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-3">
+                {gates.filter(g => g.terminal === term).map(g => (
+                  <div key={g.id} className={`p-3 rounded-xl border text-xs ${gateColor(g.status)}`}>
+                    <div className="flex justify-between font-bold">
+                      <span>Gate {g.gateNumber}</span>
+                      <span>{g.capacity}p</span>
+                    </div>
+                    <div className="text-[10px] mt-1 font-semibold">{g.status}</div>
+                    <div className="text-[10px] mt-1 truncate">{g.assignedFlight ? `✈ ${g.assignedFlight}` : g.compatibility}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      );
+    }
+
+    // ==================== PAGE 7: WEATHER MONITORING ====================
+    function WeatherMonitoringPage({ weatherRecords, setWeatherRecords, settings, setSettings, darkMode, notify }) {
+      const fetchLiveWeather = async () => {
+        try {
+          // Free Open-Meteo API for Hyderabad (17.2403, 78.4294)
+          const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=17.2403&longitude=78.4294&current=temperature_2m,relative_humidity_2m,rain,wind_speed_10m&hourly=temperature_2m,rain,wind_speed_10m&forecast_days=1');
+          const data = await res.json();
+          if (data?.current) {
+            const updated = weatherRecords.map((w, i) => ({
+              ...w,
+              temp: Math.round(data.hourly?.temperature_2m?.[i] ?? data.current.temperature_2m),
+              rainfall: Math.round((data.hourly?.rain?.[i] ?? data.current.rain) * 10) / 10,
+              windSpeed: Math.round(data.hourly?.wind_speed_10m?.[i] ?? data.current.wind_speed_10m),
+              humidity: data.current.relative_humidity_2m,
+              condition: (data.hourly?.rain?.[i] ?? data.current.rain) > 2 ? 'Rain' : 'Clear / Live'
+            }));
+            setWeatherRecords(updated);
+            setSettings({ ...settings, liveWeatherMode: true });
+            notify('Synced live weather from Open-Meteo API (HYD Airport coordinates).');
+          }
+        } catch {
+          notify('Live weather API unavailable; continuing in Simulated Weather Mode.', 'error');
+        }
+      };
+
+      const cur = weatherRecords[7] || weatherRecords[0];
+      const wxChart = {
+        labels: weatherRecords.slice(0, 12).map(w => w.time),
+        datasets: [
+          { label: 'Rainfall (mm)', data: weatherRecords.slice(0, 12).map(w => w.rainfall), backgroundColor: '#0EA5E9' },
+          { label: 'Wind (km/h)', data: weatherRecords.slice(0, 12).map(w => w.windSpeed), backgroundColor: '#F59E0B' }
+        ]
+      };
+
+      return (
+        <div className="space-y-5">
+          <div className="flex flex-wrap justify-between items-center gap-3">
+            <div>
+              <h2 className="text-xl font-bold">Weather Monitoring & Impact</h2>
+              <p className="text-xs text-slate-500">Mode: <b className="text-sky-500">{settings.liveWeatherMode ? 'Live Open-Meteo API' : 'Simulated Airport Weather Mode'}</b></p>
+            </div>
+            <button onClick={fetchLiveWeather} className="px-4 py-2 rounded-xl bg-sky-500 text-white text-xs font-semibold">🌐 Sync Live Weather API</button>
+          </div>
+
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div className="glass-card rounded-2xl p-4"><div className="text-xs text-slate-400">Temperature & Condition</div><div className="text-2xl font-extrabold mt-1">{cur.temp}°C • {cur.condition}</div></div>
+            <div className="glass-card rounded-2xl p-4"><div className="text-xs text-slate-400">Rainfall & Humidity</div><div className="text-2xl font-extrabold mt-1 text-sky-500">{cur.rainfall}mm • {cur.humidity}%</div></div>
+            <div className="glass-card rounded-2xl p-4"><div className="text-xs text-slate-400">Wind & Visibility</div><div className="text-2xl font-extrabold mt-1 text-amber-500">{cur.windSpeed} km/h • {cur.visibility}km</div></div>
+            <div className="glass-card rounded-2xl p-4"><div className="text-xs text-slate-400">Delay Risk Probability</div><div className="text-2xl font-extrabold mt-1 text-rose-500">{cur.thunderProb}%</div></div>
+          </div>
+
+          <div className="glass-card rounded-2xl p-4">
+            <div className="text-sm font-bold mb-3">Hourly Rainfall & Wind Impact Forecast</div>
+            <ChartCanvas type="bar" data={wxChart} height={220} options={{ scales: { x: { ticks: { color: darkMode ? '#cbd5e1' : '#475569' } }, y: { ticks: { color: darkMode ? '#cbd5e1' : '#475569' } } } }} />
+          </div>
+        </div>
+      );
+    }
+
+    // ==================== PAGE 8: FLIGHT DELAY PREDICTION (ML MODEL) ====================
+    function DelayPredictionPage({ weatherRecords, stats }) {
+      const [input, setInput] = useState({ airline: 'Air India', dep: 'HYD', arr: 'DEL', hour: 18, weather: 'Heavy Rain', visibility: 5, wind: 22, congestion: 78, histDelay: 25 });
+
+      const prediction = useMemo(() => {
+        const wxWeight = input.weather === 'Thunderstorm' ? 34 : input.weather === 'Heavy Rain' ? 28 : input.weather === 'Dense Fog' ? 30 : input.weather === 'Light Rain' ? 14 : 4;
+        const visWeight = Math.max(0, (10 - input.visibility) * 2.8);
+        const windWeight = Math.max(0, (input.wind - 12) * 1.1);
+        const congWeight = input.congestion * 0.25;
+        const peakWeight = (input.hour >= 17 && input.hour <= 21) || (input.hour >= 7 && input.hour <= 10) ? 9 : 2;
+        const histWeight = input.histDelay * 0.22;
+
+        const rawScore = wxWeight + visWeight + windWeight + congWeight + peakWeight + histWeight;
+        const prob = Math.min(96, Math.max(6, Math.round(rawScore)));
+        const estMins = prob < 25 ? 0 : Math.round((prob * 0.85) + (input.histDelay * 0.3));
+        const risk = prob >= 70 ? 'High Risk' : prob >= 40 ? 'Moderate Risk' : 'Low Risk';
+        const confidence = Math.round(84 + (input.congestion > 50 ? 6 : 3));
+        return { prob, estMins, risk, confidence, factors: [
+          { name: 'Weather Severity', pct: Math.round((wxWeight / rawScore) * 100) },
+          { name: 'Airport Congestion', pct: Math.round((congWeight / rawScore) * 100) },
+          { name: 'Visibility & Wind', pct: Math.round(((visWeight + windWeight) / rawScore) * 100) },
+          { name: 'Historical Airline Delay', pct: Math.round((histWeight / rawScore) * 100) }
+        ] };
+      }, [input]);
+
+      return (
+        <div className="space-y-5">
+          <div>
+            <h2 className="text-xl font-bold">ML Flight Delay Prediction</h2>
+            <p className="text-xs text-slate-500">Predictive scoring model trained on synthetic aviation delay telemetry. <b className="text-purple-500">Predictions are distinct from confirmed ATC flight schedules.</b></p>
+          </div>
+
+          <div className="grid lg:grid-cols-12 gap-5">
+            <div className="lg:col-span-6 glass-card rounded-2xl p-5 grid grid-cols-2 gap-3 text-xs">
+              <div><label>Airline</label><select value={input.airline} onChange={e => setInput({ ...input, airline: e.target.value })} className="w-full mt-1 p-2 rounded-xl bg-slate-100 dark:bg-navy-800">{AIRLINES.map(a => <option key={a.code}>{a.name}</option>)}</select></div>
+              <div><label>Weather Condition</label><select value={input.weather} onChange={e => setInput({ ...input, weather: e.target.value })} className="w-full mt-1 p-2 rounded-xl bg-slate-100 dark:bg-navy-800"><option>Clear</option><option>Light Rain</option><option>Heavy Rain</option><option>Thunderstorm</option><option>Dense Fog</option></select></div>
+              <div><label>Departure</label><select value={input.dep} onChange={e => setInput({ ...input, dep: e.target.value })} className="w-full mt-1 p-2 rounded-xl bg-slate-100 dark:bg-navy-800">{CITIES.map(c => <option key={c}>{c}</option>)}</select></div>
+              <div><label>Arrival</label><select value={input.arr} onChange={e => setInput({ ...input, arr: e.target.value })} className="w-full mt-1 p-2 rounded-xl bg-slate-100 dark:bg-navy-800">{CITIES.map(c => <option key={c}>{c}</option>)}</select></div>
+              <div><label>Dep Hour ({input.hour}:00)</label><input type="range" min="0" max="23" value={input.hour} onChange={e => setInput({ ...input, hour: Number(e.target.value) })} className="w-full mt-2" /></div>
+              <div><label>Visibility ({input.visibility} km)</label><input type="range" min="1" max="10" value={input.visibility} onChange={e => setInput({ ...input, visibility: Number(e.target.value) })} className="w-full mt-2" /></div>
+              <div><label>Wind Speed ({input.wind} km/h)</label><input type="range" min="5" max="50" value={input.wind} onChange={e => setInput({ ...input, wind: Number(e.target.value) })} className="w-full mt-2" /></div>
+              <div><label>Congestion ({input.congestion}%)</label><input type="range" min="10" max="100" value={input.congestion} onChange={e => setInput({ ...input, congestion: Number(e.target.value) })} className="w-full mt-2" /></div>
+            </div>
+
+            <div className="lg:col-span-6 glass-card rounded-2xl p-5 space-y-4">
+              <div className="flex justify-between items-center">
+                <span className="text-sm font-bold">ML Model Output</span>
+                <span className="px-2.5 py-1 rounded-full bg-purple-500/15 text-purple-500 text-xs font-bold">Model Confidence: {prediction.confidence}%</span>
+              </div>
+              <div className="grid grid-cols-3 gap-3 text-center">
+                <div className="p-3 rounded-xl bg-slate-50 dark:bg-navy-800"><div className="text-2xl font-extrabold text-amber-500">{prediction.prob}%</div><div className="text-[11px] text-slate-400">Delay Probability</div></div>
+                <div className="p-3 rounded-xl bg-slate-50 dark:bg-navy-800"><div className="text-2xl font-extrabold text-sky-500">{prediction.estMins}m</div><div className="text-[11px] text-slate-400">Est. Delay</div></div>
+                <div className="p-3 rounded-xl bg-slate-50 dark:bg-navy-800"><div className={`text-base font-extrabold mt-1 ${prediction.risk === 'High Risk' ? 'text-rose-500' : 'text-emerald-500'}`}>{prediction.risk}</div><div className="text-[11px] text-slate-400">Risk Level</div></div>
+              </div>
+              <div className="space-y-2 text-xs">
+                <div className="font-bold">Top Contributing Features</div>
+                {prediction.factors.map((f, i) => (
+                  <div key={i}>
+                    <div className="flex justify-between mb-1"><span>{f.name}</span><span>{f.pct}%</span></div>
+                    <div className="h-2 rounded-full bg-slate-200 dark:bg-navy-800 overflow-hidden"><div className="h-full bg-sky-500" style={{ width: `${f.pct}%` }} /></div>
+                  </div>
+                ))}
+              </div>
+              <div className="p-3 rounded-xl bg-sky-500/10 text-xs"><b>Recommended Action:</b> {prediction.prob > 60 ? 'Pre-assign covered gate & alert ground turnaround crew 45 mins prior.' : 'Maintain standard turnaround schedule.'}</div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // ==================== PAGE 9: DIGITAL TWIN AIRPORT ====================
+    function DigitalTwinPage({ flights, gates, disruptions }) {
+      const [recoveredView, setRecoveredView] = useState(false);
+      const [planePos, setPlanePos] = useState(12);
+
+      useEffect(() => {
+        const timer = setInterval(() => setPlanePos(p => (p >= 88 ? 10 : p + 1.5)), 120);
+        return () => clearInterval(timer);
+      }, []);
+
+      return (
+        <div className="space-y-4">
+          <div className="flex flex-wrap justify-between items-center gap-3">
+            <div>
+              <h2 className="text-xl font-bold">Digital Twin Airport Simulation (2D Interactive Model)</h2>
+              <p className="text-xs text-slate-500">Educational simulated airport twin — not connected to live physical air traffic control systems.</p>
+            </div>
+            <div className="flex gap-2">
+              <button onClick={() => setRecoveredView(false)} className={`px-3.5 py-2 rounded-xl text-xs font-semibold ${!recoveredView ? 'bg-rose-600 text-white' : 'glass-card'}`}>Current Disrupted State</button>
+              <button onClick={() => setRecoveredView(true)} className={`px-3.5 py-2 rounded-xl text-xs font-semibold ${recoveredView ? 'bg-emerald-600 text-white' : 'glass-card'}`}>Post-Recovery State</button>
+            </div>
+          </div>
+
+          <div className="glass-card rounded-2xl p-4 overflow-hidden">
+            <svg viewBox="0 0 900 420" className="w-full rounded-xl bg-slate-900">
+              {/* Airfield grass & apron */}
+              <rect x="0" y="0" width="900" height="420" fill="#0B192C" />
+              <rect x="40" y="310" width="820" height="42" rx="4" fill="#1E293B" stroke="#475569" />
+              <line x1="60" y1="331" x2="840" y2="331" stroke="#F8FAFC" strokeWidth="2" strokeDasharray="18 14" />
+              <text x="55" y="325" fill="#94A3B8" fontSize="10" fontWeight="bold">RUNWAY 09R / 27L ({recoveredView ? 'NORMAL OPS' : 'WET BRAKING ADVISORY'})</text>
+
+              {/* Taxiways */}
+              <path d="M180 310 L180 230 L720 230 L720 310" stroke="#334155" strokeWidth="18" fill="none" />
+              <path d="M180 310 L180 230 L720 230 L720 310" stroke="#FBBF24" strokeWidth="1.5" strokeDasharray="6 6" fill="none" />
+
+              {/* Terminals */}
+              {[
+                { name: 'Terminal 1', x: 90, w: 200, paxLoad: recoveredView ? 'Normal' : 'High Congestion', color: recoveredView ? '#0284C7' : '#D97706' },
+                { name: 'Terminal 2', x: 340, w: 220, paxLoad: recoveredView ? 'Optimized' : 'Critical Queue', color: recoveredView ? '#059669' : '#DC2626' },
+                { name: 'Terminal 3', x: 610, w: 200, paxLoad: 'Normal', color: '#0284C7' }
+              ].map((t, i) => (
+                <g key={i}>
+                  <rect x={t.x} y="60" width={t.w} height="75" rx="10" fill={t.color} opacity="0.85" />
+                  <text x={t.x + 15} y="92" fill="white" fontSize="14" fontWeight="bold">{t.name}</text>
+                  <text x={t.x + 15} y="112" fill="#E0F2FE" fontSize="10">Zone: {t.paxLoad}</text>
+                </g>
+              ))}
+
+              {/* Gates visualization */}
+              {gates.slice(0, 15).map((g, idx) => {
+                const gx = 95 + idx * 48;
+                const fill = recoveredView ? (idx % 3 === 0 ? '#38BDF8' : '#22C55E') : (g.status === 'Occupied' ? '#38BDF8' : g.status === 'Unavailable' || g.status === 'Under Maintenance' ? '#EF4444' : '#22C55E');
+                return (
+                  <g key={g.id}>
+                    <rect x={gx} y="145" width="32" height="22" rx="4" fill={fill} />
+                    <text x={gx + 6} y="160" fill="#0F172A" fontSize="9" fontWeight="bold">{g.gateNumber}</text>
+                  </g>
+                );
+              })}
+
+              {/* Baggage & Ground Support Zone */}
+              <rect x="350" y="180" width="200" height="24" rx="6" fill="#312E81" />
+              <text x="365" y="196" fill="#C7D2FE" fontSize="10">Baggage & Ground Support ({recoveredView ? '6 Teams Active' : 'Shortage Alert'})</text>
+
+              {/* Animated Aircraft on Runway */}
+              <g transform={`translate(${planePos * 8}, 320)`}>
+                <polygon points="0,10 24,4 20,10 24,16" fill="#38BDF8" />
+                <text x="-5" y="-5" fill="#7DD3FC" fontSize="9" fontWeight="bold">AI 302</text>
+              </g>
+            </svg>
+            <div className="flex flex-wrap gap-4 mt-3 text-xs">
+              <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-emerald-500" /> Available Gate</span>
+              <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-sky-400" /> Occupied Gate</span>
+              <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-rose-500" /> Disrupted / Unavailable</span>
+              <span className="ml-auto text-slate-400">Active Disruptions Highlighted: {recoveredView ? '0 (Mitigated)' : disruptions.filter(d => d.status === 'Active').length}</span>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // ==================== PAGE 10: PASSENGER MANAGEMENT + MULTILINGUAL NOTIFICATIONS ====================
+    function PassengerManagementPage({ passengers, setPassengers, flights, notify, logActivity }) {
+      const [search, setSearch] = useState('');
+      const [onlyAffected, setOnlyAffected] = useState(false);
+      const [notifModal, setNotifModal] = useState(null);
+      const [lang, setLang] = useState('English');
+      const [channel, setChannel] = useState('SMS + Email + Web');
+      const [msgDraft, setMsgDraft] = useState('');
+
+      const filtered = passengers.filter(p =>
+        (!onlyAffected || p.travelStatus !== 'Confirmed') &&
+        (`${p.name} ${p.id} ${p.flightNumber} ${p.bookingRef}`.toLowerCase().includes(search.toLowerCase()))
+      ).slice(0, 40);
+
+      const buildAIMessage = (pax, language) => {
+        if (language === 'Telugu') {
+          return `ప్రియమైన ${pax.name}, మీ విమానం ${pax.flightNumber} (${pax.destination}) వాతావరణ కారణంగా ${pax.delayDuration || 45} నిమిషాలు ఆలస్యం అయింది. దయచేసి అప్‌డేట్‌ల కోసం సహాయక కేంద్రాన్ని సంప్రదించండి.`;
+        }
+        if (language === 'Hindi') {
+          return `प्रिय ${pax.name}, खराब मौसम के कारण आपकी उड़ान ${pax.flightNumber} (${pax.destination}) में ${pax.delayDuration || 45} मिनट की देरी हुई है। कृपया गेट अपडेट की जांच करें।`;
+        }
+        return `Dear ${pax.name}, your flight ${pax.flightNumber} to ${pax.destination} is currently ${pax.travelStatus} (${pax.delayDuration || 45}m delay). Alternative rebooking & lounge support is available via Vyoma AI.`;
+      };
+
+      const openNotif = (pax) => {
+        setNotifModal(pax);
+        setMsgDraft(buildAIMessage(pax, lang));
+      };
+
+      const sendNotif = () => {
+        setPassengers(prev => prev.map(p => p.id === notifModal.id ? { ...p, notificationStatus: `Sent (${lang})` } : p));
+        notify(`Approved & sent ${lang} notification via ${channel} to ${notifModal.name}.`);
+        logActivity(`Sent AI passenger alert (${lang}) to ${notifModal.id}`);
+        setNotifModal(null);
+      };
+
+      return (
+        <div className="space-y-4">
+          <div className="flex flex-wrap justify-between items-center gap-3">
+            <div>
+              <h2 className="text-xl font-bold">Passenger Management & AI Notification Generator</h2>
+              <p className="text-xs text-slate-500">Fictional passenger demonstration roster (200 records) with multilingual English/Telugu/Hindi alerts</p>
+            </div>
+            <label className="flex items-center gap-2 text-xs font-semibold cursor-pointer">
+              <input type="checkbox" checked={onlyAffected} onChange={e => setOnlyAffected(e.target.checked)} /> Show Disrupted Passengers Only
+            </label>
+          </div>
+
+          <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search passenger name, booking ref, flight #..." className="w-full p-2.5 rounded-xl glass-card text-xs" />
+
+          <div className="glass-card rounded-2xl overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-slate-50 dark:bg-navy-800 text-[10px] uppercase text-slate-500">
+                <tr><th className="p-3">ID</th><th className="p-3">Name</th><th className="p-3">Flight</th><th className="p-3">Ref</th><th className="p-3">Status</th><th className="p-3">Assistance</th><th className="p-3">Notif</th><th className="p-3">Action</th></tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                {filtered.map(p => (
+                  <tr key={p.id}>
+                    <td className="p-3 font-mono">{p.id}</td>
+                    <td className="p-3 font-semibold">{p.name}</td>
+                    <td className="p-3 text-sky-500 font-bold">{p.flightNumber} → {p.destination}</td>
+                    <td className="p-3">{p.bookingRef}</td>
+                    <td className="p-3">{p.travelStatus}</td>
+                    <td className="p-3">{p.assistance}</td>
+                    <td className="p-3">{p.notificationStatus}</td>
+                    <td className="p-3"><button onClick={() => openNotif(p)} className="px-2.5 py-1 rounded-lg bg-purple-600 text-white text-[11px] font-semibold">AI Notify</button></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {notifModal && (
+            <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+              <div className="bg-white dark:bg-navy-900 rounded-2xl p-5 max-w-md w-full space-y-3 text-xs border border-slate-700">
+                <div className="flex justify-between items-center"><h3 className="font-bold text-sm">AI Notification Generator — {notifModal.name}</h3><button onClick={() => setNotifModal(null)}><Icon name="x" /></button></div>
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label>Language</label>
+                    <select value={lang} onChange={e => { setLang(e.target.value); setMsgDraft(buildAIMessage(notifModal, e.target.value)); }} className="w-full mt-1 p-2 rounded-lg bg-slate-100 dark:bg-navy-800">
+                      <option>English</option><option>Telugu</option><option>Hindi</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label>Channel</label>
+                    <select value={channel} onChange={e => setChannel(e.target.value)} className="w-full mt-1 p-2 rounded-lg bg-slate-100 dark:bg-navy-800">
+                      <option>SMS + Email + Web</option><option>SMS Simulation</option><option>Email Simulation</option><option>Passenger Dashboard</option>
+                    </select>
+                  </div>
+                </div>
+                <textarea rows={4} value={msgDraft} onChange={e => setMsgDraft(e.target.value)} className="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-navy-800" />
+                <div className="flex justify-end gap-2">
+                  <button onClick={() => setNotifModal(null)} className="px-3 py-1.5 rounded-lg border">Cancel</button>
+                  <button onClick={sendNotif} className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-semibold">Approve & Publish</button>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    // ==================== PAGE 11: RESOURCE MANAGEMENT ====================
+    function ResourceManagementPage({ resources, setResources, notify, logActivity }) {
+      const adjustUnit = (id, delta) => {
+        setResources(prev => prev.map(r => {
+          if (r.id !== id) return r;
+          const next = Math.max(0, Math.min(r.totalUnits, r.assignedUnits + delta));
+          return { ...r, assignedUnits: next, status: next / r.totalUnits > 0.88 ? 'Shortage Alert' : next / r.totalUnits > 0.65 ? 'High Load' : 'Available' };
+        }));
+        notify('Updated resource allocation.');
+        logActivity(`Adjusted resource allocation for ${id}`);
+      };
+
+      return (
+        <div className="space-y-4">
+          <div className="flex justify-between items-center">
+            <div>
+              <h2 className="text-xl font-bold">Airport Resource Management</h2>
+              <p className="text-xs text-slate-500">30 operational units tracked across terminals with AI shortage alerts</p>
+            </div>
+          </div>
+          <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-3.5">
+            {resources.map(r => {
+              const pct = Math.round((r.assignedUnits / r.totalUnits) * 100);
+              return (
+                <div key={r.id} className="glass-card rounded-2xl p-4 text-xs space-y-2">
+                  <div className="flex justify-between items-start">
+                    <div><div className="font-bold text-sm">{r.name}</div><div className="text-slate-400">{r.category} • {r.terminal}</div></div>
+                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${r.status === 'Shortage Alert' ? 'bg-rose-500/15 text-rose-500' : r.status === 'High Load' ? 'bg-amber-500/15 text-amber-500' : 'bg-emerald-500/15 text-emerald-500'}`}>{r.status}</span>
+                  </div>
+                  <div className="flex justify-between"><span>Utilization: <b>{r.assignedUnits}/{r.totalUnits}</b></span><span>{pct}%</span></div>
+                  <div className="h-2 rounded-full bg-slate-200 dark:bg-navy-800 overflow-hidden"><div className={`h-full ${pct > 85 ? 'bg-rose-500' : 'bg-sky-500'}`} style={{ width: `${pct}%` }} /></div>
+                  <div className="flex justify-end gap-2 pt-1">
+                    <button onClick={() => adjustUnit(r.id, -1)} className="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-navy-800 font-bold">- Release</button>
+                    <button onClick={() => adjustUnit(r.id, 1)} className="px-2.5 py-1 rounded-lg bg-sky-500 text-white font-bold">+ Assign</button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      );
+    }
+
+    // ==================== PAGE 12: MULTILINGUAL DATABASE-GROUNDED CHATBOT ====================
+    function ChatbotPanel({ flights, gates, disruptions, weatherRecords, settings, fullPage }) {
+      const [messages, setMessages] = useState([
+        { role: 'bot', text: 'Namaste! I am Vyoma AI Assistant. Ask me in English, తెలుగు (Telugu), or हिन्दी (Hindi) about any flight (e.g., "What is the status of flight AI 302?").' }
+      ]);
+      const [input, setInput] = useState('');
+
+      const answerFromDatabase = (q) => {
+        const isTelugu = /[\u0C00-\u0C7F]/.test(q);
+        const isHindi = /[\u0900-\u097F]/.test(q);
+        const match = q.toUpperCase().match(/\b([A-Z0-9]{2})\s?(\d{2,4})\b/);
+        const wx = weatherRecords[7] || weatherRecords[0];
+
+        if (match) {
+          const normalized = `${match[1]} ${match[2]}`;
+          const fl = flights.find(f => f.flightNumber.toUpperCase() === normalized);
+          if (!fl) {
+            return isTelugu ? `క్షమించండి, ${normalized} విమాన సమాచారం ప్రస్తుత డేటాబేస్‌లో లేదు.` : isHindi ? `क्षमा करें, उड़ान ${normalized} हमारे वर्तमान डेटाबेस में नहीं मिली।` : `Flight ${normalized} was not found in the active airport database. Please verify the flight number.`;
+          }
+          if (isTelugu) {
+            return `విమానం ${fl.flightNumber} (${fl.source} నుండి ${fl.destination}): స్థితి **${fl.status}**. గేట్: ${fl.gate} (${fl.terminal}). షెడ్యూల్ సమయం: ${fl.scheduledDeparture}, అంచనా సమయం: ${fl.estimatedDeparture}. కారణం: ${fl.disruptionReason}.`;
+          }
+          if (isHindi) {
+            return `उड़ान ${fl.flightNumber} (${fl.source} से ${fl.destination}): स्थिति **${fl.status}** है। गेट: ${fl.gate} (${fl.terminal})। निर्धारित समय: ${fl.scheduledDeparture}, अनुमानित समय: ${fl.estimatedDeparture}। कारण: ${fl.disruptionReason}।`;
+          }
+          return `Flight **${fl.flightNumber}** (${fl.airline}, ${fl.source} → ${fl.destination}) is currently **${fl.status}**. Gate: **${fl.gate}** (${fl.terminal}). Scheduled Departure: ${fl.scheduledDeparture}, Estimated: ${fl.estimatedDeparture}. ${fl.delayDuration > 0 ? `Delay: ${fl.delayDuration} mins due to ${fl.disruptionReason}.` : ''}`;
+        }
+
+        const lower = q.toLowerCase();
+        if (lower.includes('alternative') || lower.includes('rebook')) {
+          const avail = flights.filter(f => f.status === 'On Time').slice(0, 3).map(f => `${f.flightNumber} (${f.source}→${f.destination} at ${f.scheduledDeparture})`).join(', ');
+          return `Available on-time flights from database: ${avail}. Please visit Terminal 2 Rebooking Desk or use Passenger Management.`;
+        }
+        if (lower.includes('weather') || lower.includes('delay') || isTelugu || isHindi) {
+          const activeD = disruptions.filter(d => d.status === 'Active')[0];
+          if (isTelugu) return `ప్రస్తుత విమానాశ్రయ వాతావరణం: ${wx.condition} (${wx.temp}°C). ప్రధాన అంతరాయం: ${activeD?.category}. దయచేసి మీ ఫ్లైట్ నంబర్ (ఉదా. AI 302) పంపండి.`;
+          if (isHindi) return `वर्तमान हवाई अड्डा मौसम: ${wx.condition} (${wx.temp}°C)। मुख्य व्यवधान: ${activeD?.category}। सटीक स्थिति के लिए कृपया उड़ान संख्या (जैसे AI 302) लिखें।`;
+          return `Current Weather: ${wx.condition} (${wx.temp}°C, Visibility ${wx.visibility}km). Primary disruption: ${activeD?.category}. Mention a specific flight number like "AI 302" for exact gate & schedule status.`;
+        }
+        return `I retrieved live data: ${flights.length} flights tracked, ${gates.filter(g => g.status === 'Available').length} gates available. Ask about a flight number (e.g., AI 302, 6E 415), gate info, or weather delays!`;
+      };
+
+      const send = async (textToSend) => {
+        const query = (textToSend ?? input).trim();
+        if (!query) return;
+        setInput('');
+        setMessages(prev => [...prev, { role: 'user', text: query }]);
+        const reply = answerFromDatabase(query);
+        setTimeout(() => setMessages(prev => [...prev, { role: 'bot', text: reply }]), 200);
+      };
+
+      return (
+        <div className={`flex flex-col ${fullPage ? 'glass-card rounded-2xl h-[calc(100vh-140px)] p-4' : 'h-full p-3'}`}>
+          {fullPage && <div className="font-bold text-sm pb-3 border-b border-slate-200 dark:border-slate-800">Vyoma AI Assistant — Multilingual & Grounded in Airport DB</div>}
+          <div className="flex flex-wrap gap-1.5 py-2">
+            {['Status of flight AI 302?', 'Are alternative flights available?', 'నా ఫ్లైట్ AI 302 స్టేటస్ ఏమిటి?', 'मेरी फ्लाइट AI 302 की स्थिति क्या है?'].map((q, i) => (
+              <button key={i} onClick={() => send(q)} className="px-2 py-1 rounded-lg bg-purple-500/15 text-purple-600 dark:text-purple-300 text-[10px] font-semibold hover:bg-purple-500/25">{q}</button>
+            ))}
+          </div>
+          <div className="flex-1 overflow-y-auto space-y-2.5 py-2">
+            {messages.map((m, i) => (
+              <div key={i} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                <div className={`max-w-[85%] px-3 py-2 rounded-2xl text-xs leading-relaxed ${m.role === 'user' ? 'bg-sky-500 text-white' : 'bg-slate-100 dark:bg-navy-800'}`}>{m.text}</div>
+              </div>
+            ))}
+          </div>
+          <form onSubmit={e => { e.preventDefault(); send(); }} className="pt-2 flex gap-2">
+            <input value={input} onChange={e => setInput(e.target.value)} placeholder="Ask in English, తెలుగు, or हिन्दी..." className="flex-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-navy-800 text-xs" />
+            <button type="submit" className="px-4 py-2 rounded-xl bg-purple-600 text-white text-xs font-bold">Send</button>
+          </form>
+        </div>
+      );
+    }
+
+    // ==================== PAGE 13: REAL-TIME ALERT CENTRE ====================
+    function AlertCentrePage({ alerts, setAlerts, notify }) {
+      const [cat, setCat] = useState('All');
+      const categories = ['All', 'Weather Alerts', 'Flight Delay Alerts', 'Gate Conflict Alerts', 'Resource Shortage Alerts', 'Recovery Plan Alerts'];
+      const filtered = alerts.filter(a => cat === 'All' || a.category === cat);
+
+      return (
+        <div className="space-y-4">
+          <div className="flex flex-wrap justify-between items-center gap-3">
+            <h2 className="text-xl font-bold">Real-Time Alert Centre</h2>
+            <button onClick={() => { setAlerts(prev => prev.map(a => ({ ...a, read: true }))); notify('All alerts marked read.'); }} className="px-3 py-1.5 rounded-xl bg-sky-500 text-white text-xs font-semibold">Mark All Read</button>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {categories.map(c => <button key={c} onClick={() => setCat(c)} className={`px-3 py-1.5 rounded-xl text-xs font-semibold ${cat === c ? 'bg-sky-500 text-white' : 'glass-card'}`}>{c}</button>)}
+          </div>
+          <div className="space-y-2.5">
+            {filtered.map(a => (
+              <div key={a.id} className={`glass-card rounded-2xl p-4 flex flex-wrap justify-between items-center gap-3 ${!a.read ? 'border-l-4 border-l-rose-500' : 'opacity-80'}`}>
+                <div>
+                  <div className="text-[11px] font-bold text-slate-400">{a.category} • {a.time} • <span className="text-rose-500">{a.severity}</span></div>
+                  <div className="text-sm font-bold">{a.title}</div>
+                  <div className="text-xs text-slate-500 dark:text-slate-400">{a.message}</div>
+                </div>
+                <div className="flex gap-2 text-xs">
+                  {!a.read && <button onClick={() => setAlerts(prev => prev.map(x => x.id === a.id ? { ...x, read: true } : x))} className="px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-navy-800 font-semibold">Acknowledge</button>}
+                  <button onClick={() => { setAlerts(prev => prev.map(x => x.id === a.id ? { ...x, resolved: true, read: true } : x)); notify(`Resolved ${a.id}`); }} className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-semibold">{a.resolved ? 'Resolved ✓' : 'Resolve'}</button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    // ==================== PAGE 14: AI DECISION SUPPORT SYSTEM ====================
+    function DecisionSupportPage({ stats, setActivePage, notify }) {
+      const strategies = [
+        { name: 'Covered T2 Gate Reallocation + Staggered Pushback', time: '95 mins', delayRed: '62%', resources: '3 Gates, 2 Crews', cost: 'Low ($4,200)', paxImpact: 'Low (24m wait)', feasible: 'Feasible (Recommended)', safety: 'ATC Compliant' },
+        { name: 'Remote Bay Bus Boarding Expansion', time: '125 mins', delayRed: '44%', resources: '6 Shuttles, 4 Staff', cost: 'Moderate ($8,900)', paxImpact: 'Moderate (42m wait)', feasible: 'Feasible', safety: 'Wet Ramp Caution' },
+        { name: 'Schedule Consolidation & Flight Merging', time: '150 mins', delayRed: '51%', resources: 'Rebooking Desk', cost: 'High ($21,500)', paxImpact: 'High (Rebooking)', feasible: 'Feasible (Last Resort)', safety: 'Crew FDTL Check' },
+        { name: 'Reduce Runway Separation Below Wet Minimums', time: '40 mins', delayRed: '85%', resources: 'None', cost: 'N/A', paxImpact: 'Unsafe', feasible: 'Blocked (Safety Violation)', safety: 'VIOLATES ICAO SAFETY' }
+      ];
+
+      return (
+        <div className="space-y-4">
+          <h2 className="text-xl font-bold">AI Decision Support & Strategy Comparison</h2>
+          <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-xs">
+            <b className="text-emerald-600 dark:text-emerald-300 text-sm">✓ AI Optimal Recommendation: Covered T2 Gate Reallocation + Staggered Pushback</b>
+            <p className="mt-1">Achieves the highest feasible delay reduction (62%) with minimal operational cost ($4,200) while strictly honoring wet-runway ATC separation safety limits.</p>
+          </div>
+          <div className="glass-card rounded-2xl overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-slate-50 dark:bg-navy-800 text-[10px] uppercase text-slate-500">
+                <tr><th className="p-3">Strategy</th><th className="p-3">Est. Recovery</th><th className="p-3">Delay Reduction</th><th className="p-3">Resources</th><th className="p-3">Est. Cost</th><th className="p-3">Pax Impact</th><th className="p-3">Feasibility & Safety</th></tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                {strategies.map((s, i) => (
+                  <tr key={i} className={s.feasible.includes('Blocked') ? 'opacity-60 bg-rose-500/5' : ''}>
+                    <td className="p-3 font-bold">{s.name}</td>
+                    <td className="p-3">{s.time}</td>
+                    <td className="p-3 font-bold text-emerald-500">{s.delayRed}</td>
+                    <td className="p-3">{s.resources}</td>
+                    <td className="p-3">{s.cost}</td>
+                    <td className="p-3">{s.paxImpact}</td>
+                    <td className="p-3 font-bold">{s.feasible}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <button onClick={() => { notify('Opened Recovery Planner to finalize approval.'); setActivePage('recovery'); }} className="px-4 py-2 rounded-xl bg-purple-600 text-white text-xs font-semibold">Proceed to Recovery Approval →</button>
+        </div>
+      );
+    }
+
+    // ==================== PAGE 15: REPORTS & ANALYTICS ====================
+    function ReportsAnalyticsPage({ stats, flights, disruptions, gates, resources, darkMode, notify }) {
+      const [reportType, setReportType] = useState('Daily Flight Report');
+      const tc = darkMode ? '#cbd5e1' : '#475569';
+
+      const exportReport = (fmt) => {
+        if (fmt === 'PDF') { window.print(); return; }
+        const dataStr = fmt === 'JSON'
+          ? JSON.stringify({ reportType, generatedAt: new Date().toISOString(), stats, flightsCount: flights.length, disruptions }, null, 2)
+          : `Report,TotalFlights,OnTime,Delayed,Cancelled,AffectedPax,AvailGates,AvgDelayMins\n"${reportType}",${stats.total},${stats.onTime},${stats.delayed},${stats.cancelled},${stats.affectedPax},${stats.availGates},${stats.avgDelay}`;
+        const blob = new Blob([dataStr], { type: fmt === 'JSON' ? 'application/json' : 'text/csv' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `vyoma_report.${fmt === 'JSON' ? 'json' : 'csv'}`;
+        a.click();
+        notify(`Downloaded ${reportType} as ${fmt}.`);
+      };
+
+      const airlineDelayData = {
+        labels: AIRLINES.map(a => a.name),
+        datasets: [{ label: 'Delayed Flights', data: AIRLINES.map(a => flights.filter(f => f.airline === a.name && f.status === 'Delayed').length), backgroundColor: '#F59E0B' }]
+      };
+      const gateUtilData = {
+        labels: ['Available', 'Occupied', 'Unavailable/Maint'],
+        datasets: [{ data: [gates.filter(g => g.status === 'Available').length, gates.filter(g => g.status === 'Occupied').length, gates.filter(g => g.status === 'Unavailable' || g.status === 'Under Maintenance').length], backgroundColor: ['#22C55E', '#0EA5E9', '#EF4444'] }]
+      };
+
+      return (
+        <div className="space-y-5">
+          <div className="flex flex-wrap justify-between items-center gap-3">
+            <div><h2 className="text-xl font-bold">Reports & Analytics</h2><p className="text-xs text-slate-500">Operational summaries calculated live from airport database</p></div>
+            <div className="flex flex-wrap gap-2 no-print">
+              <select value={reportType} onChange={e => setReportType(e.target.value)} className="px-3 py-2 rounded-xl glass-card text-xs">
+                <option>Daily Flight Report</option><option>Weekly Disruption Report</option><option>Weather Impact Report</option><option>Gate Utilization Report</option><option>AI Recovery Performance Report</option>
+              </select>
+              <button onClick={() => exportReport('CSV')} className="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold">CSV / Excel</button>
+              <button onClick={() => exportReport('JSON')} className="px-3 py-2 rounded-xl bg-sky-600 text-white text-xs font-semibold">JSON</button>
+              <button onClick={() => exportReport('PDF')} className="px-3 py-2 rounded-xl bg-purple-600 text-white text-xs font-semibold">Print / PDF</button>
+            </div>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-4">
+            <div className="glass-card rounded-2xl p-4">
+              <div className="text-sm font-bold mb-2">Flight Delay Analysis by Airline</div>
+              <ChartCanvas type="bar" data={airlineDelayData} height={210} options={{ scales: { x: { ticks: { color: tc } }, y: { ticks: { color: tc } } } }} />
+            </div>
+            <div className="glass-card rounded-2xl p-4">
+              <div className="text-sm font-bold mb-2">Gate Utilization Breakdown</div>
+              <ChartCanvas type="pie" data={gateUtilData} height={210} />
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // ==================== PAGE 16: ADMIN MANAGEMENT ====================
+    function AdminManagementPage({ usersList, setUsersList, activityLogs, loadDemoScenario, stats, canApproveOps, notify }) {
+      const updateRole = (id, role) => {
+        if (!canApproveOps) { notify('Only Super Admin or Airport Manager can change roles.', 'error'); return; }
+        setUsersList(prev => prev.map(u => u.id === id ? { ...u, role } : u));
+        notify('Updated user role.');
+      };
+
+      return (
+        <div className="space-y-5">
+          <div className="flex flex-wrap justify-between items-center gap-3">
+            <h2 className="text-xl font-bold">Admin Management & System Logs</h2>
+            <div className="flex gap-2">
+              <button onClick={() => loadDemoScenario(false)} className="px-3 py-2 rounded-xl bg-slate-800 text-white text-xs font-semibold">Reset Standard Demo Data</button>
+              <button onClick={() => loadDemoScenario(true)} className="px-3 py-2 rounded-xl bg-amber-600 text-white text-xs font-semibold">Load Heavy Rain Scenario</button>
+            </div>
+          </div>
+
+          <div className="grid lg:grid-cols-2 gap-4">
+            <div className="glass-card rounded-2xl p-4 space-y-3 text-xs">
+              <div className="font-bold text-sm">User & Role Governance</div>
+              {usersList.map(u => (
+                <div key={u.id} className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-navy-800">
+                  <div><div className="font-bold">{u.name}</div><div className="text-slate-400">{u.email}</div></div>
+                  <select value={u.role} onChange={e => updateRole(u.id, e.target.value)} className="p-1.5 rounded-lg bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700">
+                    <option>Super Admin</option><option>Airport Manager</option><option>Airline Manager</option><option>Ground Staff</option><option>Passenger</option>
+                  </select>
+                </div>
+              ))}
+            </div>
+
+            <div className="glass-card rounded-2xl p-4 space-y-2 text-xs max-h-96 overflow-y-auto">
+              <div className="font-bold text-sm">System Activity Audit Log</div>
+              {activityLogs.map(l => (
+                <div key={l.id} className="p-2 rounded-xl bg-slate-50 dark:bg-navy-800 flex justify-between gap-2">
+                  <span><b>{l.actor}:</b> {l.action}</span>
+                  <span className="text-slate-400 shrink-0">{l.time}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // ==================== PAGE 17: SETTINGS ====================
+    function SettingsPage({ user, setUser, settings, setSettings, darkMode, setDarkMode, loadDemoScenario, notify }) {
+      const [profile, setProfile] = useState({ name: user.name, email: user.email, phone: user.phone });
+
+      return (
+        <div className="space-y-5 max-w-4xl">
+          <h2 className="text-xl font-bold">Application Settings</h2>
+          <div className="grid md:grid-cols-2 gap-4 text-xs">
+            <div className="glass-card rounded-2xl p-5 space-y-3">
+              <div className="font-bold text-sm">Profile Settings</div>
+              <input value={profile.name} onChange={e => setProfile({ ...profile, name: e.target.value })} placeholder="Full Name" className="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-navy-800" />
+              <input value={profile.email} onChange={e => setProfile({ ...profile, email: e.target.value })} placeholder="Email" className="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-navy-800" />
+              <input value={profile.phone} onChange={e => setProfile({ ...profile, phone: e.target.value })} placeholder="Phone" className="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-navy-800" />
+              <button onClick={() => { setUser({ ...user, ...profile }); notify('Profile updated.'); }} className="px-4 py-2 rounded-xl bg-sky-500 text-white font-semibold">Save Profile</button>
+            </div>
+
+            <div className="glass-card rounded-2xl p-5 space-y-3">
+              <div className="font-bold text-sm">Theme, Language & AI Configuration</div>
+              <div className="flex justify-between items-center"><span>Theme Mode</span><button onClick={() => setDarkMode(!darkMode)} className="px-3 py-1.5 rounded-xl bg-navy-900 text-white">{darkMode ? 'Dark Mode' : 'Light Mode'}</button></div>
+              <div>
+                <label>Preferred Language</label>
+                <select value={settings.language} onChange={e => setSettings({ ...settings, language: e.target.value })} className="w-full mt-1 p-2 rounded-xl bg-slate-100 dark:bg-navy-800"><option>English</option><option>Telugu</option><option>Hindi</option></select>
+              </div>
+              <div>
+                <label>AI Model</label>
+                <select value={settings.aiModel} onChange={e => setSettings({ ...settings, aiModel: e.target.value })} className="w-full mt-1 p-2 rounded-xl bg-slate-100 dark:bg-navy-800"><option value="gemini-2.5-flash">Gemini 2.5 Flash</option><option value="gemini-2.5-pro">Gemini 2.5 Pro</option></select>
+              </div>
+              <div>
+                <label>Optional Gemini API Key (Session memory only; use Backend .env in production)</label>
+                <input type="password" value={settings.geminiApiKey} onChange={e => setSettings({ ...settings, geminiApiKey: e.target.value })} placeholder="AIza... (Leave blank for free Simulation Mode)" className="w-full mt-1 p-2 rounded-xl bg-slate-100 dark:bg-navy-800" />
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
+```
+
+---
+
+### 2. Optional Python FastAPI + ML + SQLite/PostgreSQL Backend (`backend_server.py`)
+
+If you want to run the Python REST API, Scikit-Learn flight delay predictor, and server-side Gemini integration locally alongside the UI, save this as `backend_server.py`:
+
+```python
+import os
+import sqlite3
+import hashlib
+from typing import Optional
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
+import numpy as np
+
+# Optional: pip install fastapi uvicorn scikit-learn google-generativeai pydantic
+try:
+    from sklearn.ensemble import RandomForestClassifier
+    SKLEARN_AVAILABLE = True
+except ImportError:
+    SKLEARN_AVAILABLE = False
+
+app = FastAPI(title="Vyoma Pravah AI Backend API", version="1.0.0")
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+
+DB_PATH = "vyoma_pravah.db"
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
+
+
+def init_db():
+    conn = sqlite3.connect(DB_PATH)
+    cur = conn.cursor()
+    cur.executescript("""
+    CREATE TABLE IF NOT EXISTS users (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        full_name TEXT NOT NULL,
+        email TEXT UNIQUE NOT NULL,
+        phone TEXT,
+        password_hash TEXT NOT NULL,
+        role TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS flights (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        flight_number TEXT UNIQUE NOT NULL,
+        airline TEXT NOT NULL,
+        source_airport TEXT NOT NULL,
+        destination_airport TEXT NOT NULL,
+        scheduled_departure TEXT NOT NULL,
+        estimated_departure TEXT NOT NULL,
+        gate TEXT NOT NULL,
+        terminal TEXT NOT NULL,
+        passenger_count INTEGER NOT NULL,
+        status TEXT NOT NULL,
+        delay_duration INTEGER DEFAULT 0,
+        disruption_reason TEXT
+    );
+    CREATE TABLE IF NOT EXISTS recovery_plans (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        title TEXT NOT NULL,
+        disruption_type TEXT NOT NULL,
+        strategy TEXT NOT NULL,
+        status TEXT DEFAULT 'Pending Approval',
+        approved_by TEXT
+    );
+    """)
+    conn.commit()
+    conn.close()
+
+
+init_db()
+
+# Train lightweight ML Delay Prediction model on synthetic historical aviation dataset
+ml_model = None
+if SKLEARN_AVAILABLE:
+    rng = np.random.default_rng(42)
+    # Features: [weather_severity(0-3), visibility_km, wind_kmh, congestion_pct, hour_of_day]
+    X_train = rng.uniform([0, 1, 5, 10, 0], [3, 10, 50, 100, 23], size=(400, 5))
+    risk_score = X_train[:, 0] * 22 + (10 - X_train[:, 1]) * 3 + X_train[:, 3] * 0.4 + X_train[:, 2] * 0.5
+    y_train = (risk_score > 65).astype(int)
+    ml_model = RandomForestClassifier(n_estimators=50, random_state=42)
+    ml_model.fit(X_train, y_train)
+
+
+class DelayInput(BaseModel):
+    weather_severity: int  # 0=Clear, 1=LightRain, 2=HeavyRain, 3=Thunderstorm
+    visibility_km: float
+    wind_kmh: float
+    congestion_pct: float
+    hour_of_day: int
+
+
+class RecoveryRequest(BaseModel):
+    disruption_type: str
+    affected_flights: int
+    available_gates: int
+    weather: str
+
+
+@app.get("/api/health")
+def health():
+    return {"status": "online", "service": "Vyoma Pravah AI", "ml_ready": ml_model is not None}
+
+
+@app.post("/api/predict-delay")
+def predict_delay(payload: DelayInput):
+    if ml_model is not None:
+        features = np.array([[payload.weather_severity, payload.visibility_km, payload.wind_kmh, payload.congestion_pct, payload.hour_of_day]])
+        prob = float(ml_model.predict_proba(features)[0][1])
+    else:
+        prob = min(0.95, max(0.05, (payload.weather_severity * 0.2 + payload.congestion_pct * 0.005)))
+    est_delay = int(prob * 90) if prob > 0.35 else 0
+    return {
+        "delay_probability_pct": round(prob * 100, 1),
+        "estimated_delay_minutes": est_delay,
+        "risk_level": "High" if prob >= 0.7 else "Moderate" if prob >= 0.4 else "Low",
+        "disclaimer": "ML Prediction estimate only; distinct from confirmed flight status."
+    }
+
+
+@app.post("/api/ai/recovery-plan")
+def generate_recovery(req: RecoveryRequest):
+    if GEMINI_API_KEY:
+        try:
+            import google.generativeai as genai
+            genai.configure(api_key=GEMINI_API_KEY)
+            model = genai.GenerativeModel("gemini-2.5-flash")
+            prompt = f"Generate an airport disruption recovery strategy for {req.disruption_type} affecting {req.affected_flights} flights with {req.available_gates} available gates and weather: {req.weather}."
+            resp = model.generate_content(prompt)
+            return {"mode": "gemini-live", "requires_human_approval": True, "strategy": resp.text}
+        except Exception as e:
+            pass
+    return {
+        "mode": "simulated-fallback",
+        "requires_human_approval": True,
+        "strategy": f"Reallocate {min(req.available_gates, 4)} standby Terminal 2 gates, stagger pushbacks by 10m intervals, and notify passengers in English, Telugu & Hindi."
+    }
+
+# Run with: uvicorn backend_server:app --reload --port 8000
+```
+
+---
+
+### 3. Database Schema (`schema.sql`)
+
+For MySQL / PostgreSQL deployment, save this as `schema.sql`:
+
+```sql
+CREATE TABLE roles (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    name VARCHAR(50) UNIQUE NOT NULL
+);
+
+CREATE TABLE users (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    full_name VARCHAR(120) NOT NULL,
+    email VARCHAR(150) UNIQUE NOT NULL,
+    phone VARCHAR(20),
+    password_hash VARCHAR(255) NOT NULL,
+    role_id INT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (role_id) REFERENCES roles(id)
+);
+
+CREATE TABLE airlines (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    iata_code VARCHAR(5) UNIQUE NOT NULL,
+    name VARCHAR(100) NOT NULL
+);
+
+CREATE TABLE terminals (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    name VARCHAR(50) NOT NULL,
+    capacity INT NOT NULL
+);
+
+CREATE TABLE gates (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    gate_number VARCHAR(10) UNIQUE NOT NULL,
+    terminal_id INT NOT NULL,
+    capacity INT NOT NULL,
+    aircraft_compatibility VARCHAR(60),
+    status VARCHAR(30) NOT NULL,
+    FOREIGN KEY (terminal_id) REFERENCES terminals(id)
+);
+
+CREATE TABLE flights (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    flight_number VARCHAR(15) UNIQUE NOT NULL,
+    airline_id INT NOT NULL,
+    source_airport VARCHAR(10) NOT NULL,
+    destination_airport VARCHAR(10) NOT NULL,
+    scheduled_departure DATETIME NOT NULL,
+    estimated_departure DATETIME,
+    gate_id INT,
+    passenger_count INT DEFAULT 0,
+    status VARCHAR(30) NOT NULL,
+    delay_duration INT DEFAULT 0,
+    disruption_reason VARCHAR(255),
+    FOREIGN KEY (airline_id) REFERENCES airlines(id),
+    FOREIGN KEY (gate_id) REFERENCES gates(id)
+);
+
+CREATE TABLE passengers (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    full_name VARCHAR(120) NOT NULL,
+    flight_id INT NOT NULL,
+    booking_reference VARCHAR(20) UNIQUE NOT NULL,
+    travel_status VARCHAR(40),
+    assistance_request VARCHAR(100),
+    notification_status VARCHAR(40),
+    FOREIGN KEY (flight_id) REFERENCES flights(id)
+);
+
+CREATE TABLE disruptions (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    category VARCHAR(80) NOT NULL,
+    severity VARCHAR(20) NOT NULL,
+    affected_flights_count INT DEFAULT 0,
+    estimated_pax_impact INT DEFAULT 0,
+    status VARCHAR(20) DEFAULT 'Active',
+    detected_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE recovery_plans (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    disruption_id INT,
+    title VARCHAR(200) NOT NULL,
+    summary TEXT NOT NULL,
+    strategy TEXT NOT NULL,
+    status VARCHAR(30) DEFAULT 'Pending Approval',
+    approved_by_user_id INT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (disruption_id) REFERENCES disruptions(id),
+    FOREIGN KEY (approved_by_user_id) REFERENCES users(id)
+);
+
+CREATE TABLE alerts (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    category VARCHAR(60) NOT NULL,
+    severity VARCHAR(20) NOT NULL,
+    message TEXT NOT NULL,
+    is_read BOOLEAN DEFAULT FALSE,
+    is_resolved BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+---

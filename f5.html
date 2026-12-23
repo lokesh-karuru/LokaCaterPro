@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lokesh Karuru | Portfolio</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #0b1020;
+    color: white;
+    overflow-x: hidden;
+}
+
+/* INTRO ANIMATION */
+#intro {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: radial-gradient(circle at center, #25205c, #080b18 70%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    overflow: hidden;
+    transition: opacity 1s ease, visibility 1s ease;
+}
+
+#intro.hide {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+#particles {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.intro-content {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    padding: 20px;
+}
+
+.intro-small {
+    color: #54e5ff;
+    letter-spacing: 7px;
+    font-size: 12px;
+    opacity: 0;
+    animation: fadeDown 1s ease forwards;
+}
+
+.intro-name {
+    font-size: clamp(35px, 8vw, 75px);
+    font-weight: 900;
+    letter-spacing: 4px;
+    margin: 25px 0;
+    background: linear-gradient(90deg, #ffffff, #8b9cff, #54e5ff);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    opacity: 0;
+    transform: scale(.5);
+    animation: nameReveal 1.5s ease forwards .7s;
+    text-shadow: 0 0 35px #8b9cff55;
+}
+
+.intro-line {
+    width: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #8b9cff, #54e5ff);
+    margin: auto;
+    animation: lineReveal 1s ease forwards 1.7s;
+}
+
+.intro-welcome {
+    margin-top: 25px;
+    color: #d9ddff;
+    font-size: 14px;
+    letter-spacing: 4px;
+    opacity: 0;
+    animation: fadeUp 1s ease forwards 2s;
+}
+
+.intro-loader {
+    width: 170px;
+    height: 3px;
+    background: #ffffff25;
+    margin: 35px auto 0;
+    overflow: hidden;
+    border-radius: 10px;
+}
+
+.intro-loader span {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: #54e5ff;
+    animation: loading 5s linear forwards;
+}
+
+.skip-btn {
+    position: absolute;
+    bottom: 35px;
+    right: 35px;
+    background: transparent;
+    border: 1px solid #ffffff55;
+    color: white;
+    padding: 11px 20px;
+    border-radius: 30px;
+    cursor: pointer;
+    z-index: 5;
+}
+
+.skip-btn:hover {
+    background: #8b9cff;
+    color: #080b18;
+}
+
+@keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-25px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes nameReveal {
+    from {
+        opacity: 0;
+        transform: scale(.5);
+        filter: blur(15px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+        filter: blur(0);
+    }
+}
+
+@keyframes lineReveal {
+    to { width: min(300px, 75vw); }
+}
+
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes loading {
+    to { width: 100%; }
+}
+
+/* MAIN WEBSITE */
+#website {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(20px);
+    transition: opacity 1s ease, transform 1s ease, visibility 1s;
+}
+
+#website.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 22px 8%;
+    background: #11182b;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.logo {
+    color: #8b9cff;
+    font-size: 24px;
+    font-weight: bold;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin-left: 20px;
+    transition: .3s;
+}
+
+nav a:hover {
+    color: #8b9cff;
+}
+
+/* HOME */
+.hero {
+    min-height: 85vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 30px;
+    background: linear-gradient(135deg, #101a35, #30205c);
+}
+
+.hero h1 {
+    font-size: 48px;
+    margin: 15px;
+    animation: heroReveal 1s ease;
+}
+
+.hero span {
+    color: #9aabff;
+}
+
+.hero p {
+    font-size: 18px;
+    color: #ddd;
+    margin: 10px;
+}
+
+@keyframes heroReveal {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.btn {
+    display: inline-block;
+    background: #687df5;
+    color: white;
+    padding: 13px 25px;
+    margin: 20px 8px;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: .3s;
+}
+
+.btn:hover {
+    background: #54e5ff;
+    color: #080b18;
+    transform: translateY(-4px);
+}
+
+/* SECTIONS */
+section {
+    padding: 65px 10%;
+    text-align: center;
+}
+
+h2 {
+    color: #9aabff;
+    font-size: 30px;
+    margin-bottom: 25px;
+}
+
+p {
+    line-height: 1.8;
+    color: #ddd;
+}
+
+.skills, .projects {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 18px;
+}
+
+.card {
+    background: #17213a;
+    padding: 25px;
+    border-radius: 12px;
+    width: 240px;
+    border: 1px solid #35436a;
+    transition: .3s;
+}
+
+.card:hover {
+    transform: translateY(-7px);
+    border-color: #8b9cff;
+    box-shadow: 0 10px 30px #687df533;
+}
+
+.card h3 {
+    color: #9aabff;
+    margin-bottom: 12px;
+}
+
+.details {
+    max-width: 750px;
+    margin: auto;
+    background: #17213a;
+    padding: 30px;
+    border-radius: 12px;
+    border: 1px solid #35436a;
+}
+
+.details p {
+    margin: 10px;
+}
+
+.contact a {
+    color: #9aabff;
+    text-decoration: none;
+}
+
+footer {
+    background: #11182b;
+    padding: 20px;
+    text-align: center;
+}
+
+/* MOBILE RESPONSIVE */
+@media(max-width:600px) {
+    header {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    nav {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+    }
+
+    nav a {
+        margin: 4px;
+        font-size: 13px;
+    }
+
+    .hero h1 {
+        font-size: 34px;
+    }
+
+    .hero p {
+        font-size: 15px;
+    }
+
+    section {
+        padding: 50px 6%;
+    }
+
+    .card {
+        width: 100%;
+    }
+
+    .skip-btn {
+        right: 15px;
+        bottom: 20px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- INTRO SCREEN -->
+<div id="intro">
+
+    <canvas id="particles"></canvas>
+
+    <div class="intro-content">
+
+        <div class="intro-small">
+            WELCOME TO MY DIGITAL WORLD
+        </div>
+
+        <h1 class="intro-name">
+            LOKESH KARURU
+        </h1>
+
+        <div class="intro-line"></div>
+
+        <div class="intro-welcome">
+            WELCOME TO MY PORTFOLIO
+        </div>
+
+        <div class="intro-loader">
+            <span></span>
+        </div>
+
+    </div>
+
+    <button class="skip-btn" onclick="openWebsite()">
+        Skip Intro →
+    </button>
+
+</div>
+
+<!-- MAIN WEBSITE -->
+<div id="website">
+
+<header>
+
+    <div class="logo">LOKESH.</div>
+
+    <nav>
+        <a href="#home">Home</a>
+        <a href="#about">About</a>
+        <a href="#education">Education</a>
+        <a href="#skills">Skills</a>
+        <a href="#projects">Projects</a>
+        <a href="#contact">Contact</a>
+    </nav>
+
+</header>
+
+<!-- HOME -->
+<div class="hero" id="home">
+
+    <p>Hello, Welcome to My Portfolio</p>
+
+    <h1>I'm <span>Lokesh Karuru</span></h1>
+
+    <p>B.Tech AIML Student | Web Developer</p>
+
+    <p>Learning Today, Building Tomorrow.</p>
+
+    <a class="btn" href="#about">Explore More</a>
+
+    <a class="btn"
+    href="https://www.linkedin.com/in/lokesh-karuru-a5154044b/"
+    target="_blank" rel="noopener noreferrer">
+        My LinkedIn
+    </a>
+
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+
+    <h2>About Me</h2>
+
+    <p>
+        Hi! I'm Lokesh Karuru.
+        I am a B.Tech student specializing in
+        Artificial Intelligence and Machine Learning.
+        I am currently studying in my 2nd year at
+        Annamacharya Institute of Technology and Sciences (AITS),
+        Tirupati, Andhra Pradesh.
+        I am interested in Web Development, Artificial Intelligence,
+        Programming and Technology.
+        I enjoy learning new technologies and building websites.
+        My goal is to become a skilled developer.
+    </p>
+
+</section>
+
+<!-- EDUCATION -->
+<section id="education">
+
+    <h2>My Education</h2>
+
+    <div class="details">
+
+        <h3 style="color:#9aabff;">B.Tech – AIML</h3>
+
+        <p><b>College:</b> Annamacharya Institute of Technology and Sciences (AITS)</p>
+
+        <p><b>Location:</b> Tirupati, Andhra Pradesh</p>
+
+        <p><b>Department:</b> Artificial Intelligence and Machine Learning</p>
+
+        <p><b>Year:</b> 2nd Year</p>
+
+        <p><b>Current Calendar Year:</b> 2026</p>
+
+        <p><b>Student Location:</b> Srikalahasti, Andhra Pradesh</p>
+
+    </div>
+
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+
+    <h2>My Technical Skills</h2>
+
+    <div class="skills">
+
+        <div class="card">
+            <h3>HTML</h3>
+            <p>Web Page Structure</p>
+        </div>
+
+        <div class="card">
+            <h3>CSS</h3>
+            <p>Website Designing</p>
+        </div>
+
+        <div class="card">
+            <h3>JavaScript</h3>
+            <p>Web Page Interactions</p>
+        </div>
+
+        <div class="card">
+            <h3>Python</h3>
+            <p>Programming</p>
+        </div>
+
+        <div class="card">
+            <h3>Java</h3>
+            <p>Object-Oriented Programming</p>
+        </div>
+
+        <div class="card">
+            <h3>Artificial Intelligence</h3>
+            <p>AI and Machine Learning Concepts</p>
+        </div>
+
+        <div class="card">
+            <h3>WordPress</h3>
+            <p>Website Development</p>
+        </div>
+
+        <div class="card">
+            <h3>Web Development</h3>
+            <p>Frontend Development</p>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+
+    <h2>My Projects</h2>
+
+    <div class="projects">
+
+        <div class="card">
+            <h3>Login Page</h3>
+            <p>Modern Login Page using HTML and CSS.</p>
+        </div>
+
+        <div class="card">
+            <h3>Personal Portfolio</h3>
+            <p>My Personal Portfolio Website.</p>
+        </div>
+
+        <div class="card">
+            <h3>College Website</h3>
+            <p>College Information Website using HTML, CSS and JavaScript.</p>
+        </div>
+
+        <div class="card">
+            <h3>E-Commerce Website</h3>
+            <p>Sample online shopping website design.</p>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="contact">
+
+    <h2>Contact Me</h2>
+
+    <p>Let's connect and share ideas!</p>
+
+    <br>
+
+    <div class="details">
+
+        <p><b>Name:</b> Lokesh Karuru</p>
+
+        <p><b>Course:</b> B.Tech – AIML</p>
+
+        <p><b>College:</b> AITS, Tirupati</p>
+
+        <p><b>Location:</b> Srikalahasti, Andhra Pradesh</p>
+
+        <p>
+            <b>Mobile:</b>
+            <a href="tel:7815888546">7815888546</a>
+        </p>
+
+        <p>
+            <b>LinkedIn:</b>
+            <a href="https://www.linkedin.com/in/lokesh-karuru-a5154044b/"
+            target="_blank" rel="noopener noreferrer">
+                Visit My LinkedIn
+            </a>
+        </p>
+
+    </div>
+
+</section>
+
+<footer>
+    <p>© 2026 Lokesh Karuru | Personal Portfolio</p>
+    <p>Designed with HTML, CSS and JavaScript</p>
+</footer>
+
+</div>
+
+<!-- JAVASCRIPT -->
+<script>
+
+// OPEN WEBSITE AFTER INTRO
+let introTimer;
+
+function openWebsite() {
+
+    const intro = document.getElementById("intro");
+    const website = document.getElementById("website");
+
+    if (intro.classList.contains("hide")) {
+        return;
+    }
+
+    clearTimeout(introTimer);
+
+    intro.classList.add("hide");
+    website.classList.add("show");
+
+    document.body.style.overflowY = "auto";
+}
+
+// AUTOMATIC INTRO TIMER
+introTimer = setTimeout(openWebsite, 5000);
+
+// PARTICLE ANIMATION
+const canvas = document.getElementById("particles");
+const ctx = canvas.getContext("2d");
+
+let particles = [];
+
+function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+
+window.addEventListener("resize", resizeCanvas);
+resizeCanvas();
+
+for (let i = 0; i < 90; i++) {
+
+    particles.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        size: Math.random() * 2 + 1,
+        speedX: (Math.random() - 0.5) * 0.8,
+        speedY: (Math.random() - 0.5) * 0.8
+    });
+
+}
+
+let animationFrame;
+
+function animateParticles() {
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    particles.forEach((p) => {
+
+        p.x += p.speedX;
+        p.y += p.speedY;
+
+        if (p.x < 0 || p.x > canvas.width) {
+            p.speedX *= -1;
+        }
+
+        if (p.y < 0 || p.y > canvas.height) {
+            p.speedY *= -1;
+        }
+
+        ctx.beginPath();
+
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+
+        ctx.fillStyle = "#8b9cff";
+
+        ctx.shadowBlur = 15;
+        ctx.shadowColor = "#54e5ff";
+
+        ctx.fill();
+
+    });
+
+    animationFrame = requestAnimationFrame(animateParticles);
+
+}
+
+animateParticles();
+
+// Stop particle animation after intro closes
+document.getElementById("intro").addEventListener("transitionend", function(event) {
+
+    if (event.propertyName === "opacity" &&
+        document.getElementById("intro").classList.contains("hide")) {
+
+        cancelAnimationFrame(animationFrame);
+    }
+
+});
+
+</script>
+
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lokesh Karuru | Portfolio</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    scroll-behavior: smooth;
+}
+
+:root {
+    --bg: #0b1020;
+    --card: #17213a;
+    --accent: #9aabff;
+    --cyan: #54e5ff;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: var(--bg);
+    color: white;
+    overflow-x: hidden;
+}
+
+a {
+    text-decoration: none;
+}
+
+/* ================= INTRO ================= */
+
+#intro {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: radial-gradient(circle, #25205c, #080b18 75%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    transition: opacity 1s, visibility 1s;
+}
+
+#intro.hide {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+#particles {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+}
+
+.intro-content {
+    position: relative;
+    z-index: 2;
+    padding: 20px;
+}
+
+.intro-small {
+    color: var(--cyan);
+    letter-spacing: 6px;
+    font-size: 12px;
+    animation: fadeDown 1s both;
+}
+
+.intro-name {
+    font-size: clamp(35px, 8vw, 75px);
+    margin: 25px 0;
+    background: linear-gradient(90deg, white, var(--accent), var(--cyan));
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    animation: nameReveal 1.5s both .5s;
+}
+
+.intro-line {
+    height: 3px;
+    width: 0;
+    margin: auto;
+    background: linear-gradient(90deg, var(--accent), var(--cyan));
+    animation: lineReveal 1s forwards 1.5s;
+}
+
+.intro-welcome {
+    margin-top: 25px;
+    letter-spacing: 4px;
+    opacity: 0;
+    animation: fadeUp 1s forwards 1.8s;
+}
+
+.loader {
+    width: 170px;
+    height: 3px;
+    background: #ffffff33;
+    margin: 30px auto;
+    overflow: hidden;
+}
+
+.loader span {
+    display: block;
+    height: 100%;
+    background: var(--cyan);
+    animation: loading 5s linear forwards;
+}
+
+.skip-btn {
+    position: absolute;
+    right: 25px;
+    bottom: 25px;
+    padding: 12px 20px;
+    border: 1px solid white;
+    background: transparent;
+    color: white;
+    border-radius: 25px;
+    cursor: pointer;
+}
+
+@keyframes fadeDown {
+    from {opacity: 0; transform: translateY(-25px);}
+    to {opacity: 1; transform: translateY(0);}
+}
+
+@keyframes fadeUp {
+    to {opacity: 1; transform: translateY(0);}
+}
+
+@keyframes nameReveal {
+    from {opacity: 0; transform: scale(.5); filter: blur(15px);}
+    to {opacity: 1; transform: scale(1); filter: blur(0);}
+}
+
+@keyframes lineReveal {
+    to {width: min(300px, 75vw);}
+}
+
+@keyframes loading {
+    to {width: 100%;}
+}
+
+/* ================= MAIN WEBSITE ================= */
+
+#website {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 1s, visibility 1s;
+}
+
+#website.show {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* ================= HEADER ================= */
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 8%;
+    background: #11182b;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 1px solid #ffffff15;
+}
+
+.logo {
+    font-size: 25px;
+    font-weight: bold;
+    color: var(--accent);
+    letter-spacing: 2px;
+}
+
+nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+nav a {
+    color: white;
+    font-size: 14px;
+    transition: .3s;
+    position: relative;
+}
+
+nav a::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -6px;
+    width: 0;
+    height: 2px;
+    background: var(--cyan);
+    transition: .3s;
+}
+
+nav a:hover,
+nav a.active {
+    color: var(--cyan);
+}
+
+nav a:hover::after,
+nav a.active::after {
+    width: 100%;
+}
+
+/* ================= HOME ================= */
+
+.hero {
+    min-height: 90vh;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 50px 20px;
+    background: linear-gradient(-45deg, #101a35, #30205c, #101d40, #251747);
+    background-size: 400% 40

@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lokesh Karuru | Portfolio</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #0b1020;
+    color: white;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 22px 8%;
+    background: #11182b;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.logo {
+    color: #8b9cff;
+    font-size: 24px;
+    font-weight: bold;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin-left: 20px;
+}
+
+nav a:hover {
+    color: #8b9cff;
+}
+
+.hero {
+    min-height: 85vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 30px;
+    background: linear-gradient(135deg, #101a35, #30205c);
+}
+
+.hero h1 {
+    font-size: 48px;
+    margin: 15px;
+}
+
+.hero span {
+    color: #9aabff;
+}
+
+.hero p {
+    font-size: 18px;
+    color: #ddd;
+    margin: 10px;
+}
+
+.btn {
+    display: inline-block;
+    background: #687df5;
+    color: white;
+    padding: 13px 25px;
+    margin: 20px 8px;
+    border-radius: 8px;
+    text-decoration: none;
+}
+
+section {
+    padding: 65px 10%;
+    text-align: center;
+}
+
+h2 {
+    color: #9aabff;
+    font-size: 30px;
+    margin-bottom: 25px;
+}
+
+p {
+    line-height: 1.8;
+    color: #ddd;
+}
+
+.skills, .projects {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 18px;
+}
+
+.card {
+    background: #17213a;
+    padding: 25px;
+    border-radius: 12px;
+    width: 240px;
+    border: 1px solid #35436a;
+    transition: 0.3s;
+}
+
+.card:hover {
+    transform: translateY(-7px);
+    border-color: #8b9cff;
+}
+
+.card h3 {
+    color: #9aabff;
+    margin-bottom: 12px;
+}
+
+.contact a {
+    color: #9aabff;
+    text-decoration: none;
+}
+
+.details {
+    max-width: 750px;
+    margin: auto;
+    background: #17213a;
+    padding: 30px;
+    border-radius: 12px;
+    border: 1px solid #35436a;
+}
+
+.details p {
+    margin: 10px;
+}
+
+footer {
+    background: #11182b;
+    padding: 20px;
+    text-align: center;
+}
+
+@media(max-width:600px) {
+    header {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    nav {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+    }
+
+    nav a {
+        margin: 4px;
+        font-size: 13px;
+    }
+
+    .hero h1 {
+        font-size: 34px;
+    }
+
+    section {
+        padding: 50px 6%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">LOKESH.</div>
+
+    <nav>
+        <a href="#home">Home</a>
+        <a href="#about">About</a>
+        <a href="#education">Education</a>
+        <a href="#skills">Skills</a>
+        <a href="#projects">Projects</a>
+        <a href="#contact">Contact</a>
+    </nav>
+</header>
+
+<!-- HOME -->
+<div class="hero" id="home">
+    <p>Hello, Welcome to My Portfolio</p>
+
+    <h1>I'm <span>Lokesh Karuru</span></h1>
+
+    <p>B.Tech AIML Student | Web Developer</p>
+    <p>Learning Today, Building Tomorrow.</p>
+
+    <a class="btn" href="#about">Explore More</a>
+
+    <a class="btn"
+    href="https://www.linkedin.com/in/lokesh-karuru-a5154044b/"
+    target="_blank" rel="noopener noreferrer">
+    My LinkedIn
+    </a>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+    <h2>About Me</h2>
+
+    <p>
+        Hi! I'm Lokesh Karuru.
+        I am a B.Tech student specializing in
+        Artificial Intelligence and Machine Learning.
+        I am currently studying in my 2nd year at
+        Annamacharya Institute of Technology and Sciences (AITS),
+        Tirupati, Andhra Pradesh.
+        I am interested in Web Development, Artificial Intelligence,
+        Programming and Technology.
+        I enjoy learning new technologies and building websites.
+        My goal is to become a skilled developer.
+    </p>
+</section>
+
+<!-- EDUCATION -->
+<section id="education">
+    <h2>My Education</h2>
+
+    <div class="details">
+        <h3 style="color:#9aabff;">B.Tech – AIML</h3>
+
+        <p><b>College:</b> Annamacharya Institute of Technology and Sciences (AITS)</p>
+
+        <p><b>Location:</b> Tirupati, Andhra Pradesh</p>
+
+        <p><b>Department:</b> Artificial Intelligence and Machine Learning</p>
+
+        <p><b>Year:</b> 2nd Year</p>
+
+        <p><b>Current Calendar Year:</b> 2026</p>
+
+        <p><b>Student Location:</b> Srikalahasti, Andhra Pradesh</p>
+    </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+    <h2>My Technical Skills</h2>
+
+    <div class="skills">
+
+        <div class="card">
+            <h3>HTML</h3>
+            <p>Web Page Structure</p>
+        </div>
+
+        <div class="card">
+            <h3>CSS</h3>
+            <p>Website Designing</p>
+        </div>
+
+        <div class="card">
+            <h3>JavaScript</h3>
+            <p>Web Page Interactions</p>
+        </div>
+
+        <div class="card">
+            <h3>Python</h3>
+            <p>Programming</p>
+        </div>
+
+        <div class="card">
+            <h3>Java</h3>
+            <p>Object-Oriented Programming</p>
+        </div>
+
+        <div class="card">
+            <h3>Artificial Intelligence</h3>
+            <p>AI and Machine Learning Concepts</p>
+        </div>
+
+        <div class="card">
+            <h3>WordPress</h3>
+            <p>Website Development</p>
+        </div>
+
+        <div class="card">
+            <h3>Web Development</h3>
+            <p>Frontend Development</p>
+        </div>
+
+    </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+    <h2>My Projects</h2>
+
+    <div class="projects">
+
+        <div class="card">
+            <h3>Login Page</h3>
+            <p>Modern Login Page using HTML and CSS.</p>
+        </div>
+
+        <div class="card">
+            <h3>Personal Portfolio</h3>
+            <p>My Personal Portfolio Website.</p>
+        </div>
+
+        <div class="card">
+            <h3>College Website</h3>
+            <p>College Information Website using HTML, CSS and JavaScript.</p>
+        </div>
+
+        <div class="card">
+            <h3>E-Commerce Website</h3>
+            <p>Sample online shopping website design.</p>
+        </div>
+
+    </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="contact">
+    <h2>Contact Me</h2>
+
+    <p>Let's connect and share ideas!</p>
+
+    <br>
+
+    <div class="details">
+
+        <p><b>Name:</b> Lokesh Karuru</p>
+
+        <p><b>Course:</b> B.Tech – AIML</p>
+
+        <p><b>College:</b> AITS, Tirupati</p>
+
+        <p><b>Location:</b> Srikalahasti, Andhra Pradesh</p>
+
+        <p>
+            <b>Mobile:</b>
+            <a href="tel:7815888546">7815888546</a>
+        </p>
+
+        <p>
+            <b>LinkedIn:</b>
+            <a href="https://www.linkedin.com/in/lokesh-karuru-a5154044b/"
+            target="_blank" rel="noopener noreferrer">
+            Visit My Profile
+            </a>
+        </p>
+
+    </div>
+</section>
+
+<footer>
+    <p>© 2026 Lokesh Karuru | All Rights Reserved</p>
+    <p>B.Tech AIML Student | AITS</p>
+</footer>
+
+</body>
+</html>
